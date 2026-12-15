@@ -14,6 +14,10 @@
     <meta name="application-name" content="George Ekramy" />
     <meta name="apple-mobile-web-app-title" content="George Ekramy" />
 
+    <!-- Absolute URLs below come from site.config.json: `npm run site:url -- https://…`
+         rewrites them all and tests/meta.test.js fails if the four files disagree. -->
+    <link rel="canonical" href="https://george-ekramy-portfolio.vercel.app/" />
+
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="George Ekramy" />
     <meta property="og:title" content="George Ekramy · AI &amp; Machine Learning" />
@@ -21,16 +25,21 @@
       property="og:description"
       content="Portfolio of George Ekramy: machine learning workflows and a reinforcement-learning robot review at ACUD, plus a custom Web Audio visualiser."
     />
+    <meta property="og:url" content="https://george-ekramy-portfolio.vercel.app/" />
+    <meta property="og:image" content="https://george-ekramy-portfolio.vercel.app/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="George Ekramy: AI and machine learning portfolio" />
     <meta property="og:locale" content="en_GB" />
-    <!-- No og:image / twitter:image yet: both need an absolute URL. Until the production
-         domain is fixed, the card is text-only (summary); switch back to
-         summary_large_image and point both tags at /og-image.png once the domain exists. -->
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="George Ekramy · AI &amp; Machine Learning" />
     <meta
       name="twitter:description"
       content="Computer &amp; AI undergraduate. Machine learning, reinforcement learning and audio software. Open to AI / ML internships."
     />
+    <meta name="twitter:image" content="https://george-ekramy-portfolio.vercel.app/og-image.png" />
+    <meta name="twitter:image:alt" content="George Ekramy: AI and machine learning portfolio" />
 
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
