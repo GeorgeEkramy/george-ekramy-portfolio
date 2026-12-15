@@ -2,10 +2,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { LANGUAGES } from '../src/i18n.jsx'
 import en from '../src/locales/en.json'
-import { createAssistant } from '../src/chat.js'
+import { createAssistant } from '../src/assistant/chat.js'
 import { PROFILE } from '../src/data.js'
-import { ARABIC_MODEL, arabicLikeness, detectLanguage, repairArabic } from '../src/langid.js'
-import { francoToArabic, normalizeText, rankDocuments, tokenize, trigramScore } from '../src/nlp.js'
+import { ARABIC_MODEL, arabicLikeness, detectLanguage, repairArabic } from '../src/assistant/langid.js'
+import { francoToArabic, normalizeText, rankDocuments, tokenize, trigramScore } from '../src/assistant/nlp.js'
 
 const dir = path.resolve(__dirname, '../src/locales')
 const load = (code) => JSON.parse(fs.readFileSync(path.join(dir, `${code}.json`), 'utf8'))
@@ -193,11 +193,11 @@ describe('assistant across every locale', () => {
 
 describe('privacy', () => {
   it('ships no network call in the assistant code', () => {
-    const srcDir = path.resolve(__dirname, '../src')
-    const files = fs.readdirSync(srcDir).filter((file) => /chat|nlp|langid/i.test(file) && file.endsWith('.js') || file === 'ChatPanel.jsx')
-    expect(files.length).toBeGreaterThanOrEqual(3)
+    const dir = path.resolve(__dirname, '../src/assistant')
+    const files = fs.readdirSync(dir).filter((file) => /\.(js|jsx)$/.test(file))
+    expect(files.length).toBeGreaterThanOrEqual(4)
     for (const file of files) {
-      const source = fs.readFileSync(path.join(srcDir, file), 'utf8')
+      const source = fs.readFileSync(path.join(dir, file), 'utf8')
       expect(source, file).not.toMatch(/\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon/)
     }
   })

@@ -5,7 +5,7 @@
  *   node scripts/build-ar-model.mjs [path-to-tweets.txt]
  *
  * The dump is one tweet per line, optional <TAB>OBJ|POS|NEG sentiment label at
- * the end. Nothing here runs at page load; the output (src/ar-model.json) is
+ * the end. Nothing here runs at page load; the output (src/assistant/ar-model.json) is
  * committed so the site builds without the corpus.
  *
  * What is kept:
@@ -21,7 +21,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const source = resolve(process.argv[2] || process.env.TWEETS_FILE || 'C:/Users/hp/Downloads/Tweets.txt')
-const target = resolve(import.meta.dirname, '..', 'src', 'ar-model.json')
+const target = resolve(import.meta.dirname, '..', 'src', 'assistant', 'ar-model.json')
 
 const AR_MARKS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g
 const AR_TATWEEL = /\u0640/g

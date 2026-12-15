@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { I18nProvider } from '../src/i18n.jsx'
-import { ContactForm, readAttempts, CONTACT_LIMIT } from '../src/Portfolio.jsx'
+import { ContactForm, readAttempts, CONTACT_LIMIT } from '../src/components/ContactForm.jsx'
 
 let hrefs
 beforeEach(() => {

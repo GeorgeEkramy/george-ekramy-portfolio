@@ -24,8 +24,8 @@ import {
   PROJECTS,
   SKILL_GROUPS,
   SPOKEN,
-} from './data.js'
-import { formatMonth, languageName } from './i18n.jsx'
+} from '../data.js'
+import { formatMonth, languageName } from '../i18n.jsx'
 import { detectLanguage, repairArabic } from './langid.js'
 import { normalizeText, rankDocuments, tokenize, trigramScore, STOPWORDS } from './nlp.js'
 

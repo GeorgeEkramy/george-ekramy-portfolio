@@ -11,7 +11,7 @@ import {
   SKILL_GROUPS,
   SPOKEN,
 } from '../src/data.js'
-import { range } from '../src/Portfolio.jsx'
+import { range } from '../src/lib/format.js'
 import en from '../src/locales/en.json'
 
 const has = (key) => typeof en[key] === 'string' && en[key].trim().length > 0
