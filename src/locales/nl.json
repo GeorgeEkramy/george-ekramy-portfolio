@@ -121,6 +121,8 @@
   "form.rate": "Te veel concepten voor nu. Gebruik het e-mailadres hieronder en probeer het over 15 minuten opnieuw.",
   "form.opening": "Je e-mailapp wordt geopend. Controleer het concept en verstuur het daar.",
   "form.opened": "Concept geopend in je e-mailapp. Er wordt niets verzonden tot je daar op verzenden drukt.",
+  "form.sending": "Je bericht wordt verzonden…",
+  "form.sent": "Bericht verzonden. Bedankt, ik reageer per e-mail.",
   "form.fallback": "Als er geen e-mailapp opende, schrijf naar {email} of kopieer het adres.",
   "motion.reduce": "Beweging verminderen",
   "langs.basic": "Basis (A1)",

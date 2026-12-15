@@ -1,14 +1,24 @@
-import { render, screen, fireEvent, act } from '@testing-library/react'
+import { render, fireEvent, act } from '@testing-library/react'
 import { I18nProvider } from '../src/i18n.jsx'
 import { ContactForm, readAttempts, CONTACT_LIMIT } from '../src/components/ContactForm.jsx'
+import en from '../src/locales/en.json'
 
 let hrefs
+let fetchMock
+
 beforeEach(() => {
-  localStorage.clear(); vi.useFakeTimers(); hrefs = []
+  localStorage.clear()
+  vi.useFakeTimers()
+  hrefs = []
+  fetchMock = vi.fn(() => Promise.reject(new Error('offline'))) // no API deployed by default
+  vi.stubGlobal('fetch', fetchMock)
   delete window.location
   window.location = { set href(v) { hrefs.push(v) }, get href() { return 'http://localhost/' } }
 })
-afterEach(() => vi.useRealTimers())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 const setup = () => render(<I18nProvider><ContactForm /></I18nProvider>)
 const fill = (n, e, m) => {
@@ -16,42 +26,103 @@ const fill = (n, e, m) => {
   fireEvent.change(document.getElementById('contact-email'), { target: { value: e } })
   fireEvent.change(document.getElementById('contact-message'), { target: { value: m } })
 }
-const submit = () => fireEvent.submit(document.querySelector('form'))
+const submit = async () => {
+  await act(async () => {
+    fireEvent.submit(document.querySelector('form'))
+    await Promise.resolve()
+  })
+}
+const statusText = () => document.querySelector('[role=status]').textContent
 const good = ['Ada Lovelace', 'ada@example.com', 'Hello George, I would like to talk about an internship.']
+const respond = (status, body = {}) => fetchMock.mockImplementation(() => Promise.resolve({ ok: status >= 200 && status < 300, status, json: async () => body }))
 
 describe('validation', () => {
-  it('rejects empty, focuses the first invalid field, sets aria-invalid, sends nothing', () => {
-    setup(); submit()
+  it('rejects empty, focuses the first invalid field, sets aria-invalid, sends nothing', async () => {
+    setup(); await submit()
     expect(hrefs).toHaveLength(0)
+    expect(fetchMock).not.toHaveBeenCalled()
     expect(document.getElementById('contact-name').getAttribute('aria-invalid')).toBe('true')
     expect(document.activeElement.id).toBe('contact-name')
-    expect(document.querySelector('[role=status]').textContent.length).toBeGreaterThan(0)
+    expect(statusText().length).toBeGreaterThan(0)
   })
-  it.each(['a@b', 'a b@c.com', '@x.com', 'a@b.c', 'plain'])('rejects bad email %s', (bad) => {
-    setup(); fill(good[0], bad, good[2]); submit()
+  it.each(['a@b', 'a b@c.com', '@x.com', 'a@b.c', 'plain'])('rejects bad email %s', async (bad) => {
+    setup(); fill(good[0], bad, good[2]); await submit()
     expect(hrefs).toHaveLength(0)
     expect(document.getElementById('contact-email').getAttribute('aria-invalid')).toBe('true')
   })
-  it('rejects a short message and a 1-char name', () => {
-    setup(); fill('A', good[1], 'too short'); submit()
+  it('rejects a short message and a 1-char name', async () => {
+    setup(); fill('A', good[1], 'too short'); await submit()
     expect(document.getElementById('contact-name').getAttribute('aria-invalid')).toBe('true')
     expect(document.getElementById('contact-message').getAttribute('aria-invalid')).toBe('true')
   })
 })
 
 describe('honeypot', () => {
-  it('discards silently when the hidden field is filled', () => {
+  it('discards silently when the hidden field is filled', async () => {
     setup(); fill(...good)
     fireEvent.change(document.getElementById('contact-company'), { target: { value: 'spam.example' } })
-    submit()
-    expect(hrefs).toHaveLength(0); expect(readAttempts()).toHaveLength(0)
+    await submit()
+    expect(hrefs).toHaveLength(0)
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(readAttempts()).toHaveLength(0)
     expect(document.querySelector('.form-status')).toBeNull()
   })
 })
 
-describe('mailto', () => {
-  it('builds an encoded mailto and cannot inject headers or extra recipients', () => {
-    setup(); fill('Eve&bcc=evil@x.com\r\nBcc: evil@x.com', 'e@example.com', 'Line one\nLine two & more=1&cc=evil@x.com ' + 'x'.repeat(20)); submit()
+describe('server endpoint', () => {
+  it('posts JSON to the same-origin API and reports success', async () => {
+    respond(202, { ok: true })
+    setup(); fill(...good); await submit()
+
+    expect(hrefs).toHaveLength(0)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const [url, options] = fetchMock.mock.calls[0]
+    expect(url).toBe('/api/contact')
+    expect(options.method).toBe('POST')
+    expect(options.headers['Content-Type']).toBe('application/json')
+    expect(options.credentials).toBe('omit')
+    expect(options.referrerPolicy).toBe('same-origin')
+    expect(JSON.parse(options.body)).toEqual({ name: good[0], email: good[1], message: good[2], company: '' })
+
+    expect(statusText()).toBe(en['form.sent'])
+    expect(document.querySelector('.form-status.is-warn')).toBeNull()
+    expect(document.getElementById('contact-message').value).toBe('')
+    expect(readAttempts()).toHaveLength(1)
+  })
+
+  it('does not send a mailto draft when the API accepted the message', async () => {
+    respond(202)
+    setup(); fill(...good); await submit()
+    act(() => vi.advanceTimersByTime(3000))
+    expect(hrefs).toHaveLength(0)
+    expect(statusText()).toBe(en['form.sent'])
+  })
+
+  it('surfaces the server rate limit instead of opening a draft', async () => {
+    respond(429, { ok: false, error: 'rate_limited' })
+    setup(); fill(...good); await submit()
+    expect(hrefs).toHaveLength(0)
+    expect(statusText()).toContain(en['form.rate'])
+    expect(document.querySelector('.form-status .copy-btn')).not.toBeNull()
+    expect(document.querySelector('.form-status.is-warn')).not.toBeNull()
+  })
+
+  it.each([503, 502, 500, 422])('falls back to the mailto draft on %s', async (status) => {
+    respond(status)
+    setup(); fill(...good); await submit()
+    expect(hrefs).toHaveLength(1)
+    expect(hrefs[0].startsWith('mailto:georgedevv@gmail.com?subject=')).toBe(true)
+  })
+
+  it('falls back when the network itself fails', async () => {
+    setup(); fill(...good); await submit()
+    expect(hrefs).toHaveLength(1)
+  })
+})
+
+describe('mailto fallback', () => {
+  it('builds an encoded mailto and cannot inject headers or extra recipients', async () => {
+    setup(); fill('Eve&bcc=evil@x.com\r\nBcc: evil@x.com', 'e@example.com', 'Line one\nLine two & more=1&cc=evil@x.com ' + 'x'.repeat(20)); await submit()
     expect(hrefs).toHaveLength(1)
     const url = hrefs[0]
     expect(url.startsWith('mailto:georgedevv@gmail.com?subject=')).toBe(true)
@@ -62,16 +133,16 @@ describe('mailto', () => {
     expect(decodeURIComponent(parts[0])).toContain('Eve&bcc=evil@x.com')
     expect(url.match(/mailto:([^?]*)/)[1]).toBe('georgedevv@gmail.com')
   })
-  it('shows an honest fallback with the address when no mail app took over; never claims success', () => {
-    setup(); fill(...good); submit()
-    expect(document.querySelector('[role=status]').textContent).toMatch(/./)
+  it('shows an honest fallback with the address when no mail app took over; never claims success', async () => {
+    setup(); fill(...good); await submit()
+    expect(statusText()).toMatch(/./)
     act(() => { vi.advanceTimersByTime(2000) })
-    const txt = document.querySelector('[role=status]').textContent
+    const txt = statusText()
     expect(txt).toContain('georgedevv@gmail.com')
     expect(document.querySelector('.form-status.is-warn')).not.toBeNull()
   })
-  it('reports opened only if the page lost focus', () => {
-    setup(); fill(...good); submit()
+  it('reports opened only if the page lost focus', async () => {
+    setup(); fill(...good); await submit()
     act(() => { window.dispatchEvent(new Event('blur')) })
     act(() => { vi.advanceTimersByTime(2000) })
     expect(document.querySelector('.form-status.is-warn')).toBeNull()
@@ -79,11 +150,11 @@ describe('mailto', () => {
 })
 
 describe('attempt limit', () => {
-  it('allows 3 drafts per window, blocks the 4th, and ignores tampered storage', () => {
+  it('allows 3 drafts per window, blocks the 4th, and ignores tampered storage', async () => {
     setup()
-    for (let i = 0; i < CONTACT_LIMIT; i++) { fill(...good); submit() }
+    for (let i = 0; i < CONTACT_LIMIT; i++) { fill(...good); await submit() }
     expect(hrefs).toHaveLength(CONTACT_LIMIT)
-    fill(...good); submit(); expect(hrefs).toHaveLength(CONTACT_LIMIT)
+    fill(...good); await submit(); expect(hrefs).toHaveLength(CONTACT_LIMIT)
     expect(document.querySelector('.form-status.is-warn')).not.toBeNull()
   })
   it.each(['{"a":1}', 'not json', '["x", null, {}]', '"str"', '[1e999]', '[99999999999999]'])('tampered %s does not throw or lock', (raw) => {

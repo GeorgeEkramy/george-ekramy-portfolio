@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlertTriangle, Send } from 'lucide-react'
+import { AlertTriangle, Check, Send } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
 import { PROFILE } from '../data.js'
 import { readStored, writeStored } from '../lib/storage.js'
@@ -7,6 +7,7 @@ import { CopyButton } from './ui/CopyButton.jsx'
 
 export const CONTACT_LIMIT = 3
 const CONTACT_WINDOW = 15 * 60 * 1000
+const API_TIMEOUT = 8000
 
 export function readAttempts() {
   try {
@@ -21,21 +22,25 @@ export function readAttempts() {
 }
 
 /**
- * Mailto draft builder. No server, no third-party endpoint: it validates locally, then sets
- * location.href to a prefilled mailto: link. We cannot know whether a mail app handled it, so we never
- * claim success; if the page was not backgrounded shortly after, we show the address with a copy button.
+ * Posts to the same-origin FastAPI endpoint first. The endpoint validates and rate-limits
+ * server side, so the browser is not the only guard. When it is unavailable (static preview,
+ * no provider configured, offline) the form falls back to the local mailto draft, which is
+ * still the only path that needs no credentials at all.
  */
 export function ContactForm() {
   const { t } = useI18n()
   const [form, setForm] = useState({ name: '', email: '', message: '' })
   const [honeypot, setHoneypot] = useState('')
   const [errors, setErrors] = useState({})
-  const [status, setStatus] = useState(null) // { kind: 'error' | 'rate' | 'opening' | 'opened' | 'fallback' }
+  const [sending, setSending] = useState(false)
+  const [status, setStatus] = useState(null) // error | rate | sending | sent | opening | opened | fallback
   const timer = useRef(0)
   const cleanup = useRef(null)
+  const alive = useRef(true)
 
   useEffect(
     () => () => {
+      alive.current = false
       window.clearTimeout(timer.current)
       cleanup.current?.()
     },
@@ -47,30 +52,8 @@ export function ContactForm() {
     if (errors[field]) setErrors((cur) => ({ ...cur, [field]: undefined }))
   }
 
-  const onSubmit = (event) => {
-    event.preventDefault()
-    if (honeypot.trim()) return // bots: discard silently, nothing leaves the page
-
-    const next = {}
-    if (form.name.trim().length < 2) next.name = t('form.err.name')
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) next.email = t('form.err.email')
-    if (form.message.trim().length < 20) next.message = t('form.err.message')
-    setErrors(next)
-    const first = Object.keys(next)[0]
-    if (first) {
-      setStatus({ kind: 'error' })
-      document.getElementById(`contact-${first}`)?.focus()
-      return
-    }
-
-    const recent = readAttempts()
-    if (recent.length >= CONTACT_LIMIT) {
-      setStatus({ kind: 'rate' })
-      return
-    }
-    writeStored('ge-contact-attempts', JSON.stringify([...recent, Date.now()]))
-
-    const name = form.name.trim()
+  /** Last resort: prefill the visitor's own mail app. We never claim it was sent from here. */
+  const openDraft = (name) => {
     const subject = encodeURIComponent(t('form.subject', { name }))
     const body = encodeURIComponent(`${form.message.trim()}\n\n${name}\n${form.email.trim()}`)
 
@@ -93,8 +76,72 @@ export function ContactForm() {
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => {
       cleanup.current?.()
-      setStatus({ kind: handled ? 'opened' : 'fallback' })
+      if (alive.current) setStatus({ kind: handled ? 'opened' : 'fallback' })
     }, 1800)
+  }
+
+  const onSubmit = async (event) => {
+    event.preventDefault()
+    if (sending) return
+    if (honeypot.trim()) return // bots: discard silently, nothing leaves the page
+
+    const next = {}
+    if (form.name.trim().length < 2) next.name = t('form.err.name')
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) next.email = t('form.err.email')
+    if (form.message.trim().length < 20) next.message = t('form.err.message')
+    setErrors(next)
+    const first = Object.keys(next)[0]
+    if (first) {
+      setStatus({ kind: 'error' })
+      document.getElementById(`contact-${first}`)?.focus()
+      return
+    }
+
+    const recent = readAttempts()
+    if (recent.length >= CONTACT_LIMIT) {
+      setStatus({ kind: 'rate' })
+      return
+    }
+    writeStored('ge-contact-attempts', JSON.stringify([...recent, Date.now()]))
+
+    const name = form.name.trim()
+    setStatus({ kind: 'sending' })
+    setSending(true)
+
+    let delivered = false
+    let limited = false
+    if (typeof fetch === 'function') {
+      const controller = new AbortController()
+      const cutoff = window.setTimeout(() => controller.abort(), API_TIMEOUT)
+      try {
+        const response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ name, email: form.email.trim(), message: form.message.trim(), company: honeypot }),
+          signal: controller.signal,
+          credentials: 'omit',
+          referrerPolicy: 'same-origin',
+        })
+        if (response.ok) {
+          delivered = true
+          if (alive.current) {
+            setStatus({ kind: 'sent' })
+            setForm({ name: '', email: '', message: '' })
+          }
+        } else if (response.status === 429) {
+          limited = true
+        }
+      } catch {
+        // Offline, blocked, timed out or no function deployed: use the mailto fallback below.
+      } finally {
+        window.clearTimeout(cutoff)
+      }
+    }
+
+    if (!alive.current) return
+    setSending(false)
+    if (limited) setStatus({ kind: 'rate' })
+    else if (!delivered) openDraft(name)
   }
 
   const field = (id, label, extra) => (
@@ -124,7 +171,7 @@ export function ContactForm() {
   })
 
   return (
-    <form className="contact-form" onSubmit={onSubmit} noValidate>
+    <form className="contact-form" onSubmit={onSubmit} noValidate aria-busy={sending}>
       <h3 className="mini-title">{t('form.title')}</h3>
       <p className="form-note">{t('form.note')}</p>
       <div className="hp" aria-hidden="true">
@@ -137,7 +184,7 @@ export function ContactForm() {
       </div>
       {field('message', t('form.message'), <textarea {...common('message')} rows={5} placeholder={t('form.placeholder')} dir="auto" />)}
       <div className="form-actions">
-        <button type="submit" className="btn btn-primary">
+        <button type="submit" className="btn btn-primary" disabled={sending}>
           <Send size={18} className="flip" aria-hidden="true" />
           {t('form.send')}
         </button>
@@ -146,9 +193,12 @@ export function ContactForm() {
         {status ? (
           <div className={`form-status ${status.kind === 'error' || status.kind === 'rate' || status.kind === 'fallback' ? 'is-warn' : ''}`}>
             {status.kind === 'error' ? <AlertTriangle size={18} aria-hidden="true" /> : null}
+            {status.kind === 'sent' ? <Check size={18} aria-hidden="true" /> : null}
             <p>
               {status.kind === 'error' && t('form.err.summary')}
               {status.kind === 'rate' && t('form.rate')}
+              {status.kind === 'sending' && t('form.sending')}
+              {status.kind === 'sent' && t('form.sent')}
               {status.kind === 'opening' && t('form.opening')}
               {status.kind === 'opened' && t('form.opened')}
               {status.kind === 'fallback' && t('form.fallback', { email: PROFILE.email })}

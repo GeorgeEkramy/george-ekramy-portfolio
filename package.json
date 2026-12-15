@@ -3,7 +3,10 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "AI/ML portfolio for George Ekramy: 21 languages, accessible motion, no backend or trackers.",
+  "description": "AI/ML portfolio for George Ekramy: 29 languages, an on-device assistant, a hardened contact API and no trackers.",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",

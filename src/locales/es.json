@@ -121,6 +121,8 @@
   "form.rate": "Demasiados borradores por ahora. Usa el correo de abajo e inténtalo de nuevo en 15 minutos.",
   "form.opening": "Abriendo tu app de correo. Revisa el borrador y envíalo desde allí.",
   "form.opened": "Borrador abierto en tu app de correo. No se envía nada hasta que pulses enviar allí.",
+  "form.sending": "Enviando tu mensaje…",
+  "form.sent": "Mensaje enviado. Gracias, responderé por email.",
   "form.fallback": "Si no se abrió ninguna app de correo, escribe a {email} o cópialo.",
   "motion.reduce": "Reducir movimiento",
   "langs.basic": "Básico (A1)",

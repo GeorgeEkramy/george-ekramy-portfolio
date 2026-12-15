@@ -121,6 +121,8 @@
   "form.rate": "Too many drafts for now. Please use the email address below and try again in 15 minutes.",
   "form.opening": "Opening your email app. Review the draft and send it from there.",
   "form.opened": "Draft opened in your email app. Nothing is sent until you press send there.",
+  "form.sending": "Sending your message…",
+  "form.sent": "Message sent. Thank you, I will reply by email.",
   "form.fallback": "If no email app opened, write to {email} or copy it.",
   "motion.reduce": "Reduce motion",
   "langs.basic": "Basic (A1)",

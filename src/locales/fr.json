@@ -121,6 +121,8 @@
   "form.rate": "Trop de brouillons pour le moment. Utilisez l'adresse ci-dessous et réessayez dans 15 minutes.",
   "form.opening": "Ouverture de votre application de messagerie. Relisez le brouillon et envoyez-le depuis là.",
   "form.opened": "Brouillon ouvert dans votre application de messagerie. Rien n'est envoyé tant que vous n'appuyez pas sur envoyer.",
+  "form.sending": "Envoi de votre message…",
+  "form.sent": "Message envoyé. Merci, je réponds par email.",
   "form.fallback": "Si aucune application ne s'est ouverte, écrivez à {email} ou copiez l'adresse.",
   "motion.reduce": "Réduire les animations",
   "langs.basic": "Notions (A1)",

@@ -121,6 +121,8 @@
   "form.rate": "Rascunhos demais por enquanto. Use o e-mail abaixo e tente de novo em 15 minutos.",
   "form.opening": "Abrindo seu app de e-mail. Revise o rascunho e envie por lá.",
   "form.opened": "Rascunho aberto no seu app de e-mail. Nada é enviado até você tocar em enviar lá.",
+  "form.sending": "A enviar a sua mensagem…",
+  "form.sent": "Mensagem enviada. Obrigado, respondo por email.",
   "form.fallback": "Se nenhum app de e-mail abriu, escreva para {email} ou copie o endereço.",
   "motion.reduce": "Reduzir movimento",
   "langs.basic": "Básico (A1)",

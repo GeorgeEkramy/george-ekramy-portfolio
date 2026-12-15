@@ -121,6 +121,8 @@
   "form.rate": "Im Moment zu viele Entwürfe. Nutze die E-Mail-Adresse unten und versuche es in 15 Minuten erneut.",
   "form.opening": "Deine E-Mail-App wird geöffnet. Prüfe den Entwurf und sende ihn dort.",
   "form.opened": "Entwurf in deiner E-Mail-App geöffnet. Es wird nichts gesendet, bis du dort auf Senden tippst.",
+  "form.sending": "Nachricht wird gesendet…",
+  "form.sent": "Nachricht gesendet. Danke, ich antworte per E-Mail.",
   "form.fallback": "Falls keine E-Mail-App geöffnet wurde, schreib an {email} oder kopiere die Adresse.",
   "motion.reduce": "Bewegung reduzieren",
   "langs.basic": "Grundkenntnisse (A1)",

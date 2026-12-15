@@ -121,6 +121,8 @@
   "form.rate": "Hiện có quá nhiều bản nháp. Hãy dùng địa chỉ email bên dưới và thử lại sau 15 phút.",
   "form.opening": "Đang mở ứng dụng email. Hãy xem bản nháp và gửi từ đó.",
   "form.opened": "Đã mở bản nháp trong ứng dụng email. Sẽ không có gì được gửi cho đến khi bạn bấm gửi ở đó.",
+  "form.sending": "Đang gửi tin nhắn của bạn…",
+  "form.sent": "Tin nhắn đã được gửi. Cảm ơn, tôi sẽ trả lời qua email.",
   "form.fallback": "Nếu ứng dụng email không mở, hãy viết tới {email} hoặc sao chép địa chỉ.",
   "motion.reduce": "Giảm chuyển động",
   "langs.basic": "Cơ bản (A1)",

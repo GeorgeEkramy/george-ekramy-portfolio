@@ -121,6 +121,8 @@
   "form.rate": "Na razie za dużo szkiców. Użyj adresu poniżej i spróbuj ponownie za 15 minut.",
   "form.opening": "Otwieram aplikację pocztową. Sprawdź szkic i wyślij go stamtąd.",
   "form.opened": "Szkic otwarty w aplikacji pocztowej. Nic nie zostanie wysłane, dopóki nie naciśniesz tam wyślij.",
+  "form.sending": "Wysyłanie wiadomości…",
+  "form.sent": "Wiadomość wysłana. Dziękuję, odpowiem e-mailem.",
   "form.fallback": "Jeśli aplikacja pocztowa się nie otworzyła, napisz na {email} lub skopiuj adres.",
   "motion.reduce": "Ogranicz ruch",
   "langs.basic": "Podstawowy (A1)",

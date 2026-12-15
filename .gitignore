@@ -32,3 +32,14 @@ test-results/
 coverage/
 audit.json
 .shots/
+
+# Vercel local link
+.vercel/
+
+# Python API
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.vercel

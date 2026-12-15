@@ -121,6 +121,8 @@
   "form.rate": "Příliš mnoho konceptů. Použijte e-mailovou adresu níže a zkuste to znovu za 15 minut.",
   "form.opening": "Otevírá se vaše e-mailová aplikace. Zkontrolujte koncept a odešlete ho tam.",
   "form.opened": "Koncept se otevřel ve vaší e-mailové aplikaci. Nic se neodešle, dokud tam nekliknete na odeslat.",
+  "form.sending": "Odesílám vaši zprávu…",
+  "form.sent": "Zpráva odeslána. Děkuji, ozvu se e-mailem.",
   "form.fallback": "Pokud se e-mailová aplikace neotevřela, napište na {email} nebo adresu zkopírujte.",
   "motion.reduce": "Omezit pohyb",
   "langs.basic": "Základy (A1)",
