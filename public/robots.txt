@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-# No sitemap is declared because the production domain is not fixed in this repository.
-# Add a Sitemap: line here once the final URL is known.
+# Generated from site.config.json by `npm run site:url -- https://…`
+Sitemap: https://george-ekramy-portfolio.vercel.app/sitemap.xml

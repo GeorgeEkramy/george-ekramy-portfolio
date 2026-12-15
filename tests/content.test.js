@@ -105,9 +105,11 @@ describe('CV content coverage', () => {
     expect(html).toContain('<meta property="og:type" content="website" />')
     expect(html).toContain('<meta property="og:site_name" content="George Ekramy" />')
     expect(html).toContain('<meta property="og:locale" content="en_GB" />')
-    // No absolute URL exists yet, so the card stays text-only until the domain is fixed.
-    expect(html).not.toContain('property="og:image"')
-    expect(html).toContain('<meta name="twitter:card" content="summary" />')
+    // Absolute URLs moved to site.config.json; tests/meta.test.js asserts canonical,
+    // og:url, og:image and the sitemap all agree with it.
+    expect(html).toContain('property="og:image"')
+    expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />')
+    expect(html).toContain('rel="canonical"')
   })
 
   it('keeps the Netlify _headers and Vercel cache rules in sync', () => {

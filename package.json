@@ -12,7 +12,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "model:ar": "node scripts/build-ar-model.mjs"
+    "model:ar": "node scripts/build-ar-model.mjs",
+    "site:url": "node scripts/set-url.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
