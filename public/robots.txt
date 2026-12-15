@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# No sitemap is declared because the production domain is not fixed in this repository.
+# Add a Sitemap: line here once the final URL is known.

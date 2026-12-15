@@ -1,0 +1,12 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Lotfy Abdelmalak;George;Ekramy;;
+FN:George Ekramy
+TITLE:Computer & AI Undergraduate
+EMAIL;TYPE=INTERNET,WORK:georgedevv@gmail.com
+TEL;TYPE=CELL:+201226926420
+URL:https://www.linkedin.com/in/george-ekramy/
+URL:https://github.com/GeorgeEkramy
+ADR;TYPE=WORK:;;Cairo;;;Egypt
+NOTE:Machine learning\, reinforcement learning and audio software.
+END:VCARD
