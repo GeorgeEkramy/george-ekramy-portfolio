@@ -150,7 +150,9 @@ describe('assistant answers', () => {
   })
 
   it('falls back to search, then admits when it has nothing', () => {
-    expect(ask('reinforcement learning tour guide robot').intent).toBe('experience')
+    const robot = ask('reinforcement learning tour guide robot')
+    expect(robot.intent).toBe('depth')
+    expect(robot.body).toContain('tour-guide robot')
     expect(ask('What is the airspeed velocity of an unladen swallow?').intent).toBe('none')
     expect(ask('What is the airspeed velocity of an unladen swallow?').body).toBe(en['chat.noMatch'])
     expect(ask('').intent).toBe('none')
@@ -277,7 +279,7 @@ describe('assistant across every locale', () => {
   it('keeps the UI vocabulary translated and parseable', () => {
     for (const { code } of LANGUAGES) {
       const messages = messagesFor(code)
-      for (const key of ['chat.open', 'chat.note', 'chat.placeholder', 'chat.send', 'chat.close', 'chat.clear', 'chat.greeting', 'chat.thinking', 'chat.noMatch', 'chat.match', 'chat.recommend', 'chat.thanks', 'chat.depth', 'chat.cv.source']) {
+      for (const key of ['chat.open', 'chat.note', 'chat.placeholder', 'chat.send', 'chat.close', 'chat.clear', 'chat.greeting', 'chat.thinking', 'chat.noMatch', 'chat.match', 'chat.recommend', 'chat.thanks', 'chat.depth', 'chat.cv.source', 'chat.cv.detail']) {
         expect(messages[key], `${code}.${key}`).toBeTruthy()
         expect(messages[key], `${code}.${key} mojibake`).not.toContain('\uFFFD')
         expect(messages[key], `${code}.${key} leaked a key`).not.toMatch(/^chat\./)

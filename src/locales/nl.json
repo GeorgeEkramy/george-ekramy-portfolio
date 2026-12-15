@@ -150,5 +150,8 @@
   "chat.recommend": "Een project aanbevelen",
   "chat.thanks": "Graag gedaan. Vraag gerust meer over het cv.",
   "chat.depth": "Meer details uit het cv",
-  "chat.cv.source": "Cv · pagina {page}"
+  "chat.cv.source": "Cv · pagina {page}",
+  "chat.cv.detail": "CV · details",
+  "chat.interests": "Interesses",
+  "chat.softSkills": "Softskills"
 }

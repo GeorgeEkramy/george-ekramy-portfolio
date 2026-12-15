@@ -150,5 +150,8 @@
   "chat.recommend": "Recommander un projet",
   "chat.thanks": "Avec plaisir. Posez-moi d’autres questions sur le CV.",
   "chat.depth": "Plus de détails dans le CV",
-  "chat.cv.source": "CV · page {page}"
+  "chat.cv.source": "CV · page {page}",
+  "chat.cv.detail": "CV · détail",
+  "chat.interests": "Centres d’intérêt",
+  "chat.softSkills": "Compétences humaines"
 }

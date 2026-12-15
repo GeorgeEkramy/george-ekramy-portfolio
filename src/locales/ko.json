@@ -150,5 +150,8 @@
   "chat.recommend": "프로젝트 추천",
   "chat.thanks": "천만에요. 이력서에 대해 더 물어보세요.",
   "chat.depth": "이력서에서 더 자세히",
-  "chat.cv.source": "이력서 · {page}쪽"
+  "chat.cv.source": "이력서 · {page}쪽",
+  "chat.cv.detail": "이력서 · 세부 정보",
+  "chat.interests": "관심사",
+  "chat.softSkills": "소프트 스킬"
 }

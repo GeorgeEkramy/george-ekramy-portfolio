@@ -9,6 +9,7 @@
 
 import { CERTIFICATIONS, EDUCATION, EXPERIENCE, EXTRAS, PROJECTS } from '../data.js'
 import { CV_CHUNKS } from './cv.js'
+import { normalizeText } from './nlp.js'
 
 /** Aliases are matched after normalisation, so keep them lowercase and unaccented. */
 const ALIASES = {
@@ -44,6 +45,108 @@ const CERT_KEYS = {
   'GitHub Foundations': 'datacamp',
   '1 Million Prompters': 'prompters',
 }
+
+/**
+ * Topics the page never prints: the long edition of the CV is their only source, so they
+ * answer by quoting it. Declaring them here (rather than in data.js) keeps them off the page
+ * while still making them resolvable, and a label key keeps the topic named in the visitor's
+ * language.
+ *
+ * `limit` is how many passages the answer may quote: two by default, more for a topic the CV
+ * itself lists (four interests, three soft skills).
+ */
+export const CV_TOPICS = [
+  {
+    id: 'interests',
+    labelKey: 'chat.interests',
+    intent: 'about',
+    limit: 4,
+    aliases: ['interests', 'interest', 'hobbies', 'hobby', 'free time', 'spare time', 'for fun', 'pastimes', 'gym', 'fitness', 'reading', 'books'],
+    chunks: ['interest-reading', 'interest-technology', 'interest-gym', 'interest-learning'],
+  },
+  {
+    id: 'soft-skills',
+    labelKey: 'chat.softSkills',
+    intent: 'skills',
+    limit: 3,
+    aliases: ['soft skills', 'soft skill', 'strengths', 'strength', 'people skills'],
+    chunks: [
+      'soft-leadership',
+      'soft-presentation',
+      'soft-pressure',
+      'soft-embedded',
+      'soft-sound',
+      'soft-teamwork',
+      'soft-adaptation',
+      'soft-video',
+      'soft-programming',
+      'soft-office',
+    ],
+  },
+  {
+    id: 'beam',
+    label: 'Beam · Egypt Grand Challenge',
+    intent: 'projects',
+    aliases: ['beam', 'grand challenge'],
+    chunks: ['beam'],
+  },
+  {
+    id: 'make-energy',
+    label: 'Make Energy',
+    intent: 'projects',
+    aliases: ['make energy', 'hydrogen', 'microwave', 'catalyst'],
+    chunks: ['make-energy'],
+  },
+  {
+    id: 'coralangian',
+    label: 'Giant Coralangian',
+    intent: 'projects',
+    aliases: ['coralangian', 'giant coralangian', 'sold out'],
+    chunks: ['coralangian'],
+  },
+  {
+    id: 'lion-lamb',
+    label: 'Lion & Lamb',
+    intent: 'projects',
+    aliases: ['lion and lamb', 'lion lamb'],
+    chunks: ['lion-lamb'],
+  },
+  {
+    id: 'relativity-video',
+    label: 'Relativity · video editing',
+    intent: 'projects',
+    aliases: ['relativity', 'time relativity'],
+    chunks: ['relativity-video'],
+  },
+  {
+    id: 'brooks-brainery',
+    label: 'Brooks Brainery',
+    intent: 'credentials',
+    aliases: ['brooks brainery', 'brainery'],
+    chunks: ['brooks-brainery'],
+  },
+  {
+    id: 'climate-olympiad',
+    label: 'Climate Science Olympiad',
+    intent: 'extras',
+    aliases: ['climate science olympiad', 'climate olympiad', 'climate'],
+    chunks: ['climate-olympiad'],
+  },
+  {
+    id: 'math-olympiad',
+    label: 'Math Olympiad',
+    intent: 'extras',
+    aliases: ['math olympiad', 'maths olympiad', 'math olympiads'],
+    chunks: ['math-olympiad'],
+  },
+  {
+    id: 'experimental-digital',
+    label: 'Experimental Digital Summer Program',
+    intent: 'extras',
+    aliases: ['experimental digital', 'digital summer program'],
+    chunks: ['experimental-digital'],
+  },
+]
 
 const chunksFor = (id) => CV_CHUNKS.filter((chunk) => chunk.entities.includes(id)).map((chunk) => chunk.id)
 const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
@@ -99,7 +202,9 @@ export function buildEntities(t, dates, month) {
   for (const cert of CERTIFICATIONS) {
     const key = CERT_KEYS[cert.name]
     entities.push({
-      id: slug(cert.name),
+      // The id is the chunk group the CV tags use, so a quoted certificate passage can name
+      // the certificate it came from instead of falling back to the section title.
+      id: key || slug(cert.name),
       kind: 'cert',
       label: `${cert.name} · ${cert.issuer}`,
       detail: month(cert.date),
@@ -118,6 +223,21 @@ export function buildEntities(t, dates, month) {
       aliases: aliasesFor(edu.id),
       chunks: chunksFor(edu.id),
       intent: 'education',
+    })
+  }
+
+  for (const topic of CV_TOPICS) {
+    entities.push({
+      id: topic.id,
+      kind: 'cv',
+      // The topic is named in the visitor's language, and that name is also an alias, so
+      // "what are your interests?" works in Arabic or German without a second keyword list.
+      label: topic.label || t(topic.labelKey),
+      detail: '',
+      aliases: topic.labelKey ? [...topic.aliases, normalizeText(t(topic.labelKey))] : topic.aliases,
+      chunks: topic.chunks,
+      intent: topic.intent,
+      limit: topic.limit || 2,
     })
   }
 

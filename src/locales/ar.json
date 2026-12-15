@@ -150,5 +150,8 @@
   "chat.recommend": "رشّح لي مشروع",
   "chat.thanks": "العفو. اسألني أي حاجة تانية عن السيرة.",
   "chat.depth": "تفاصيل أكتر من السيرة الذاتية",
-  "chat.cv.source": "السيرة الذاتية · صفحة {page}"
+  "chat.cv.source": "السيرة الذاتية · صفحة {page}",
+  "chat.cv.detail": "السيرة الذاتية · تفاصيل",
+  "chat.interests": "الاهتمامات",
+  "chat.softSkills": "المهارات الشخصية"
 }

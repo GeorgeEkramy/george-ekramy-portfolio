@@ -1,4 +1,4 @@
-﻿# George Ekramy: AI/ML portfolio
+# George Ekramy: AI/ML portfolio
 
 Vite 6 + React 19, plain CSS, `lucide-react` icons, self-hosted fonts. The site is static and stays static: the only server code is one small FastAPI function for the contact form. No database, no trackers, no cookies.
 
@@ -28,7 +28,7 @@ src/components/ui/         SectionHead, Counter, Words, ProjectArt, Chips, Theme
 src/assistant/             chat.js, cv.js, entities.js, nlp.js, langid.js, ChatPanel.jsx, ar-model.json
 src/data.js                language-independent content (education, dates, orgs, tools, links)
 src/i18n.jsx               t(), language detection, switcher state, RTL
-src/locales/*.json         one file per language (29, 152 keys each)
+src/locales/*.json         one file per language (29, 155 keys each)
 src/motion.js              pointer/scroll/tilt motion, quality tiers, cross-tab sync
 src/index.css              tokens, themes, layout, motion, print, forced colours
 tests/                     Vitest suites + the pytest API suite
@@ -39,7 +39,7 @@ tests/                     Vitest suites + the pytest API suite
 
 Sentences live in `src/locales/en.json` (and the other 28 files). Dates, company/tool names, education entries and links live in `src/data.js`. Project, company, tool and certificate names are intentionally not translated; university and school names and course titles stay in English for the same reason. Project context lines are split so the prose is translated: `Red Sea STEM` stays as data, while "Capstone, team of {n}" and "{course} course" come from `proj.ctxCapstone` / `proj.ctxCourse`, with the team size localised (`toLocaleString(lang)`).
 
-29 UI languages: en, zh, hi, es, fr, ar, bn, pt, ru, ur, id, de, el, ja, tr, vi, ko, it, ta, te, pl, nl, sv, da, cs, ro, uk, he, fa. Arabic, Urdu, Hebrew and Persian are RTL; the layout uses logical properties, so everything mirrors. To add a language, copy `en.json`, translate every one of the 152 keys, and add an entry to `LANGUAGES` in `src/i18n.jsx`; `tests/locales.test.js` enforces parity, non-empty values, placeholders and the RTL list.
+29 UI languages: en, zh, hi, es, fr, ar, bn, pt, ru, ur, id, de, el, ja, tr, vi, ko, it, ta, te, pl, nl, sv, da, cs, ro, uk, he, fa. Arabic, Urdu, Hebrew and Persian are RTL; the layout uses logical properties, so everything mirrors. To add a language, copy `en.json`, translate every one of the 155 keys, and add an entry to `LANGUAGES` in `src/i18n.jsx`; `tests/locales.test.js` enforces parity, non-empty values, placeholders and the RTL list.
 
 The page mirrors the downloadable CV: a summary in the hero, then Experience, Education (BSc plus STEM diploma and relevant coursework), Projects, Skills, Credentials (certifications, leadership, languages) and Contact. Projects can be narrowed to Web, Hardware or Science with a labelled button group; the choice is not stored and print still lists every project. Keep `src/data.js` and `en.json` in sync with `public/George_Ekramy_CV.pdf` when the CV changes. Credentials lists the same three languages as the PDF — Arabic (native), English (full professional) and German (A1) — and so does the JSON-LD `knowsLanguage`.
 
@@ -51,7 +51,11 @@ The floating panel answers in the visitor's language, on the device, with no net
 2. **Intent matching** (`chat.js`, `nlp.js`, `langid.js`) scores multilingual keywords and phrases, including Egyptian franco (2 ء, 3 ع, 4 ش, 5 خ, 7 ح, 8 غ; sh/kh/gh/aa variants; no 6 or 9) and one-edit Arabic repair.
 3. **Retrieval** uses BM25 over the page's sections, then over the CV corpus.
 
-`src/assistant/cv.js` is the part that makes the panel worth opening: nineteen passages taken from the PDF, one claim each, with an index-only tag list so a topic ("security", "KPI", "perlin") finds its passage without changing the quoted words. Answers quote the CV verbatim, label the page (`CV · page 1`), and offer one scoped follow-up chip. A quoted passage stays in the CV's English and carries `lang="en"`; the frame and the badge are translated in all 29 locales. `tests/chat.test.js` asserts the signature facts are still in the corpus, so an edited CV cannot leave a stale quote behind.
+`src/assistant/cv.js` is the part that makes the panel worth opening: 48 passages, one claim each, with an index-only tag list so a topic ("security", "KPI", "perlin") finds its passage without changing the quoted words. Eighteen come from the two-page PDF the page links to and are labelled `CV · page 1` or `page 2`; the other thirty come from the long edition of the CV, are never rendered on the page, and are labelled `CV · detail` so no answer points at a page that does not say it. Answers quote the CV verbatim and offer one scoped follow-up chip. A quoted passage stays in the CV's English and carries `lang="en"`; the frame and the badge are translated in all 29 locales. `tests/chat.test.js` asserts the signature facts are still in the corpus, and `tests/coverage.test.js` proves every passage can still be reached.
+
+`entities.js` also declares the topics the page never prints — the beam, Make Energy, Giant Coralangian, Lion & Lamb, the relativity edit, the olympiads, the summer program, the interests and the soft skills — as `kind: 'cv'` records, so "what are your interests?" answers with the CV's own paragraphs while the page stays a summary. Two of them are labelled with locale keys (`chat.interests`, `chat.softSkills`), and that translated label is also an alias, so the question works in Arabic and German without a second keyword list.
+
+Retrieval is deliberately conservative. A passage must contain at least half of the question's content words *and* those words must carry at least half of the question's information (IDF-weighted), which is what stops "which school did you go to" quoting the TEDx passage that happens to say "school". English words are lightly stemmed ("read" finds "reading") and Arabic words are folded to a family ("اهتماماتك" finds "الاهتمامات").
 
 The assistant is lazy-loaded (`React.lazy`), keeps the transcript in memory only, and `tests/chat.test.js` fails if any file in `src/assistant/` calls `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` or `sendBeacon`.
 
@@ -124,7 +128,7 @@ Publish `dist`; header files and the API are ignored. If serving from a subpath,
 4. Mobile menu: opens, traps Tab, closes on Escape and returns focus to the menu button.
 5. Check 320 px and 390 px for horizontal overflow; check Arabic and Persian for mirrored layout and that the ticker runs in the reading direction.
 6. Footer "Reduce motion": ambient decoration stops, the ticker stops at its start, every section and number is still visible; turning it off restores the animation.
-7. Assistant: ask "qestit", "what security issues did you find?" and "more detail on your experience" — each should answer from the right passage and show a `CV · page N` badge for a quote.
+7. Assistant: ask "qestit", "what security issues did you find?" and "more detail on your experience" — each should answer from the right passage and show a `CV · page N` badge for a quote. Then ask "how much did the beam hold?" or "what are your interests?" and check the answer is a `CV · detail` quote from the long edition rather than a section summary.
 8. Contact endpoint: `GET /api/health` is 200; a cross-origin POST is 403; `text/plain` is 415; invalid JSON is 422 with field names only.
 9. Share preview: paste the live URL into a card debugger; `og:image` is 1200 × 630 and `twitter:card` is `summary_large_image`.
 

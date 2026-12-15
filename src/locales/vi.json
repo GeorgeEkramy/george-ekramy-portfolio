@@ -150,5 +150,8 @@
   "chat.recommend": "Gợi ý một dự án",
   "chat.thanks": "Không có gì. Hỏi tôi bất cứ điều gì khác về CV.",
   "chat.depth": "Thêm chi tiết từ CV",
-  "chat.cv.source": "CV · trang {page}"
+  "chat.cv.source": "CV · trang {page}",
+  "chat.cv.detail": "CV · chi tiết",
+  "chat.interests": "Sở thích",
+  "chat.softSkills": "Kỹ năng mềm"
 }

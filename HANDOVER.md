@@ -4,7 +4,7 @@
 **Project root:** `D:\CV Website Instinct`
 **Live:** https://george-ekramy-portfolio.vercel.app
 **Entry point:** `src/main.jsx` → `src/Portfolio.jsx`
-**Status:** 133 web tests and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 10.
+**Status:** 148 web tests and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 10.
 
 This document is for whoever maintains the site next. `README.md` covers setup and usage; this file records the architecture, the decisions that are easy to undo by accident, and the operational details.
 
@@ -46,8 +46,8 @@ tests/                     Vitest suites (8 files) + tests/test_api.py
 - **Sentences** are locale keys, one file per language. Nothing user-visible is built in English inside a component.
 - **Facts** (dates, organisations, project names, stacks, links) live in `src/data.js` and are not translated. Project titles, employer names, certificate names, universities and course titles stay in English on every locale on purpose; English blocks carry `lang="en"` so a screen reader switches voice.
 - **The CV is the source of truth.** `public/George_Ekramy_CV.pdf` and `docs/CV*.docx` must agree with `src/data.js` and `en.json`. The page shows Arabic (native), English (full professional) and German (A1) — the same three the PDF lists.
-- **Adding a locale:** copy `en.json`, translate all 152 keys, add the code to `LANGUAGES` in `src/i18n.jsx` (and to the RTL list if it is Arabic-script or Hebrew). `tests/locales.test.js` enforces parity, placeholders, non-empty values and the RTL list.
-- **Adding a project:** add the object to `PROJECTS` in `src/data.js`, add `proj.<id>.blurb` and numbered bullets to every locale, and add an alias in `src/assistant/entities.js`. The assistant corpus (`cv.js`) only needs a passage if the PDF says something the page does not.
+- **Adding a locale:** copy `en.json`, translate all 155 keys, add the code to `LANGUAGES` in `src/i18n.jsx` (and to the RTL list if it is Arabic-script or Hebrew). `tests/locales.test.js` enforces parity, placeholders, non-empty values and the RTL list.
+- **Adding a project:** add the object to `PROJECTS` in `src/data.js`, add `proj.<id>.blurb` and numbered bullets to every locale, and add an alias in `src/assistant/entities.js`. The assistant corpus (`cv.js`) only needs a passage if the CV says something the page does not; a topic the page never prints belongs in `CV_TOPICS` in `entities.js`, not in `data.js`.
 
 ---
 
@@ -57,11 +57,16 @@ Three layers, cheapest first:
 
 1. **Entity resolution** (`entities.js`): a named thing becomes one card. Aliases are what a visitor might type; the card's label and summary come from the page's own keys. Longest alias wins.
 2. **Intent matching** (`chat.js` + `nlp.js` + `langid.js`): multilingual phrases and words, Egyptian franco expansion (2 ء, 3 ع, 4 ش, 5 خ, 7 ح, 8 غ; sh/kh/gh/aa; no 6 or 9), one-edit Arabic repair, and a `depth` intent for "more detail" / "how did you build it".
-3. **Retrieval**: BM25 over the page sections, then over the CV's curated tags.
+3. **Retrieval**: BM25 over the page sections, then over the CV itself. A passage has to match half of the question's words *and* half of the question's information (IDF-weighted), so a common word cannot drag an unrelated passage up. English words are lightly stemmed and Arabic words are folded to a word family.
 
 Decisions worth keeping:
 
-- **Quoted CV passages stay English.** They are quoted verbatim from the PDF, labelled `CV · page N`, and marked `lang="en"`. Translating a quotation would be a claim nobody can check. The frame and badge are translated (152 keys).
+- **Quoted CV passages stay English.** They are quoted verbatim from the PDF, labelled `CV · page N`, and marked `lang="en"`. Translating a quotation would be a claim nobody can check. The frame and badge are translated (155 keys).
+- **Two editions of the CV, one label each.** Eighteen passages come from the two-page PDF the page links to and keep their page number. Thirty come from the long edition, appear nowhere on the page, and are labelled `CV · detail`: a page number would point at a page that does not say it.
+- **The long edition is corpus only.** `doc: 'long'` marks it. It is never rendered, never part of a section overview (`tests/coverage.test.js` asserts this), and never downloaded. The long PDFs in the working tree are private source material.
+- **CV-only topics are entities, not page data.** Interests, soft skills, the beam, Make Energy, Giant Coralangian, Lion & Lamb, the relativity edit, Brooks Brainery, the olympiads and the summer program live in `CV_TOPICS` in `entities.js` with `kind: 'cv'`. Putting them in `data.js` would render them on the page, which is not wanted.
+- **No intent keywords were added for any of this.** The `INTENTS` tables are unchanged; reach comes from the corpus, the topics and the retrieval gate. `chat.interests` / `chat.softSkills` are locale keys used as the topic label *and* as an alias, so the question works in every language.
+- **Nothing private is in the corpus.** No address, date of birth, school registration numbers, IELTS or French claims, and no mention of the scholarship anywhere. `tests/coverage.test.js` fails if any of those strings appear in `cv.js`.
 - **Tags are index-only.** `cv.js` gives each passage tags ("security", "KPI", "perlin") so a topic finds it without altering the quoted words. Tests assert the signature numbers and findings are still in the corpus.
 - **A named entity wins over a competing generic word.** "Live In Mars" also contains "live"; the name is the subject. See `restContent()` in `chat.js`.
 - **No network in `src/assistant/`.** A test fails on `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` or `sendBeacon` in that folder. The transcript is memory-only and resets on a language change.
@@ -134,7 +139,7 @@ Decisions worth keeping:
 
 ## 11. Recipes
 
-- **Update the CV:** replace the PDF in `public/` and both `docs/*.docx`, then update `src/data.js`/`en.json` where the page summarises it, and `src/assistant/cv.js` where the PDF says more than the page. `tests/chat.test.js` will fail if a quoted fact disappears.
+- **Update the CV:** replace the PDF in `public/` and both `docs/*.docx`, then update `src/data.js`/`en.json` where the page summarises it, and `src/assistant/cv.js` where the CV says more than the page (no `doc` field for a two-page claim, `doc: 'long'` for the long edition). `tests/chat.test.js` fails if a quoted fact disappears and `tests/coverage.test.js` fails if a passage becomes unreachable.
 - **Add a CV passage:** one claim per chunk in `CV_CHUNKS`, with `page`, `section`, `entities` (ids used by `entities.js`) and index-only `tags`. Keep the text verbatim.
 - **Add a certificate:** `CERTIFICATIONS` in `data.js`, a locale key for any prose, an alias in `entities.js`, and a JSON-LD `hasCredential` entry in `index.html`.
 - **Change the topic vocabulary:** edit `INTENTS` in `chat.js`. Content intents are ordered before small talk so a one-word tie never resolves to "hello".

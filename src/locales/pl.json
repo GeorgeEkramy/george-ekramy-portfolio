@@ -150,5 +150,8 @@
   "chat.recommend": "Poleć projekt",
   "chat.thanks": "Nie ma za co. Pytaj o cokolwiek jeszcze w CV.",
   "chat.depth": "Więcej szczegółów z CV",
-  "chat.cv.source": "CV · strona {page}"
+  "chat.cv.source": "CV · strona {page}",
+  "chat.cv.detail": "CV · szczegóły",
+  "chat.interests": "Zainteresowania",
+  "chat.softSkills": "Kompetencje miękkie"
 }

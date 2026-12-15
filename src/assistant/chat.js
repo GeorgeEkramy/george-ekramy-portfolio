@@ -29,10 +29,10 @@ import {
   SPOKEN,
 } from '../data.js'
 import { formatMonth, languageName } from '../i18n.jsx'
-import { CV_CHUNKS } from './cv.js'
+import { CV_CHUNKS, cvIndex, cvIndexText, cvTagIndex } from './cv.js'
 import { buildEntities } from './entities.js'
 import { detectLanguage, repairArabic } from './langid.js'
-import { normalizeText, rankBM25, rankDocuments, tokenize, trigramScore, STOPWORDS } from './nlp.js'
+import { normalizeText, rankBM25, rankDocuments, stemArabic, tokenize, trigramScore, STOPWORDS } from './nlp.js'
 
 /* ------------------------------- utilities -------------------------------- */
 
@@ -226,8 +226,8 @@ export function phraseSpace(input) {
  * An empty (or one-word) remainder means the name was the subject, not a coincidence:
  * "Live In Mars" also contains "live", which otherwise looks like a location question.
  */
-function restContent(match, text) {
-  const rest = phraseSpace(text).replace(` ${match.alias} `, ' ')
+function restContent(alias, text) {
+  const rest = phraseSpace(text).replace(` ${alias} `, ' ')
   const words = new Set()
   for (const token of tokenize(rest)) {
     if (STOPWORDS.has(token.raw)) continue
@@ -291,8 +291,10 @@ export function createAssistant({ t, lang }) {
   const entities = buildEntities(t, (item) => dates(item, lang, t), (iso) => formatMonth(iso, lang))
   const byId = new Map(entities.map((entity) => [entity.id, entity]))
   // Tags are index-only: they let 'security' or 'kpi' find a passage that describes the work
-  // without using those words. The quoted text is always the CV's own words.
-  const cvTagDocs = CV_CHUNKS.map((chunk) => ({ id: chunk.id, text: (chunk.tags || []).join(' ') }))
+  // without using those words. The quoted text is always the CV's own words. The full text
+  // is searchable too, which is how a passage with no hand-written tags is found at all.
+  const cvTagDocs = cvTagIndex()
+  const cvDocs = cvIndex()
   const chunkById = new Map(CV_CHUNKS.map((chunk) => [chunk.id, chunk]))
   const contactLinks = [
     { label: PROFILE.email, href: `mailto:${PROFILE.email}` },
@@ -329,14 +331,21 @@ export function createAssistant({ t, lang }) {
   /**
    * A CV passage, chosen by chunk id, entity, section, or (last) the whole corpus.
    * Returns null when there is nothing to quote, so the caller can fall back.
+   *
+   * `limit` is how many passages may be quoted: two by default (a passage plus its context),
+   * more for a topic that is a list in the CV itself, such as the interests.
    */
-  function quoteCV(entity, text, detected, section, chunkId) {
+  function quoteCV(entity, text, detected, section, chunkId, limit = 2) {
     let pool = CV_CHUNKS
     if (chunkId && chunkById.has(chunkId)) pool = [chunkById.get(chunkId)]
     else if (entity) pool = CV_CHUNKS.filter((chunk) => entity.chunks.includes(chunk.id))
     else if (section) {
       const scoped = CV_CHUNKS.filter((chunk) => chunk.section === section)
-      if (scoped.length) pool = scoped
+      // A section-level "more detail" (no named thing) should lead with the passage the
+      // downloadable CV prints, not with a passage that happens to contain the section word.
+      const pageChunks = scoped.filter((chunk) => chunk.doc !== 'long')
+      if (pageChunks.length) pool = pageChunks
+      else if (scoped.length) pool = scoped
     }
     if (!pool.length) return null
 
@@ -344,9 +353,9 @@ export function createAssistant({ t, lang }) {
     if (pool.length > 1) {
       const ranked = rankBM25(
         text,
-        pool.map((chunk) => ({ id: chunk.id, text: [chunk.text, ...(chunk.tags || [])].join(' ') })),
+        pool.map((chunk) => ({ id: chunk.id, text: cvIndexText(chunk) })),
       ).filter((doc) => doc.score > 0)
-      picked = ranked.length ? ranked.slice(0, 2).map((doc) => chunkById.get(doc.id)).filter(Boolean) : pool.slice(0, 2)
+      picked = ranked.length ? ranked.slice(0, limit).map((doc) => chunkById.get(doc.id)).filter(Boolean) : pool.slice(0, limit)
     }
 
     const lead = picked[0]
@@ -354,16 +363,30 @@ export function createAssistant({ t, lang }) {
     const out = base('depth', detected)
     out.title = entity ? entity.label : leadEntity ? leadEntity.label : t(SECTION_TITLE[(lead && lead.section) || section] || 'chat.depth')
     out.body = picked.map((chunk) => chunk.text).join(' ')
-    out.source = { page: lead.page, label: t('chat.cv.source', { page: lead.page }) }
+    // A passage from the long edition has no page in the two-page PDF, so it is labelled
+    // by document rather than by a page number that would point at the wrong page.
+    out.source =
+      lead.doc === 'long'
+        ? { page: null, label: t('chat.cv.detail') }
+        : { page: lead.page, label: t('chat.cv.source', { page: lead.page }) }
     out.links = [{ label: t('hero.ctaCv'), href: PROFILE.cv, external: false }]
     return out
   }
 
   /** One named thing, answered in the visitor's language from the page's own keys. */
-  function entityCard(entity, text, detected) {
+  function entityCard(entity, text, detected, alias) {
     // A certificate is a name and a date on the page; the CV says what it actually covered.
     if (entity.kind === 'cert' && entity.chunks.length) {
       const quoted = quoteCV(entity, text, detected)
+      if (quoted) return quoted
+    }
+    // A topic the page never prints (the beam, the interests, the soft skills) has only the
+    // CV to answer with. It is quoted in its own words and labelled as CV detail. When the
+    // name was the whole question ("your interests"), every passage in the topic is worth
+    // quoting; when it added a detail ("the beam's weight"), only the matching ones are.
+    if (entity.kind === 'cv' && entity.chunks.length) {
+      const named = !alias || restContent(alias, text).size === 0
+      const quoted = quoteCV(entity, named ? '' : text, detected, null, null, entity.limit || 2)
       if (quoted) return quoted
     }
     const out = base(entity.intent, detected)
@@ -516,6 +539,20 @@ export function createAssistant({ t, lang }) {
         if (haystack.includes(` ${alias} `)) return { entity, alias }
       }
     }
+    // Arabic writes the article and the possessive onto the word, so "اهتماماتك" is the same
+    // topic as "الاهتمامات". Comparing word families keeps a topic reachable without listing
+    // the forms a visitor might type; a phrase of two words matches when every word does.
+    const words = haystack.trim().split(' ').filter(Boolean)
+    for (const entity of entities) {
+      for (const alias of entity.aliases) {
+        if (!ARABIC.test(alias)) continue
+        const family = alias.split(' ').filter(Boolean).map(stemArabic)
+        if (!family.length || family.some((stem) => stem.length < 3)) continue
+        if (family.every((stem) => words.some((word) => ARABIC.test(word) && stemArabic(word) === stem))) {
+          return { entity, alias: null }
+        }
+      }
+    }
     return null
   }
 
@@ -523,6 +560,34 @@ export function createAssistant({ t, lang }) {
   function retrieve(query, source) {
     const ranked = rankBM25(query, source).filter((doc) => doc.shared.length > 0)
     return ranked[0] || null
+  }
+
+  /**
+   * The CV passage a question is actually about.
+   *
+   * Two shares must agree: the passage has to contain at least half of the question's content
+   * words, and those words have to carry at least half of the question's information. That
+   * second test is what stops a common word from pulling a passage that is not about it:
+   * "which school did you go to" shares only "school" with the TEDx passage, and "school"
+   * is everywhere, so the TEDx passage is not the answer. No hand-written keyword is needed:
+   * each passage's own words are the index.
+   */
+  function retrieveCV(query) {
+    const ranked = rankBM25(query, cvDocs)
+    const hit = ranked[0]
+    if (!hit || !hit.shared.length) return null
+    if (hit.coverage < 0.5 || hit.weighted < 0.5) return null
+    return hit
+  }
+
+  /** Generic openers ("tell me about…") lose to a passage that actually names the subject. */
+  const SECTIONAL = new Set(['projects', 'experience', 'skills', 'education', 'credentials', 'languages', 'contact', 'availability', 'location', 'cv'])
+
+  /** Content words in the question, ignoring the function words intents are built from. */
+  function contentCount(text) {
+    let n = 0
+    for (const token of tokenize(text)) if (!STOPWORDS.has(token.raw)) n++
+    return n
   }
 
   function answer(text) {
@@ -557,9 +622,18 @@ export function createAssistant({ t, lang }) {
 
     // A named thing answers as itself unless the rest of the question is a competing topic.
     // "What did you do at Live In Mars?" contains "live", which alone reads as a location
-    // question; the name is what the visitor is asking about.
-    if (match && (!strong || bestId === match.entity.intent || restContent(match, text).size <= 1)) {
-      return entityCard(match.entity, text, detected)
+    // question; the name is what the visitor is asking about. Up to two other content words
+    // ("did you build anything with hydrogen") still leave the name as the subject.
+    if (match && (!strong || bestId === match.entity.intent || (match.alias ? restContent(match.alias, text).size : 0) <= 2)) {
+      return entityCard(match.entity, text, detected, match.alias)
+    }
+
+    // A weak section match ("work under pressure" is only the word "work") loses to a CV
+    // passage that shares the actual subject. A one-word section question ("skills") does
+    // not: there the section itself is what the visitor asked for.
+    if (strong && bestScore < 3 && !match && !(contentCount(text) <= 1 && SECTIONAL.has(bestId))) {
+      const cvHit = retrieveCV(text)
+      if (cvHit) return answerIntent('depth', detected, text, { chunkId: cvHit.id })
     }
 
     if (strong) {
@@ -567,9 +641,11 @@ export function createAssistant({ t, lang }) {
       return answerIntent(bestId, detected, text)
     }
 
-    // Retrieval: the page first, then the CV's curated topic vocabulary, which is where the
-    // detail the page leaves out lives. Only a tag hit counts, so an incidental body word
-    // ("velocity") cannot pull a passage out of the CV.
+    // Retrieval: the CV's own words first (that is where the detail the page leaves out
+    // lives), then one document per page section, then the curated topic vocabulary.
+    const cvText = retrieveCV(text)
+    if (cvText) return answerIntent('depth', detected, text, { chunkId: cvText.id })
+
     const pageHit = retrieve(text, docs)
     if (pageHit) return answerIntent(pageHit.id, detected, text)
 

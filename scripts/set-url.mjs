@@ -49,7 +49,9 @@ const edits = [
     join(root, 'site.config.json'),
     (text) => {
       const next = JSON.stringify({ ...config, url: base }, null, 2) + '\n'
-      return next
+      // JSON.stringify always writes \n; keep the file's own line endings so a rewrite on
+      // Windows does not show up as a whole-file diff.
+      return text.includes('\r\n') ? next.replace(/\n/g, '\r\n') : next
     },
   ],
   [
@@ -75,12 +77,15 @@ const edits = [
 for (const [file, transform] of edits) {
   const before = readFileSync(file, 'utf8')
   const after = transform(before)
+  if (!after.includes(base)) throw new Error(`${file} did not end up containing ${base}`)
+  // Already correct: write nothing, so running the script twice is a no-op rather than a
+  // rewrite that changes timestamps (or, on a checkout with different line endings, bytes).
+  if (after === before) continue
   // Write through a sibling temp file and rename: a reader in another process must never
   // observe a half-written index.html. The test suite reads these files while running.
   const tmp = `${file}.${process.pid}.tmp`
   writeFileSync(tmp, after)
   renameSync(tmp, file)
-  if (!after.includes(base)) throw new Error(`${file} did not end up containing ${base}`)
 }
 
 console.log(`site url set to ${base}`)

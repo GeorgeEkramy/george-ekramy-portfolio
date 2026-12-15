@@ -150,5 +150,8 @@
   "chat.recommend": "ஒரு திட்டத்தை பரிந்துரை",
   "chat.thanks": "பரவாயில்லை. CV பற்றி வேறு எதையும் கேளுங்கள்.",
   "chat.depth": "CV-இல் இருந்து மேலும் விவரம்",
-  "chat.cv.source": "CV · பக்கம் {page}"
+  "chat.cv.source": "CV · பக்கம் {page}",
+  "chat.cv.detail": "CV · விவரம்",
+  "chat.interests": "ஆர்வங்கள்",
+  "chat.softSkills": "மென்திறன்கள்"
 }

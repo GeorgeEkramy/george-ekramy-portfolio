@@ -150,5 +150,8 @@
   "chat.recommend": "推荐一个项目",
   "chat.thanks": "不客气。关于这份简历，还可以继续问我。",
   "chat.depth": "简历中的更多细节",
-  "chat.cv.source": "简历 · 第 {page} 页"
+  "chat.cv.source": "简历 · 第 {page} 页",
+  "chat.cv.detail": "简历 · 细节",
+  "chat.interests": "兴趣",
+  "chat.softSkills": "软技能"
 }

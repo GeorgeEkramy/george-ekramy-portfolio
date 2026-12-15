@@ -150,5 +150,8 @@
   "chat.recommend": "ప్రాజెక్టును సూచించు",
   "chat.thanks": "పర్వాలేదు. CV గురించి ఇంకా ఏదైనా అడగండి.",
   "chat.depth": "CV నుండి మరిన్ని వివరాలు",
-  "chat.cv.source": "CV · పేజీ {page}"
+  "chat.cv.source": "CV · పేజీ {page}",
+  "chat.cv.detail": "CV · వివరాలు",
+  "chat.interests": "ఆసక్తులు",
+  "chat.softSkills": "మృదు నైపుణ్యాలు"
 }

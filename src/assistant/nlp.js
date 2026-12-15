@@ -49,8 +49,34 @@ export function normalizeText(input) {
   return HAS_ARABIC.test(s) ? normalizeArabic(s) : s
 }
 
-/* ---------------------------- Egyptian franco ----------------------------- */
+/* -------------------------- Arabic word families -------------------------- */
 
+const AR_ARTICLE = /^(وال|بال|كال|فال|لل|ال)/
+const AR_ENDING = /(ها|هم|هن|كم|كن|نا|ات|ون|ين|ك|ي|ه)$/
+
+/**
+ * A rough Arabic stem: the article off the front, the possessive or plural off the back.
+ *
+ * Arabic writes what English separates with spaces, so "اهتماماتك" (your interests) and
+ * "الاهتمامات" (the interests) are the same word to a reader and two words to a matcher.
+ * Folding both ends makes a topic reachable in the language the site is native in, without
+ * listing every form a visitor might type. It is deliberately conservative: a stem shorter
+ * than three letters is left alone, so short words cannot collapse into each other.
+ */
+export function stemArabic(word) {
+  let s = String(word)
+  for (let pass = 0; pass < 4; pass++) {
+    const before = s
+    const article = s.match(AR_ARTICLE)
+    if (article && s.length - article[0].length >= 3) s = s.slice(article[0].length)
+    const ending = s.match(AR_ENDING)
+    if (ending && s.length - ending[0].length >= 3) s = s.slice(0, -ending[0].length)
+    if (s === before) break
+  }
+  return s
+}
+
+/* ---------------------------- Egyptian franco ----------------------------- */
 const DIGIT_TO_ARABIC = { 2: 'ء', 3: 'ع', 4: 'ش', 5: 'خ', 7: 'ح', 8: 'غ' }
 
 /* Egyptian chat also writes Arabic with Latin letters between the digits:
@@ -78,10 +104,9 @@ export function francoToArabic(token) {
 }
 
 /* ------------------------------- tokenizer -------------------------------- */
-
 /** Function words that carry no intent on their own. */
 export const STOPWORDS = new Set([
-  ...'a an the is are was were be been being am do does did doing have has had i you he she it we they me my your his her its our their this that these those of to for in on at by with from as and or but not no yes can could would should will shall may might must about tell show give please what which who whom how when where why'.split(
+  ...'a an the is are was were be been being am do does did doing have has had i you he she it we they me my your his her its our their this that these those of to for in on at by with from as and or but not no yes can could would should will shall may might must about tell show give please what which who whom how when where why like'.split(
     ' ',
   ),
   ...'der die das den dem des ein eine einer eines und oder aber ist sind war waren ich du er sie es wir ihr mich mir dich dir uns euch mein meine dein deine was welche welcher wie wo wann warum bitte uber von zu mit im am fur auf aus bei kann konnten wurde werden wird nicht kein keine'.split(
@@ -129,6 +154,29 @@ export function trigramScore(a, b) {
 
 /* ------------------------------ TF-IDF ranker ----------------------------- */
 
+/**
+ * A very small English stemmer, applied to both sides of a search.
+ *
+ * Retrieval compares whole words, so without this "what do you read" cannot find a passage
+ * that says "reading", and "build" cannot find "building". Only the endings that change
+ * nothing but the grammar are folded, and only for Latin words long enough that the stem
+ * stays a word; anything else is left exactly as written.
+ */
+export function stem(term) {
+  if (!/^[a-z][a-z'-]+$/.test(term) || term.length < 4) return term
+  let s = term.replace(/'s$/, '')
+  if (s.length > 4 && s.endsWith('ies')) return `${s.slice(0, -3)}y`
+  if (s.length > 5 && s.endsWith('ing')) {
+    s = s.slice(0, -3)
+    // "running" -> "runn" -> "run": undo a doubled final consonant.
+    if (/([b-df-hj-np-tv-z])\1$/.test(s)) s = s.slice(0, -1)
+    return s
+  }
+  if (s.length > 5 && s.endsWith('ed')) return s.slice(0, -2)
+  if (s.length > 3 && s.endsWith('s') && !s.endsWith('ss') && !s.endsWith('us') && !s.endsWith('is')) return s.slice(0, -1)
+  return s
+}
+
 const termsOf = (text) => {
   const set = new Set()
   for (const tok of tokenize(text)) {
@@ -136,7 +184,7 @@ const termsOf = (text) => {
     // two-letter Arabic word that every English document would then contain.
     if (STOPWORDS.has(tok.raw)) continue
     for (const v of tok.variants) {
-      if (v.length > 1 && !STOPWORDS.has(v)) set.add(v)
+      if (v.length > 1 && !STOPWORDS.has(v)) set.add(stem(v))
     }
   }
   return [...set]
@@ -185,9 +233,13 @@ export function rankDocuments(query, docs) {
  * BM25 normalises by document length and saturates term frequency, so a short passage that
  * actually answers the question can outrank a long one that merely mentions it.
  *
- * docs: [{ id, text }] -> [{ id, score, shared, coverage }] sorted by score, best first.
- * coverage is the share of the query's content terms the document contains, which is what
- * the assistant uses to decide whether a hit is strong enough to answer with.
+ * docs: [{ id, text }] -> [{ id, score, shared, coverage, weighted }] sorted by score, best first.
+ *
+ * coverage is the share of the query's content terms the document contains. weighted is the
+ * same share measured in information rather than in words: a term that appears in almost every
+ * passage ("school", "experience") counts for little, a term only one passage uses ("hydrogen")
+ * counts for a lot. The assistant uses both, because a plain word count lets a common word in a
+ * question drag a passage that is not about it to the top.
  */
 export function rankBM25(query, docs, { k1 = 1.2, b = 0.75 } = {}) {
   if (!docs.length) return []
@@ -200,20 +252,30 @@ export function rankBM25(query, docs, { k1 = 1.2, b = 0.75 } = {}) {
   const idf = (term) => Math.log(1 + (docs.length - (df.get(term) || 0) + 0.5) / ((df.get(term) || 0) + 0.5))
 
   const qTerms = new Set(termsOf(query))
+  let queryWeight = 0
+  for (const term of qTerms) queryWeight += idf(term)
 
   return docs
     .map((doc, i) => {
       const counts = new Map()
       for (const term of docTerms[i]) counts.set(term, (counts.get(term) || 0) + 1)
       let score = 0
+      let matchedWeight = 0
       const shared = []
       for (const term of qTerms) {
         const tf = counts.get(term)
         if (!tf) continue
         shared.push(term)
+        matchedWeight += idf(term)
         score += idf(term) * ((tf * (k1 + 1)) / (tf + k1 * (1 - b + (b * lengths[i]) / average)))
       }
-      return { id: doc.id, score, shared, coverage: qTerms.size ? shared.length / qTerms.size : 0 }
+      return {
+        id: doc.id,
+        score,
+        shared,
+        coverage: qTerms.size ? shared.length / qTerms.size : 0,
+        weighted: queryWeight ? matchedWeight / queryWeight : 0,
+      }
     })
     .sort((a, b) => b.score - a.score)
 }

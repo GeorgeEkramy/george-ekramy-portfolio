@@ -150,5 +150,8 @@
   "chat.recommend": "Ein Projekt empfehlen",
   "chat.thanks": "Gern. Frag mich noch etwas zum Lebenslauf.",
   "chat.depth": "Mehr Details aus dem Lebenslauf",
-  "chat.cv.source": "Lebenslauf · Seite {page}"
+  "chat.cv.source": "Lebenslauf · Seite {page}",
+  "chat.cv.detail": "Lebenslauf · Details",
+  "chat.interests": "Interessen",
+  "chat.softSkills": "Soft Skills"
 }
