@@ -1,6 +1,6 @@
 import { ArrowDown, Download } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
-import { CERTIFICATIONS, PROFILE, PROJECTS, SPOKEN } from '../data.js'
+import { CERTIFICATIONS, PROFILE, PROJECTS, SKILL_GROUPS, SPOKEN } from '../data.js'
 import { Counter } from './ui/Counter.jsx'
 import { Words } from './ui/Words.jsx'
 
@@ -49,6 +49,30 @@ export function Hero() {
           <Counter to={SPOKEN.length} label={t('stat.count.langs')} />
         </ul>
       </div>
+      <Ticker />
     </section>
+  )
+}
+
+/**
+ * A decorative strip of what the page covers, taken from the same data as the sections.
+ * Hidden from assistive tech and from print: it repeats information that is already there,
+ * and its only job is to slow the eye down between the hero and the first section.
+ */
+function Ticker() {
+  const { t } = useI18n()
+  const items = [...SKILL_GROUPS.map((group) => t(group.label)), ...PROJECTS.map((project) => project.title)]
+  return (
+    <div className="ticker" aria-hidden="true">
+      <div className="ticker-track">
+        {[0, 1].map((copy) => (
+          <ul className="ticker-row" key={copy}>
+            {items.map((item) => (
+              <li key={`${copy}-${item}`}>{item}</li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
   )
 }
