@@ -3,9 +3,10 @@ import path from 'node:path'
 import { LANGUAGES } from '../src/i18n.jsx'
 import en from '../src/locales/en.json'
 import { createAssistant } from '../src/assistant/chat.js'
+import { CV_CHUNKS } from '../src/assistant/cv.js'
 import { PROFILE } from '../src/data.js'
 import { ARABIC_MODEL, arabicLikeness, detectLanguage, repairArabic } from '../src/assistant/langid.js'
-import { francoToArabic, normalizeText, rankDocuments, tokenize, trigramScore } from '../src/assistant/nlp.js'
+import { francoToArabic, normalizeText, rankBM25, rankDocuments, tokenize, trigramScore } from '../src/assistant/nlp.js'
 
 const dir = path.resolve(__dirname, '../src/locales')
 const load = (code) => JSON.parse(fs.readFileSync(path.join(dir, `${code}.json`), 'utf8'))
@@ -163,6 +164,101 @@ describe('assistant answers', () => {
   })
 })
 
+describe('assistant reading the CV', () => {
+  const quote = (answer) => answer.body || ''
+
+  it('holds the detail the page leaves out', () => {
+    const corpus = CV_CHUNKS.map((chunk) => chunk.text).join(' ')
+    for (const fact of [
+      'multilingual tour-guide robot',
+      'only one of its kind in Egypt',
+      'XSS and code injection',
+      'critical file upload vulnerability with zero input validation',
+      '#1 in KPIs',
+      '600 s to 500 s',
+      '750 s',
+      'eight-band graphic equalizer',
+      'ten interactive visualizations',
+      'Perlin noise terrain',
+      'Fibonacci-sphere',
+      'WAV export',
+      'zero image assets',
+      'Codeforces',
+      'entry management system',
+    ]) {
+      expect(corpus, fact).toContain(fact)
+    }
+  })
+
+  it('answers a named employer with its own card, not the whole section', () => {
+    const answer = ask('qestit')
+    expect(answer.intent).toBe('experience')
+    expect(answer.title).toContain('Qestit')
+  })
+
+  it('routes a topic to the passage that discusses it', () => {
+    const security = ask('What security issues did you find?')
+    expect(security.intent).toBe('depth')
+    expect(security.body).toContain('Burp Suite')
+    expect(security.body).toContain('XSS')
+
+    const kpi = ask('What were your KPIs?')
+    expect(kpi.body).toContain('#1 in KPIs')
+    expect(kpi.body).toContain('600 s to 500 s')
+
+    const engine = ask('How did you build the visualizer?')
+    expect(engine.body).toContain('biquad')
+    expect(engine.title).toContain('3D Audio Visualiser')
+  })
+
+  it('honours a section name inside a depth question', () => {
+    const answer = ask('more detail on your experience')
+    expect(answer.intent).toBe('depth')
+    expect(answer.source.page).toBe(1)
+    expect(answer.title).toContain('ACUD')
+    expect(answer.body).toMatch(/machine learning training|reinforcement learning/)
+  })
+
+  it('lets a name win over a word that also means something else', () => {
+    const mars = ask('What did you do at Live In Mars?')
+    expect(mars.intent).toBe('extras')
+    expect(mars.title).toContain('Live In Mars')
+
+    expect(ask('Did you work with Bluetooth?').title).toBe('Assistive Hearing Device')
+  })
+
+  it('quotes the CV verbatim and offers the next level once', () => {
+    const answer = ask('What security issues did you find?')
+    const corpus = CV_CHUNKS.map((chunk) => chunk.text).join(' ')
+    expect(corpus).toContain(quote(answer))
+    expect(answer.followUps).toHaveLength(0)
+
+    const card = ask('qestit')
+    expect(card.followUps).toHaveLength(1)
+    expect(card.followUps[0].label).toBe(en['chat.depth'])
+    expect(card.followUps[0].plan).toMatchObject({ intent: 'depth', entityId: 'qestit' })
+  })
+
+  it('marks the page a quote came from', () => {
+    const answer = ask('tell me about Huawei')
+    expect(answer.source.page).toBe(2)
+    expect(answer.source.label).toContain('2')
+  })
+
+  it('ranks a short relevant passage over a long one that merely mentions it', () => {
+    const docs = [
+      { id: 'short', text: 'Perlin noise terrain mesh in WebGL' },
+      {
+        id: 'long',
+        text: 'Perlin noise terrain mesh in WebGL and a biquad equalizer and WAV export and microphone recording and joyplots and spectrograms and beat detection and particles and drag and drop and depth buffer control and Fibonacci spheres and canvas transport panels and equalizer panels and lazy context creation',
+      },
+    ]
+    const ranked = rankBM25('Perlin noise terrain', docs)
+    expect(ranked[0].id).toBe('short')
+    expect(ranked[0].coverage).toBe(1)
+  })
+})
+
 describe('assistant across every locale', () => {
   it('answers from each locale’s own strings without leaking keys', () => {
     for (const { code } of LANGUAGES) {
@@ -181,12 +277,13 @@ describe('assistant across every locale', () => {
   it('keeps the UI vocabulary translated and parseable', () => {
     for (const { code } of LANGUAGES) {
       const messages = messagesFor(code)
-      for (const key of ['chat.open', 'chat.note', 'chat.placeholder', 'chat.send', 'chat.close', 'chat.clear', 'chat.greeting', 'chat.thinking', 'chat.noMatch', 'chat.match', 'chat.recommend', 'chat.thanks']) {
+      for (const key of ['chat.open', 'chat.note', 'chat.placeholder', 'chat.send', 'chat.close', 'chat.clear', 'chat.greeting', 'chat.thinking', 'chat.noMatch', 'chat.match', 'chat.recommend', 'chat.thanks', 'chat.depth', 'chat.cv.source']) {
         expect(messages[key], `${code}.${key}`).toBeTruthy()
         expect(messages[key], `${code}.${key} mojibake`).not.toContain('\uFFFD')
         expect(messages[key], `${code}.${key} leaked a key`).not.toMatch(/^chat\./)
       }
       expect(messages['chat.match'], code).toContain('{name}')
+      expect(messages['chat.cv.source'], code).toContain('{page}')
     }
   })
 })

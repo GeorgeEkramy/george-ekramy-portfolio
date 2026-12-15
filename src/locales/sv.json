@@ -148,5 +148,7 @@
   "chat.noMatch": "Jag hittade inget om det här på sidan. Prova ”erfarenhet”, ”projekt”, ”färdigheter” eller ”kontakt”.",
   "chat.match": "Närmaste träff: {name}",
   "chat.recommend": "Rekommendera ett projekt",
-  "chat.thanks": "Varsågod. Fråga vad som helst mer om CV:t."
+  "chat.thanks": "Varsågod. Fråga vad som helst mer om CV:t.",
+  "chat.depth": "Mer detaljer från CV:t",
+  "chat.cv.source": "CV · sida {page}"
 }

@@ -148,5 +148,7 @@
   "chat.noMatch": "I couldn’t match that to anything on this page. Try “experience”, “projects”, “skills” or “contact”.",
   "chat.match": "Closest match: {name}",
   "chat.recommend": "Recommend a project",
-  "chat.thanks": "Any time. Ask me anything else about the CV."
+  "chat.thanks": "Any time. Ask me anything else about the CV.",
+  "chat.depth": "More detail from the CV",
+  "chat.cv.source": "CV · page {page}"
 }

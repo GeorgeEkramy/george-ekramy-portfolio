@@ -148,5 +148,7 @@
   "chat.noMatch": "Ik vond dat niet op deze pagina. Probeer ‘ervaring’, ‘projecten’, ‘vaardigheden’ of ‘contact’.",
   "chat.match": "Beste match: {name}",
   "chat.recommend": "Een project aanbevelen",
-  "chat.thanks": "Graag gedaan. Vraag gerust meer over het cv."
+  "chat.thanks": "Graag gedaan. Vraag gerust meer over het cv.",
+  "chat.depth": "Meer details uit het cv",
+  "chat.cv.source": "Cv · pagina {page}"
 }

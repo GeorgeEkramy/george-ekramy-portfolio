@@ -148,5 +148,7 @@
   "chat.noMatch": "Tôi không tìm thấy nội dung đó trên trang. Hãy thử “kinh nghiệm”, “dự án”, “kỹ năng” hoặc “liên hệ”.",
   "chat.match": "Kết quả gần nhất: {name}",
   "chat.recommend": "Gợi ý một dự án",
-  "chat.thanks": "Không có gì. Hỏi tôi bất cứ điều gì khác về CV."
+  "chat.thanks": "Không có gì. Hỏi tôi bất cứ điều gì khác về CV.",
+  "chat.depth": "Thêm chi tiết từ CV",
+  "chat.cv.source": "CV · trang {page}"
 }

@@ -148,5 +148,7 @@
   "chat.noMatch": "Dazu habe ich auf dieser Seite nichts gefunden. Versuch „Erfahrung“, „Projekte“, „Fähigkeiten“ oder „Kontakt“.",
   "chat.match": "Nächster Treffer: {name}",
   "chat.recommend": "Ein Projekt empfehlen",
-  "chat.thanks": "Gern. Frag mich noch etwas zum Lebenslauf."
+  "chat.thanks": "Gern. Frag mich noch etwas zum Lebenslauf.",
+  "chat.depth": "Mehr Details aus dem Lebenslauf",
+  "chat.cv.source": "Lebenslauf · Seite {page}"
 }

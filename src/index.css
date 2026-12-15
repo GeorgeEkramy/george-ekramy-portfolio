@@ -1809,6 +1809,23 @@ html[data-theme='dark'], html[data-theme='oled'], html:not([data-theme]) { --err
 .chat-msg-links a:hover {
   border-color: var(--a);
 }
+.chat-msg-source {
+  margin-block-start: 6px !important;
+  color: var(--text-3);
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.chat-msg-follow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block-start: 8px;
+}
+.chat-msg-follow .chat-chip {
+  padding: 4px 10px;
+  font-size: 0.74rem;
+}
 .chat-thinking {
   display: flex;
   align-items: center;
