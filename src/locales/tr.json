@@ -148,5 +148,7 @@
   "chat.noMatch": "Bu sayfada buna uygun bir şey bulamadım. “Deneyim”, “projeler”, “beceriler” veya “iletişim” deneyin.",
   "chat.match": "En yakın eşleşme: {name}",
   "chat.recommend": "Bir proje öner",
-  "chat.thanks": "Rica ederim. CV hakkında başka bir şey sor."
+  "chat.thanks": "Rica ederim. CV hakkında başka bir şey sor.",
+  "chat.depth": "CV’den daha fazla ayrıntı",
+  "chat.cv.source": "CV · sayfa {page}"
 }

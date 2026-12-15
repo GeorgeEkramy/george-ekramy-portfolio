@@ -148,5 +148,7 @@
   "chat.noMatch": "Não encontrei nada sobre isso nesta página. Tente «experiência», «projetos», «habilidades» ou «contato».",
   "chat.match": "Correspondência mais próxima: {name}",
   "chat.recommend": "Recomendar um projeto",
-  "chat.thanks": "De nada. Pergunte o que quiser sobre o CV."
+  "chat.thanks": "De nada. Pergunte o que quiser sobre o CV.",
+  "chat.depth": "Mais detalhe do CV",
+  "chat.cv.source": "CV · página {page}"
 }

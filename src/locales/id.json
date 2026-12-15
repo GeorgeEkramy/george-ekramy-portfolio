@@ -148,5 +148,7 @@
   "chat.noMatch": "Saya tidak menemukan hal itu di halaman ini. Coba “pengalaman”, “proyek”, “keterampilan”, atau “kontak”.",
   "chat.match": "Paling mendekati: {name}",
   "chat.recommend": "Rekomendasikan proyek",
-  "chat.thanks": "Sama-sama. Tanyakan apa pun lagi tentang CV ini."
+  "chat.thanks": "Sama-sama. Tanyakan apa pun lagi tentang CV ini.",
+  "chat.depth": "Detail lain dari CV",
+  "chat.cv.source": "CV · halaman {page}"
 }

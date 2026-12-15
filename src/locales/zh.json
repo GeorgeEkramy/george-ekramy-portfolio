@@ -148,5 +148,7 @@
   "chat.noMatch": "我在本页找不到对应的内容。可以试试“经历”“项目”“技能”或“联系方式”。",
   "chat.match": "最接近的匹配：{name}",
   "chat.recommend": "推荐一个项目",
-  "chat.thanks": "不客气。关于这份简历，还可以继续问我。"
+  "chat.thanks": "不客气。关于这份简历，还可以继续问我。",
+  "chat.depth": "简历中的更多细节",
+  "chat.cv.source": "简历 · 第 {page} 页"
 }

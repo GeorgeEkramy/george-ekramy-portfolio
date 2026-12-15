@@ -148,5 +148,7 @@
   "chat.noMatch": "Nu am găsit asta în pagină. Încearcă „experiență”, „proiecte”, „competențe” sau „contact”.",
   "chat.match": "Cea mai apropiată potrivire: {name}",
   "chat.recommend": "Recomandă un proiect",
-  "chat.thanks": "Cu plăcere. Întreabă orice altceva despre CV."
+  "chat.thanks": "Cu plăcere. Întreabă orice altceva despre CV.",
+  "chat.depth": "Mai multe detalii din CV",
+  "chat.cv.source": "CV · pagina {page}"
 }

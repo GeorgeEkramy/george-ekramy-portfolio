@@ -148,5 +148,7 @@
   "chat.noMatch": "이 페이지에서 해당 내용을 찾지 못했습니다. “경력”, “프로젝트”, “기술”, “연락처”를 시도해 보세요.",
   "chat.match": "가장 가까운 항목: {name}",
   "chat.recommend": "프로젝트 추천",
-  "chat.thanks": "천만에요. 이력서에 대해 더 물어보세요."
+  "chat.thanks": "천만에요. 이력서에 대해 더 물어보세요.",
+  "chat.depth": "이력서에서 더 자세히",
+  "chat.cv.source": "이력서 · {page}쪽"
 }

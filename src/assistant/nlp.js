@@ -132,6 +132,9 @@ export function trigramScore(a, b) {
 const termsOf = (text) => {
   const set = new Set()
   for (const tok of tokenize(text)) {
+    // A stopword's franco variant must not become a term: "the" transliterates to a
+    // two-letter Arabic word that every English document would then contain.
+    if (STOPWORDS.has(tok.raw)) continue
     for (const v of tok.variants) {
       if (v.length > 1 && !STOPWORDS.has(v)) set.add(v)
     }
@@ -141,6 +144,7 @@ const termsOf = (text) => {
 
 /**
  * Rank documents against a query with TF-IDF weights and cosine similarity.
+ * Kept for the project recommender, where every card is the same shape and length.
  * docs: [{ id, text }] -> [{ id, score, shared }] sorted by score, best first.
  */
 export function rankDocuments(query, docs) {
@@ -166,6 +170,50 @@ export function rankDocuments(query, docs) {
         }
       }
       return { id: doc.id, score: qNorm ? dot / (qNorm * norm) : 0, shared }
+    })
+    .sort((a, b) => b.score - a.score)
+}
+
+
+/* -------------------------------- BM25 ranker ----------------------------- */
+
+/**
+ * Rank documents with BM25 (k1 = 1.2, b = 0.75).
+ *
+ * Cosine over TF-IDF rewards a document for containing more words, which is the wrong
+ * signal when the units differ in length: a one-line CV bullet against a whole section.
+ * BM25 normalises by document length and saturates term frequency, so a short passage that
+ * actually answers the question can outrank a long one that merely mentions it.
+ *
+ * docs: [{ id, text }] -> [{ id, score, shared, coverage }] sorted by score, best first.
+ * coverage is the share of the query's content terms the document contains, which is what
+ * the assistant uses to decide whether a hit is strong enough to answer with.
+ */
+export function rankBM25(query, docs, { k1 = 1.2, b = 0.75 } = {}) {
+  if (!docs.length) return []
+  const docTerms = docs.map((doc) => termsOf(doc.text))
+  const lengths = docTerms.map((terms) => terms.length)
+  const average = lengths.reduce((sum, n) => sum + n, 0) / docs.length || 1
+
+  const df = new Map()
+  for (const terms of docTerms) for (const term of terms) df.set(term, (df.get(term) || 0) + 1)
+  const idf = (term) => Math.log(1 + (docs.length - (df.get(term) || 0) + 0.5) / ((df.get(term) || 0) + 0.5))
+
+  const qTerms = new Set(termsOf(query))
+
+  return docs
+    .map((doc, i) => {
+      const counts = new Map()
+      for (const term of docTerms[i]) counts.set(term, (counts.get(term) || 0) + 1)
+      let score = 0
+      const shared = []
+      for (const term of qTerms) {
+        const tf = counts.get(term)
+        if (!tf) continue
+        shared.push(term)
+        score += idf(term) * ((tf * (k1 + 1)) / (tf + k1 * (1 - b + (b * lengths[i]) / average)))
+      }
+      return { id: doc.id, score, shared, coverage: qTerms.size ? shared.length / qTerms.size : 0 }
     })
     .sort((a, b) => b.score - a.score)
 }

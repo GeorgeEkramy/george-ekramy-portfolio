@@ -1,18 +1,21 @@
-/*
+﻿/*
  * The on-device assistant.
  *
- * Everything it can say is derived from this site's own data and translations:
- * no backend, no network, no model download. Three cheap layers decide an answer:
+ * Three layers decide an answer, cheapest first:
  *
- *   1. Intent match - multilingual keyword/stem scoring with franco-Arabic and
- *      one-edit Arabic repair (src/nlp.js, src/langid.js).
- *   2. Project recommender - TF-IDF + cosine similarity over the project cards,
- *      so "which project fits audio?" ranks by the words the visitor used.
- *   3. Retrieval fallback - the same ranker over one document per section, so
- *      unusual phrasing can still land on the right part of the CV.
+ *   1. Entity resolution - "qestit", "the audio thing", "huawei" collapse to one record
+ *      (src/assistant/entities.js), so a named thing is answered on its own instead of
+ *      returning a whole section.
+ *   2. Intent match - multilingual keyword/stem scoring with franco-Arabic and one-edit
+ *      Arabic repair (nlp.js, langid.js), including a `depth` intent for "how did you
+ *      build it" and "more detail".
+ *   3. Retrieval fallback - BM25 over one document per section, then over the CV itself
+ *      (src/assistant/cv.js), which is where the detail the page does not show lives.
  *
- * Answers reuse the page's translation keys, which is why the assistant speaks
- * every site language without a second translation set.
+ * Answers reuse the page's translation keys, so the assistant speaks every site language
+ * without a second translation set. The one exception is a quoted CV passage: it is quoted
+ * in the language it was written in (English) and labelled with its page, because a
+ * paraphrase of a document the visitor can download is a claim nobody can check.
  */
 
 import {
@@ -26,8 +29,10 @@ import {
   SPOKEN,
 } from '../data.js'
 import { formatMonth, languageName } from '../i18n.jsx'
+import { CV_CHUNKS } from './cv.js'
+import { buildEntities } from './entities.js'
 import { detectLanguage, repairArabic } from './langid.js'
-import { normalizeText, rankDocuments, tokenize, trigramScore, STOPWORDS } from './nlp.js'
+import { normalizeText, rankBM25, rankDocuments, tokenize, trigramScore, STOPWORDS } from './nlp.js'
 
 /* ------------------------------- utilities -------------------------------- */
 
@@ -78,9 +83,56 @@ function sectionDocs(t, lang) {
   ]
 }
 
+/** Section title key used when a CV passage answers a section-level question. */
+const SECTION_TITLE = {
+  experience: 'exp.title',
+  education: 'edu.title',
+  projects: 'proj.title',
+  skills: 'skills.title',
+  credentials: 'cred.title',
+  extras: 'extras.title',
+}
+
 /* --------------------------------- intents -------------------------------- */
 
 const INTENTS = {
+  recommend: {
+    strong: ['which project', 'what project', 'best project', 'project fits', 'project is best', 'recommend a project', 'suggest a project', 'suitable project', 'project for', 'انسب مشروع', 'افضل مشروع', 'مشروع يناسب', 'ترشح لي', 'رشح لي'],
+    words: ['recommend', 'recommendation', 'suggest', 'suggestion', 'suitable', 'fits', 'fit', 'match', 'يناسب', 'يناسبني', 'مناسب', 'انسب', 'افضل', 'ترشح', 'رشح', 'yensab', 'ansab', 'afdal', 'empfiehl', 'passend', 'empfehlen', 'recomendar', 'recomienda', 'recommander', 'recommandez', 'consiglia', 'aanbevelen'],
+  },
+  depth: {
+    strong: [
+      'more detail',
+      'more details',
+      'in detail',
+      'in depth',
+      'deep dive',
+      'tell me more',
+      'under the hood',
+      'how did you build',
+      'how did you make',
+      'how did he build',
+      'how does it work',
+      'how did you do',
+      'from the cv',
+      'from your cv',
+      'from his cv',
+      'cv says',
+      'بالتفصيل',
+      'اكتر تفاصيل',
+      'تفاصيل اكتر',
+      'ازاي عملت',
+      'ازاي بنيت',
+      'ازاي اشتغلت',
+      'من السيرة الذاتية',
+      'mehr details',
+      'genauer erklart',
+      'wie hast du',
+      'btafsil',
+      'ezay 3amalt',
+    ],
+    words: ['detail', 'details', 'detailed', 'exactly', 'specifically', 'technical', 'technically', 'implementation', 'implemented', 'internals', 'architecture', 'algorithm', 'algorithmic', 'deep', 'dive', 'security', 'vulnerability', 'vulnerabilities', 'xss', 'injection', 'burp', 'pentest', 'kpi', 'kpis', 'aht', 'metric', 'metrics', 'equalizer', 'equaliser', 'perlin', 'shader', 'beat', 'collision', 'physics', 'codeforces', 'تفاصيل', 'بالتفصيل', 'تفصيل', 'تقني', 'تقنيا', 'معماري', 'خوارزمية', 'امن', 'ثغرة', 'ثغرات', 'genau', 'detail', 'detalle', 'detalles', 'dettagli', 'detalhes', 'détails'],
+  },
   projects: {
     strong: ['your projects', 'his projects', 'what has he built', 'what have you built', 'which projects', 'project portfolio', 'مشاريعك', 'مشاريعه', 'ايه المشاريع', 'المشاريع بتاعته'],
     words: ['project', 'projects', 'built', 'build', 'portfolio', 'game', 'visualizer', 'visualiser', 'platformer', 'arduino', 'مشروع', 'مشاريع', 'بني', 'بنيت', 'عملت', 'سويت', 'm4ro3', 'mashro3', 'm4aree3', 'masharee3', 'projekte', 'projekt', 'proyecto', 'proyectos', 'projet', 'projets', 'progetto', 'progetti', 'projeto', 'projetos', 'projecten'],
@@ -129,10 +181,6 @@ const INTENTS = {
     strong: ['who is george', 'who are you', 'about george', 'about yourself', 'tell me about him', 'مين جورج', 'عرفني بنفسك', 'نبذة عنه'],
     words: ['who', 'about', 'bio', 'introduction', 'yourself', 'george', 'مين', 'نبذة', 'عرفني', 'عن', 'wer', 'uber', 'mien', 'meen', 'sobre', 'propos'],
   },
-  recommend: {
-    strong: ['which project', 'what project', 'best project', 'project fits', 'project is best', 'recommend a project', 'suggest a project', 'suitable project', 'project for', 'انسب مشروع', 'افضل مشروع', 'مشروع يناسب', 'ترشح لي', 'رشح لي'],
-    words: ['recommend', 'recommendation', 'suggest', 'suggestion', 'suitable', 'fits', 'fit', 'match', 'يناسب', 'يناسبني', 'مناسب', 'انسب', 'افضل', 'ترشح', 'رشح', 'yensab', 'ansab', 'afdal', 'empfiehl', 'passend', 'empfehlen', 'recomendar', 'recomienda', 'recommander', 'recommandez', 'consiglia', 'aanbevelen'],
-  },
   greeting: {
     strong: ['good morning', 'good evening', 'good afternoon', 'salam alaikum', 'assalamu alaikum', 'السلام عليكم', 'صباح الخير', 'مساء الخير', 'guten tag', 'guten morgen', 'gruss gott'],
     words: ['hello', 'hi', 'hey', 'salam', 'salaam', 'greetings', 'اهلا', 'مرحبا', 'مرحبًا', 'ازيك', 'ازايك', 'هاي', 'هالو', 'hallo', 'servus', 'moin', 'bonjour', 'salut', 'hola', 'ciao'],
@@ -144,10 +192,26 @@ const INTENTS = {
 }
 
 /** Content intents first so a one-word tie never resolves to small talk. */
-const ORDER = ['projects', 'experience', 'skills', 'education', 'credentials', 'languages', 'contact', 'availability', 'location', 'cv', 'extras', 'about', 'recommend', 'greeting', 'thanks']
+const ORDER = [
+  'recommend',
+  'depth',
+  'projects',
+  'experience',
+  'skills',
+  'education',
+  'credentials',
+  'languages',
+  'contact',
+  'availability',
+  'location',
+  'cv',
+  'extras',
+  'about',
+  'greeting',
+  'thanks',
+]
 
 const MIN_SCORE = 1
-const RETRIEVAL_MIN = 0.18
 
 /** Punctuation-free, single-spaced form for whole-phrase matching. */
 export function phraseSpace(input) {
@@ -155,6 +219,23 @@ export function phraseSpace(input) {
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim()} `
+}
+
+/**
+ * What is left of a question once the matched name is removed.
+ * An empty (or one-word) remainder means the name was the subject, not a coincidence:
+ * "Live In Mars" also contains "live", which otherwise looks like a location question.
+ */
+function restContent(match, text) {
+  const rest = phraseSpace(text).replace(` ${match.alias} `, ' ')
+  const words = new Set()
+  for (const token of tokenize(rest)) {
+    if (STOPWORDS.has(token.raw)) continue
+    for (const variant of token.variants) {
+      if (variant.length > 1 && !STOPWORDS.has(variant)) words.add(variant)
+    }
+  }
+  return words
 }
 
 function intentScore(spec, haystack, tokens) {
@@ -183,7 +264,10 @@ function intentScore(spec, haystack, tokens) {
 
 function queryTokens(text, norm) {
   const tokens = new Set()
-  for (const token of tokenize(text)) for (const v of token.variants) if (v && !STOPWORDS.has(v)) tokens.add(v)
+  for (const token of tokenize(text)) {
+    if (STOPWORDS.has(token.raw)) continue
+    for (const v of token.variants) if (v && !STOPWORDS.has(v)) tokens.add(v)
+  }
   for (const token of Array.from(tokens)) {
     if (ARABIC.test(token)) {
       const fixed = repairArabic(token)
@@ -198,12 +282,18 @@ function queryTokens(text, norm) {
 /* -------------------------------- answers --------------------------------- */
 
 function base(intent, detected) {
-  return { intent, detected, title: null, body: null, items: [], links: [] }
+  return { intent, detected, title: null, body: null, items: [], links: [], source: null, followUps: [] }
 }
 
 export function createAssistant({ t, lang }) {
   const docs = sectionDocs(t, lang)
   const projectDocs = PROJECTS.map((p) => ({ id: p.id, text: projectDoc(p, t) }))
+  const entities = buildEntities(t, (item) => dates(item, lang, t), (iso) => formatMonth(iso, lang))
+  const byId = new Map(entities.map((entity) => [entity.id, entity]))
+  // Tags are index-only: they let 'security' or 'kpi' find a passage that describes the work
+  // without using those words. The quoted text is always the CV's own words.
+  const cvTagDocs = CV_CHUNKS.map((chunk) => ({ id: chunk.id, text: (chunk.tags || []).join(' ') }))
+  const chunkById = new Map(CV_CHUNKS.map((chunk) => [chunk.id, chunk]))
   const contactLinks = [
     { label: PROFILE.email, href: `mailto:${PROFILE.email}` },
     { label: PROFILE.phone, href: `tel:${PROFILE.phoneHref}` },
@@ -233,30 +323,131 @@ export function createAssistant({ t, lang }) {
     out.body = t(`proj.${project.id}.blurb`)
     out.items = [{ label: kindLabel(project.kind, t), detail: project.stack.join(' · ') }]
     if (project.demo) out.links = [{ label: t('proj.open'), href: project.demo, external: true }]
+    return withFollowUps(out, text, project.id)
+  }
+
+  /**
+   * A CV passage, chosen by chunk id, entity, section, or (last) the whole corpus.
+   * Returns null when there is nothing to quote, so the caller can fall back.
+   */
+  function quoteCV(entity, text, detected, section, chunkId) {
+    let pool = CV_CHUNKS
+    if (chunkId && chunkById.has(chunkId)) pool = [chunkById.get(chunkId)]
+    else if (entity) pool = CV_CHUNKS.filter((chunk) => entity.chunks.includes(chunk.id))
+    else if (section) {
+      const scoped = CV_CHUNKS.filter((chunk) => chunk.section === section)
+      if (scoped.length) pool = scoped
+    }
+    if (!pool.length) return null
+
+    let picked = pool
+    if (pool.length > 1) {
+      const ranked = rankBM25(
+        text,
+        pool.map((chunk) => ({ id: chunk.id, text: [chunk.text, ...(chunk.tags || [])].join(' ') })),
+      ).filter((doc) => doc.score > 0)
+      picked = ranked.length ? ranked.slice(0, 2).map((doc) => chunkById.get(doc.id)).filter(Boolean) : pool.slice(0, 2)
+    }
+
+    const lead = picked[0]
+    const leadEntity = lead && lead.entities.length ? byId.get(lead.entities[0]) : null
+    const out = base('depth', detected)
+    out.title = entity ? entity.label : leadEntity ? leadEntity.label : t(SECTION_TITLE[(lead && lead.section) || section] || 'chat.depth')
+    out.body = picked.map((chunk) => chunk.text).join(' ')
+    out.source = { page: lead.page, label: t('chat.cv.source', { page: lead.page }) }
+    out.links = [{ label: t('hero.ctaCv'), href: PROFILE.cv, external: false }]
     return out
   }
 
-  function answerIntent(intent, detected, text = '') {
+  /** One named thing, answered in the visitor's language from the page's own keys. */
+  function entityCard(entity, text, detected) {
+    // A certificate is a name and a date on the page; the CV says what it actually covered.
+    if (entity.kind === 'cert' && entity.chunks.length) {
+      const quoted = quoteCV(entity, text, detected)
+      if (quoted) return quoted
+    }
+    const out = base(entity.intent, detected)
+    out.title = entity.label
+    out.body = entity.detail
+    if (entity.demo) out.links = [{ label: t('proj.open'), href: entity.demo, external: true }]
+    return withFollowUps(out, text, entity.id)
+  }
+
+  /** Offer the CV passage when one exists for this answer; this is the "more" chip. */
+  function withFollowUps(out, text, entityId) {
+    if (out.source) return out
+    const section = out.intent
+    const entity = entityId ? byId.get(entityId) : null
+    const hasCV = entity ? entity.chunks.length > 0 : CV_CHUNKS.some((chunk) => chunk.section === section)
+    if (!hasCV) return out
+    out.followUps = [
+      {
+        label: t('chat.depth'),
+        plan: { intent: 'depth', entityId: entity ? entity.id : null, section: entity ? null : section, query: text || '' },
+      },
+    ]
+    return out
+  }
+
+  function answerIntent(intent, detected, text = '', options = {}) {
+    const entity = options.entityId ? byId.get(options.entityId) : null
+    if (intent === 'depth') {
+      let chunkId = options.chunkId || null
+      let section = options.section || null
+      // A bare "more detail" still knows what it is about: the CV's own topic tags first
+      // ("security", "kpi", "perlin"), then the section named in the question, then the
+      // page section it points at. Each beats quoting whichever passage comes first.
+      if (!entity && !chunkId && !section) {
+        const tagHit = retrieve(text, cvTagDocs)
+        if (tagHit) chunkId = tagHit.id
+        else {
+          const haystack = phraseSpace(text)
+          const tokens = queryTokens(text, normalizeText(text))
+          const hasChunks = (id) => CV_CHUNKS.some((chunk) => chunk.section === id)
+          let named = null
+          let namedScore = MIN_SCORE
+          for (const id of ORDER) {
+            if (id === 'depth' || id === 'recommend' || id === 'about' || id === 'greeting' || id === 'thanks') continue
+            const score = intentScore(INTENTS[id], haystack, tokens)
+            if (score >= namedScore && hasChunks(id)) {
+              namedScore = score
+              named = id
+            }
+          }
+          if (named) section = named
+          else {
+            const pageHit = retrieve(text, docs)
+            if (pageHit && hasChunks(pageHit.id)) section = pageHit.id
+          }
+        }
+      }
+      const quoted = quoteCV(entity, text, detected, section, chunkId)
+      if (quoted) return quoted
+      const empty = base('depth', detected)
+      empty.body = t('chat.noMatch')
+      return empty
+    }
+
     const out = base(intent, detected)
     switch (intent) {
       case 'projects':
-        return projectsOverview(detected)
+        return withFollowUps(projectsOverview(detected), text)
       case 'recommend':
-        return text ? recommend(text, detected) : projectsOverview(detected)
+        return text ? recommend(text, detected) : withFollowUps(projectsOverview(detected), text)
       case 'experience':
         out.title = t('exp.title')
         out.items = EXPERIENCE.map((job) => ({
           label: `${t(`exp.${job.id}.role`)} · ${job.org}`,
           detail: `${dates(job, lang, t)} · ${t(`exp.${job.id}.summary`)}`,
         }))
-        return out
+        return withFollowUps(out, text)
       case 'skills':
         out.title = t('skills.title')
         out.items = SKILL_GROUPS.map((g) => ({
           label: t(g.label),
           detail: g.items.map((i) => (i.k ? t(i.k) : i.n)).join(' · '),
         }))
-        return out
+        return withFollowUps(out, text)
       case 'education':
         out.title = t('edu.title')
         out.items = EDUCATION.map((e) => ({
@@ -270,7 +461,7 @@ export function createAssistant({ t, lang }) {
           label: `${c.name} · ${c.issuer}`,
           detail: formatMonth(c.date, lang),
         }))
-        return out
+        return withFollowUps(out, text)
       case 'languages':
         out.title = t('langs.title')
         out.items = SPOKEN.map((s) => ({ label: languageName(s.code, lang), detail: t(s.level) }))
@@ -294,18 +485,18 @@ export function createAssistant({ t, lang }) {
         out.title = t('hero.ctaCv')
         out.body = t('contact.lede')
         out.links = [{ label: t('hero.ctaCv'), href: PROFILE.cv, external: false }]
-        return out
+        return withFollowUps(out, text)
       case 'extras':
         out.title = t('extras.title')
         out.items = EXTRAS.map((x) => ({
           label: `${t(`extras.${x.id}.role`)} · ${x.org}`,
           detail: `${dates(x, lang, t)} · ${t(`extras.${x.id}.note`)}`,
         }))
-        return out
+        return withFollowUps(out, text)
       case 'about':
         out.title = t('hero.eyebrow')
         out.body = t('hero.lede')
-        return out
+        return withFollowUps(out, text)
       case 'greeting':
         out.body = t('chat.greeting')
         return out
@@ -317,11 +508,35 @@ export function createAssistant({ t, lang }) {
     }
   }
 
+  /** Longest alias wins, so "machine learning specialization" beats "training". */
+  function resolveEntity(text) {
+    const haystack = phraseSpace(text)
+    for (const entity of entities) {
+      for (const alias of entity.aliases) {
+        if (haystack.includes(` ${alias} `)) return { entity, alias }
+      }
+    }
+    return null
+  }
+
+  /** Best passage for a query, or null when it shares nothing with the corpus. */
+  function retrieve(query, source) {
+    const ranked = rankBM25(query, source).filter((doc) => doc.shared.length > 0)
+    return ranked[0] || null
+  }
+
   function answer(text) {
     const detected = detectLanguage(text)
     const norm = normalizeText(text).trim()
+    if (!norm) {
+      const empty = base('none', detected)
+      empty.body = t('chat.noMatch')
+      return empty
+    }
+
     const haystack = phraseSpace(text)
     const tokens = queryTokens(text, norm)
+    const match = resolveEntity(text)
 
     let bestId = null
     let bestScore = 0
@@ -332,19 +547,34 @@ export function createAssistant({ t, lang }) {
         bestId = id
       }
     }
+    const strong = bestId && bestScore >= MIN_SCORE
 
-    if (bestId && bestScore >= MIN_SCORE) {
-      if (bestId === 'recommend') return recommend(text, detected)
-      return answerIntent(bestId, detected)
+    // The recommender answers with a ranked project, never with one named card.
+    if (strong && bestId === 'recommend') return recommend(text, detected)
+
+    // "How did you build the visualiser" lands on the CV passage for that thing.
+    if (match && strong && bestId === 'depth') return answerIntent('depth', detected, text, { entityId: match.entity.id })
+
+    // A named thing answers as itself unless the rest of the question is a competing topic.
+    // "What did you do at Live In Mars?" contains "live", which alone reads as a location
+    // question; the name is what the visitor is asking about.
+    if (match && (!strong || bestId === match.entity.intent || restContent(match, text).size <= 1)) {
+      return entityCard(match.entity, text, detected)
     }
 
-    // Retrieval fallback: the right section can still be found from content words.
-    // Coverage matters as much as cosine: five shared terms beat three in a short doc.
-    const ranked = rankDocuments(text, docs)
-      .map((doc) => ({ ...doc, rank: doc.score * (1 + 0.07 * doc.shared.length) }))
-      .sort((a, b) => b.rank - a.rank)
-    const hit = ranked[0]
-    if (hit && hit.rank >= RETRIEVAL_MIN) return answerIntent(hit.id, detected)
+    if (strong) {
+      if (bestId === 'depth') return answerIntent('depth', detected, text)
+      return answerIntent(bestId, detected, text)
+    }
+
+    // Retrieval: the page first, then the CV's curated topic vocabulary, which is where the
+    // detail the page leaves out lives. Only a tag hit counts, so an incidental body word
+    // ("velocity") cannot pull a passage out of the CV.
+    const pageHit = retrieve(text, docs)
+    if (pageHit) return answerIntent(pageHit.id, detected, text)
+
+    const cvHit = retrieve(text, cvTagDocs)
+    if (cvHit) return answerIntent('depth', detected, text, { chunkId: cvHit.id })
 
     const miss = base('none', detected)
     miss.body = t('chat.noMatch')
@@ -358,5 +588,12 @@ export function createAssistant({ t, lang }) {
     { intent: 'contact', label: t('nav.contact') },
   ]
 
-  return { answer, answerIntent, suggestions, detectLanguage }
+  return {
+    answer,
+    answerIntent,
+    suggestions,
+    detectLanguage,
+    entities,
+    resolveEntity: (text) => resolveEntity(text)?.entity || null,
+  }
 }

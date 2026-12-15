@@ -20,7 +20,7 @@ function greetingMessage(t) {
   return { id: nextId++, role: 'bot', result: { intent: 'greeting', body: t('chat.greeting'), items: [], links: [] } }
 }
 
-function Message({ message }) {
+function Message({ message, busy, onFollow }) {
   if (message.role === 'user') {
     const detected = message.detected
     return (
@@ -36,7 +36,10 @@ function Message({ message }) {
   return (
     <li className="chat-msg chat-msg-bot">
       {result.title ? <p className="chat-msg-title">{result.title}</p> : null}
-      {result.body ? <p>{result.body}</p> : null}
+      {result.body ? (
+        // A quoted CV passage stays in the language it was written in, so it is marked.
+        <p lang={result.source ? 'en' : undefined}>{result.body}</p>
+      ) : null}
       {result.items?.length ? (
         <ul className="chat-msg-list">
           {result.items.map((item, i) => (
@@ -47,6 +50,7 @@ function Message({ message }) {
           ))}
         </ul>
       ) : null}
+      {result.source ? <p className="chat-msg-source">{result.source.label}</p> : null}
       {result.links?.length ? (
         <p className="chat-msg-links">
           {result.links.map((link) => (
@@ -59,6 +63,15 @@ function Message({ message }) {
             </a>
           ))}
         </p>
+      ) : null}
+      {result.followUps?.length ? (
+        <div className="chat-msg-follow">
+          {result.followUps.map((followUp) => (
+            <button key={followUp.label} type="button" className="chat-chip" onClick={() => onFollow(followUp)} disabled={busy}>
+              {followUp.label}
+            </button>
+          ))}
+        </div>
       ) : null}
     </li>
   )
@@ -105,7 +118,7 @@ export default function ChatPanel() {
     log.scrollTo({ top: log.scrollHeight, behavior: prefersCalm() ? 'auto' : 'smooth' })
   }, [messages, busy, open])
 
-  function send(text, intent, query) {
+  function send(text, intent, query, options) {
     const clean = String(text || '').trim().slice(0, 300)
     if (!clean || busy) return
     const detected = assistant.detectLanguage(clean)
@@ -117,7 +130,7 @@ export default function ChatPanel() {
       () => {
         let result
         try {
-          result = intention(assistant, query || clean, intent)
+          result = intention(assistant, query || clean, intent, options)
         } catch {
           result = { intent: 'none', body: t('chat.noMatch'), items: [], links: [] }
         }
@@ -127,6 +140,12 @@ export default function ChatPanel() {
       },
       prefersCalm() ? 0 : 320,
     )
+  }
+
+  /** A chip inside an answer carries the scope of the answer it belongs to. */
+  function follow(followUp) {
+    const { plan } = followUp
+    send(followUp.label, plan.intent, plan.query || followUp.label, { entityId: plan.entityId, section: plan.section })
   }
 
   function reset() {
@@ -170,7 +189,7 @@ export default function ChatPanel() {
           <div className="chat-log" ref={logRef} role="log" aria-live="polite" aria-relevant="additions text" aria-busy={busy}>
             <ul>
               {messages.map((message) => (
-                <Message key={message.id} message={message} />
+                <Message key={message.id} message={message} busy={busy} onFollow={follow} />
               ))}
               {busy ? (
                 <li className="chat-msg chat-msg-bot chat-thinking" role="status">
@@ -236,7 +255,8 @@ export default function ChatPanel() {
   )
 }
 
-function intention(assistant, text, intent) {
-  if (intent) return assistant.answerIntent(intent, assistant.detectLanguage(text), text)
+function intention(assistant, text, intent, options) {
+  const detected = assistant.detectLanguage(text)
+  if (intent) return assistant.answerIntent(intent, detected, text, options)
   return assistant.answer(text)
 }

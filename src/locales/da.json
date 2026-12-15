@@ -148,5 +148,7 @@
   "chat.noMatch": "Jeg fandt ikke noget om det på siden. Prøv “erfaring”, “projekter”, “færdigheder” eller “kontakt”.",
   "chat.match": "Nærmeste match: {name}",
   "chat.recommend": "Anbefal et projekt",
-  "chat.thanks": "Selv tak. Spørg om alt muligt andet i CV’et."
+  "chat.thanks": "Selv tak. Spørg om alt muligt andet i CV’et.",
+  "chat.depth": "Flere detaljer fra CV’et",
+  "chat.cv.source": "CV · side {page}"
 }

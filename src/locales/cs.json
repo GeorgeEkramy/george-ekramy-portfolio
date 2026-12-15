@@ -148,5 +148,7 @@
   "chat.noMatch": "Na této stránce jsem to nenašel. Zkuste „zkušenosti“, „projekty“, „dovednosti“ nebo „kontakt“.",
   "chat.match": "Nejbližší shoda: {name}",
   "chat.recommend": "Doporuč projekt",
-  "chat.thanks": "Není zač. Ptejte se na cokoli dalšího k CV."
+  "chat.thanks": "Není zač. Ptejte se na cokoli dalšího k CV.",
+  "chat.depth": "Více podrobností z CV",
+  "chat.cv.source": "CV · strana {page}"
 }
