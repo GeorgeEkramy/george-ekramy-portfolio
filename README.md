@@ -1,4 +1,4 @@
-# George Ekramy: AI/ML portfolio
+﻿# George Ekramy: AI/ML portfolio
 
 Vite 6 + React 19, plain CSS, `lucide-react` icons, self-hosted fonts. No backend, no trackers, no cookies.
 
@@ -32,7 +32,7 @@ Sentences live in `src/locales/en.json` (and the other 28 files). Dates, company
 
 29 UI languages: en, zh, hi, es, fr, ar, bn, pt, ru, ur, id, de, el, ja, tr, vi, ko, it, ta, te, pl, nl, sv, da, cs, ro, uk, he, fa. Arabic, Urdu, Hebrew and Persian are RTL; the layout uses logical properties, so everything mirrors. To add a language, copy `en.json`, translate every one of the 135 keys, and add an entry to `LANGUAGES` in `src/i18n.jsx`; `tests/locales.test.js` enforces parity, non-empty values, placeholders and the RTL list.
 
-The page mirrors the downloadable CV: a summary in the hero, then Experience, Education (BSc plus STEM diploma and relevant coursework), Projects, Skills, Credentials (certifications, leadership, languages) and Contact. Projects can be narrowed to Web, Hardware or Science with a labelled button group; the choice is not stored and print still lists every project. Keep `src/data.js` and `en.json` in sync with `public/George_Ekramy_CV.pdf` when the CV changes. Credentials lists the same four languages as the PDF — Arabic (native), English (professional), German (A1) and French (A1) — and so does the JSON-LD `knowsLanguage`.
+The page mirrors the downloadable CV: a summary in the hero, then Experience, Education (BSc plus STEM diploma and relevant coursework), Projects, Skills, Credentials (certifications, leadership, languages) and Contact. Projects can be narrowed to Web, Hardware or Science with a labelled button group; the choice is not stored and print still lists every project. Keep `src/data.js` and `en.json` in sync with `public/George_Ekramy_CV.pdf` when the CV changes. Credentials lists the same three languages as the PDF — Arabic (native), English (full professional) and German (A1) — and so does the JSON-LD `knowsLanguage`.
 
 ## Motion and reading comfort
 The full experience is the default: the hero aurora drifts, the headline settles in word by word, panels reveal, counters count up and the project artwork moves. The header follows the same language: the theme button rolls from sun to half-disc to moon as the theme advances (three glyphs share one box), and the menu bars fold into an X — the middle bar fades while the outer two rotate into place. All of it is decorative (`aria-hidden`) and nothing depends on it to be read.
