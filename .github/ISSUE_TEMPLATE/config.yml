@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/GeorgeEkramy/george-ekramy-portfolio/security/policy
+    about: Report a vulnerability privately, never in a public issue.
+  - name: Question about the CV or hiring
+    url: https://george-ekramy-portfolio.vercel.app/#contact
+    about: For anything about the CV itself, use the contact form on the site.

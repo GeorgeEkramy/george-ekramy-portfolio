@@ -1,0 +1,82 @@
+name: Bug report
+description: Something is broken, wrong or inaccessible.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please do not use this form for security problems — see
+        [SECURITY.md](../blob/main/SECURITY.md) for private disclosure instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, in one or two sentences.
+      placeholder: The section rail overlaps the last project card at 1100 px.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: What should have happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the site at 1100 px wide
+        2. Scroll to Projects
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: locale
+    attributes:
+      label: Interface language
+      options:
+        - English (en)
+        - Arabic (ar)
+        - German (de)
+        - Another locale
+        - Not language-related
+    validations:
+      required: true
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme and motion
+      options:
+        - Dark, full motion
+        - Light, full motion
+        - Dark, Reduce motion
+        - Light, Reduce motion
+        - System theme
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and OS
+      placeholder: Chrome 131 / Windows 11, Safari 18 / iOS 18
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots, console output or a recording
+      description: Paste images directly into this box. Console errors and CSP violations are useful.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues.
+          required: true
+        - label: This report contains no private information (addresses, tokens, personal data).
+          required: true
