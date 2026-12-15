@@ -5,8 +5,12 @@
     'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Tamil', 'Noto Sans Telugu', 'PingFang SC', 'Hiragino Sans',
     'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', 'Malgun Gothic', 'Microsoft YaHei', sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Display face for headings: geometric, slightly condensed, characterful at large sizes.
+     Latin only; Arabic, CJK and Indic fall through to the sans stack glyph by glyph. */
+  --font-display: 'Bricolage Grotesque Variable', var(--font-sans);
+  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --radius: 28px;
+  --radius: 22px;
   --spring: cubic-bezier(0.34, 1.4, 0.5, 1);
   --header-h: 68px;
 }
@@ -2243,4 +2247,123 @@ html[data-solid] .project, html[data-solid] .counter, html[data-solid] .site-hea
   /* seven cards point at the same profile: print it once, in Contact */
   .cred-link::after { content: "" !important; }
   svg { max-width: 100%; }
+}
+
+/* ============================ editorial refresh ============================ */
+/* Borrowed from the type-led school of portfolio sites (helloabdullah.com): a characterful
+   display face on headings, one serif-italic accent, generous white space and a single
+   moving strip. Nothing here changes the information architecture, the themes, or print. */
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+.hero-title {
+  letter-spacing: -0.045em;
+  max-width: 17ch;
+}
+.section-title {
+  letter-spacing: -0.038em;
+  max-width: 22ch;
+}
+.counter b {
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+/* One editorial italic accent. Latin only: Instrument Serif has no Arabic, Hebrew or
+   Persian glyphs, and a fallback serif would break the line where it matters most. */
+html:not(:lang(ar)):not(:lang(fa)):not(:lang(ur)):not(:lang(he)) .hero-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  /* Instrument Serif has a smaller x-height than Bricolage; matching the nominal size
+     would make the accent look like a footnote. */
+  font-size: 1.08em;
+  letter-spacing: -0.015em;
+}
+html:not(:lang(ar)):not(:lang(fa)):not(:lang(ur)):not(:lang(he)) .hero-accent .word {
+  padding-block-end: 0.36em;
+  margin-block-end: -0.36em;
+}
+
+/* ------------------------------- ticker ---------------------------------- */
+.hero {
+  padding-block-end: 128px;
+}
+.ticker {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  padding-block: 13px;
+  border-block-start: 1px solid var(--border);
+  background: var(--bg-2);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker 46s linear infinite;
+}
+.ticker:hover .ticker-track {
+  animation-play-state: paused;
+}
+.ticker-row {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding-inline-end: 26px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.ticker-row li {
+  display: inline-flex;
+  align-items: center;
+  gap: 26px;
+}
+.ticker-row li::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--a-solid);
+  opacity: 0.75;
+}
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+html[dir='rtl'] .ticker-track {
+  animation-direction: reverse;
+}
+
+/* Calm mode stops the strip where it starts: a still, readable row instead of a jump. */
+html[data-fx='0'] .ticker-track {
+  animation: none !important;
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+    transform: none;
+  }
+}
+
+@media print {
+  .ticker {
+    display: none !important;
+  }
+  .hero {
+    padding-block-end: 8mm !important;
+  }
 }
