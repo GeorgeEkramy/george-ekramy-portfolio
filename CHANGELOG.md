@@ -1,5 +1,42 @@
 # Changelog
 
+## A lab that does the arithmetic in front of you (16 Dec 2026)
+
+- **A new Lab section, between Projects and Skills.** Three tools run entirely in the tab, with no
+  upload, no account and no model download: a job-description fit check, a neural playground and a
+  drift detector. Everything is plain JavaScript in `src/lab/`, imported directly by the tests.
+- **The fit check cites the page instead of flattering it.** Paste an advert and `match.js` builds
+  one citable document per project, role, school, skill group and certificate, each pointing at the
+  section it came from; drops advert filler ("team player", "3 years") and bare years; weights the
+  rest by inverse document frequency; and answers with an IDF-weighted coverage score, the documents
+  that supply the evidence, and the terms the page cannot claim. The term set is deduplicated, so
+  repeating a keyword cannot move the score, and the text never leaves memory — the panel says both.
+- **A two-layer network with hand-written backpropagation.** `neural.js` is a 2–8–1 tanh network
+  (about two hundred weights, full-batch gradient descent) drawn on a canvas as a decision boundary.
+  The XOR, ring and spiral presets come from a seeded generator, so a visitor, a screenshot and a
+  test see the same thing; clicking adds a point and training continues on whatever is there.
+- **A detector that admits what it cannot know.** `signal.js` simulates a 240-sample sensor stream
+  and scores each sample against a rolling window taken only from the past. An injected fault alarms
+  on the sample where it starts, never before, and a sustained step re-centres the detector after
+  one window. The UI states that; `tests/lab.test.js` proves it, including that tampering with the
+  future cannot change a verdict about the past.
+- **Honest about the demos it does not ship.** An in-browser LLM, a Transformers.js or ONNX model,
+  or a speech-to-text widget needs a 25 MB to 1 GB weight blob, which would break the CSP, the
+  offline promise and the mobile budget — and could not be verified here. The decision is recorded
+  in the README and HANDOVER rather than faked with a canned transcript.
+- **Calm mode and screen readers were designed in, not retrofitted.** With `data-fx="0"` the
+  playground runs 120 steps per click instead of animating and the stream starts paused. Each canvas
+  is `aria-hidden` with a visually hidden `role="status"` summary, and every control is a real
+  button, so nothing depends on the picture.
+- **29 locales, three tools.** 44 new keys — `nav.lab`, `lab.*`, `lab.fit.*`, `lab.nn.*`,
+  `lab.anom.*` — written into all 29 files, taking each to 199. Placeholders (`{a}`, `{b}`, `{acc}`,
+  `{n}`, `{w}`, `{z}`) are preserved and the French strings got their non-breaking spaces before
+  punctuation, both enforced by `tests/locales.test.js`.
+- Verified: 171 web tests across 12 files (23 new: 15 logic, 8 component) and 28 API tests; build
+  clean; browser QA on the built site with the production CSP — lab 23/23 (including 320 px, RTL
+  Arabic and German), smoke 17/17, design 17/17, assistant 40/40, forced colours 6/6, axe clean with
+  the Lab rendered and on screen, and no third-party request during the run.
+
 ## Assistant: the long CV, and the proof that every passage is reachable (15 Dec 2026)
 
 - **The assistant now knows the long edition of the CV.** The panel only quoted the two-page PDF,
