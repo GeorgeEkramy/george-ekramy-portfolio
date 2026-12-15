@@ -133,5 +133,18 @@
   "proj.filterWeb": "Web",
   "proj.filterHardware": "Perangkat Keras",
   "proj.filterScience": "Sains",
-  "proj.showing": "Menampilkan {n} dari {total}"
+  "proj.showing": "Menampilkan {n} dari {total}",
+  "chat.open": "Tanya tentang George",
+  "chat.note": "Jawaban hanya dari halaman ini. Tanpa akun, tanpa jaringan, tanpa unduh model.",
+  "chat.understand": "Memahami bahasa Inggris, Arab, Jerman, dan franco Mesir.",
+  "chat.placeholder": "Tanya tentang pengalaman, proyek, atau kontak",
+  "chat.send": "Kirim",
+  "chat.close": "Tutup asisten",
+  "chat.clear": "Mulai ulang",
+  "chat.greeting": "Halo. Saya bisa menjawab dari halaman ini: pengalaman, proyek, keterampilan, pendidikan, bahasa, atau cara menghubungi George.",
+  "chat.thinking": "Mencari di halaman ini…",
+  "chat.noMatch": "Saya tidak menemukan hal itu di halaman ini. Coba “pengalaman”, “proyek”, “keterampilan”, atau “kontak”.",
+  "chat.match": "Paling mendekati: {name}",
+  "chat.recommend": "Rekomendasikan proyek",
+  "chat.thanks": "Sama-sama. Tanyakan apa pun lagi tentang CV ini."
 }

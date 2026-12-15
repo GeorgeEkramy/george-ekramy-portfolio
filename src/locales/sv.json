@@ -133,5 +133,18 @@
   "proj.filterWeb": "Webb",
   "proj.filterHardware": "Hårdvara",
   "proj.filterScience": "Vetenskap",
-  "proj.showing": "Visar {n} av {total}"
+  "proj.showing": "Visar {n} av {total}",
+  "chat.open": "Fråga om George",
+  "chat.note": "Svaren kommer bara från den här sidan. Inget konto, inget nätverk, ingen modellnedladdning.",
+  "chat.understand": "Förstår engelska, arabiska, tyska och egyptisk franco.",
+  "chat.placeholder": "Fråga om erfarenhet, projekt eller kontakt",
+  "chat.send": "Skicka",
+  "chat.close": "Stäng assistenten",
+  "chat.clear": "Börja om",
+  "chat.greeting": "Hej. Jag svarar från den här sidan: erfarenhet, projekt, färdigheter, utbildning, språk eller hur du når George.",
+  "chat.thinking": "Söker på den här sidan…",
+  "chat.noMatch": "Jag hittade inget om det här på sidan. Prova ”erfarenhet”, ”projekt”, ”färdigheter” eller ”kontakt”.",
+  "chat.match": "Närmaste träff: {name}",
+  "chat.recommend": "Rekommendera ett projekt",
+  "chat.thanks": "Varsågod. Fråga vad som helst mer om CV:t."
 }

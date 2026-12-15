@@ -133,5 +133,18 @@
   "proj.filterWeb": "Web",
   "proj.filterHardware": "Hardware",
   "proj.filterScience": "Wetenschap",
-  "proj.showing": "{n} van {total} weergegeven"
+  "proj.showing": "{n} van {total} weergegeven",
+  "chat.open": "Vraag over George",
+  "chat.note": "Antwoorden komen alleen van deze pagina. Geen account, geen netwerk, geen modeldownload.",
+  "chat.understand": "Begrijpt Engels, Arabisch, Duits en Egyptisch franco.",
+  "chat.placeholder": "Vraag naar ervaring, projecten of contact",
+  "chat.send": "Verzenden",
+  "chat.close": "Assistent sluiten",
+  "chat.clear": "Opnieuw beginnen",
+  "chat.greeting": "Hoi. Ik antwoord vanuit deze pagina: ervaring, projecten, vaardigheden, opleiding, talen of hoe je George bereikt.",
+  "chat.thinking": "Deze pagina doorzoeken…",
+  "chat.noMatch": "Ik vond dat niet op deze pagina. Probeer ‘ervaring’, ‘projecten’, ‘vaardigheden’ of ‘contact’.",
+  "chat.match": "Beste match: {name}",
+  "chat.recommend": "Een project aanbevelen",
+  "chat.thanks": "Graag gedaan. Vraag gerust meer over het cv."
 }

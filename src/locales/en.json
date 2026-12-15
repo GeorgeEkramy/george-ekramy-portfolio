@@ -133,5 +133,18 @@
   "proj.filterWeb": "Web",
   "proj.filterHardware": "Hardware",
   "proj.filterScience": "Science",
-  "proj.showing": "Showing {n} of {total}"
+  "proj.showing": "Showing {n} of {total}",
+  "chat.open": "Ask about George",
+  "chat.note": "Answers come from this page only. No account, no network, no model download.",
+  "chat.understand": "Understands English, Arabic, German and Egyptian franco.",
+  "chat.placeholder": "Ask about experience, projects or contact",
+  "chat.send": "Send",
+  "chat.close": "Close assistant",
+  "chat.clear": "Start over",
+  "chat.greeting": "Hi. I can answer from this page: experience, projects, skills, education, languages, or how to reach George.",
+  "chat.thinking": "Searching this page…",
+  "chat.noMatch": "I couldn’t match that to anything on this page. Try “experience”, “projects”, “skills” or “contact”.",
+  "chat.match": "Closest match: {name}",
+  "chat.recommend": "Recommend a project",
+  "chat.thanks": "Any time. Ask me anything else about the CV."
 }

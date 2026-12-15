@@ -133,5 +133,18 @@
   "proj.filterWeb": "Web",
   "proj.filterHardware": "Hardware",
   "proj.filterScience": "Videnskab",
-  "proj.showing": "Viser {n} af {total}"
+  "proj.showing": "Viser {n} af {total}",
+  "chat.open": "Spørg om George",
+  "chat.note": "Svarene kommer kun fra denne side. Ingen konto, netværk eller modeldownload.",
+  "chat.understand": "Forstår engelsk, arabisk, tysk og egyptisk franco.",
+  "chat.placeholder": "Spørg om erfaring, projekter eller kontakt",
+  "chat.send": "Send",
+  "chat.close": "Luk assistenten",
+  "chat.clear": "Start forfra",
+  "chat.greeting": "Hej. Jeg svarer ud fra denne side: erfaring, projekter, færdigheder, uddannelse, sprog eller hvordan du kontakter George.",
+  "chat.thinking": "Søger på denne side…",
+  "chat.noMatch": "Jeg fandt ikke noget om det på siden. Prøv “erfaring”, “projekter”, “færdigheder” eller “kontakt”.",
+  "chat.match": "Nærmeste match: {name}",
+  "chat.recommend": "Anbefal et projekt",
+  "chat.thanks": "Selv tak. Spørg om alt muligt andet i CV’et."
 }

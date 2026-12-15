@@ -133,5 +133,18 @@
   "proj.filterWeb": "Web",
   "proj.filterHardware": "Hardware",
   "proj.filterScience": "Știință",
-  "proj.showing": "Se afișează {n} din {total}"
+  "proj.showing": "Se afișează {n} din {total}",
+  "chat.open": "Întreabă despre George",
+  "chat.note": "Răspunsurile vin doar din această pagină. Fără cont, fără rețea, fără descărcare de model.",
+  "chat.understand": "Înțelege engleză, arabă, germană și franco egiptean.",
+  "chat.placeholder": "Întreabă despre experiență, proiecte sau contact",
+  "chat.send": "Trimite",
+  "chat.close": "Închide asistentul",
+  "chat.clear": "Începe din nou",
+  "chat.greeting": "Salut. Răspund din această pagină: experiență, proiecte, competențe, educație, limbi sau cum îl poți contacta pe George.",
+  "chat.thinking": "Caut în această pagină…",
+  "chat.noMatch": "Nu am găsit asta în pagină. Încearcă „experiență”, „proiecte”, „competențe” sau „contact”.",
+  "chat.match": "Cea mai apropiată potrivire: {name}",
+  "chat.recommend": "Recomandă un proiect",
+  "chat.thanks": "Cu plăcere. Întreabă orice altceva despre CV."
 }

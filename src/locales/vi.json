@@ -133,5 +133,18 @@
   "proj.filterWeb": "Web",
   "proj.filterHardware": "Phần cứng",
   "proj.filterScience": "Khoa học",
-  "proj.showing": "Đang hiển thị {n} / {total}"
+  "proj.showing": "Đang hiển thị {n} / {total}",
+  "chat.open": "Hỏi về George",
+  "chat.note": "Câu trả lời chỉ lấy từ trang này. Không tài khoản, không mạng, không tải mô hình.",
+  "chat.understand": "Hiểu tiếng Anh, tiếng Ả Rập, tiếng Đức và franco Ai Cập.",
+  "chat.placeholder": "Hỏi về kinh nghiệm, dự án hoặc liên hệ",
+  "chat.send": "Gửi",
+  "chat.close": "Đóng trợ lý",
+  "chat.clear": "Bắt đầu lại",
+  "chat.greeting": "Xin chào. Tôi trả lời từ trang này: kinh nghiệm, dự án, kỹ năng, học vấn, ngôn ngữ hoặc cách liên hệ với George.",
+  "chat.thinking": "Đang tìm trong trang…",
+  "chat.noMatch": "Tôi không tìm thấy nội dung đó trên trang. Hãy thử “kinh nghiệm”, “dự án”, “kỹ năng” hoặc “liên hệ”.",
+  "chat.match": "Kết quả gần nhất: {name}",
+  "chat.recommend": "Gợi ý một dự án",
+  "chat.thanks": "Không có gì. Hỏi tôi bất cứ điều gì khác về CV."
 }

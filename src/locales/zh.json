@@ -133,5 +133,18 @@
   "proj.filterWeb": "网页",
   "proj.filterHardware": "硬件",
   "proj.filterScience": "科学",
-  "proj.showing": "显示 {n} / {total}"
+  "proj.showing": "显示 {n} / {total}",
+  "chat.open": "了解 George",
+  "chat.note": "回答仅来自本页内容。无需账户、无需网络、不下载模型。",
+  "chat.understand": "可理解英语、阿拉伯语、德语和埃及阿拉伯语拉丁转写（Franco）。",
+  "chat.placeholder": "询问经历、项目或联系方式",
+  "chat.send": "发送",
+  "chat.close": "关闭助手",
+  "chat.clear": "重新开始",
+  "chat.greeting": "你好。我可以根据本页回答：经历、项目、技能、教育、语言，或如何联系 George。",
+  "chat.thinking": "正在检索本页…",
+  "chat.noMatch": "我在本页找不到对应的内容。可以试试“经历”“项目”“技能”或“联系方式”。",
+  "chat.match": "最接近的匹配：{name}",
+  "chat.recommend": "推荐一个项目",
+  "chat.thanks": "不客气。关于这份简历，还可以继续问我。"
 }
