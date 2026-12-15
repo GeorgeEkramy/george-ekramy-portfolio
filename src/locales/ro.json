@@ -150,5 +150,8 @@
   "chat.recommend": "Recomandă un proiect",
   "chat.thanks": "Cu plăcere. Întreabă orice altceva despre CV.",
   "chat.depth": "Mai multe detalii din CV",
-  "chat.cv.source": "CV · pagina {page}"
+  "chat.cv.source": "CV · pagina {page}",
+  "chat.cv.detail": "CV · detalii",
+  "chat.interests": "Interese",
+  "chat.softSkills": "Abilități soft"
 }

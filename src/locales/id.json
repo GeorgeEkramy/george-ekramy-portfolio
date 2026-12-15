@@ -150,5 +150,8 @@
   "chat.recommend": "Rekomendasikan proyek",
   "chat.thanks": "Sama-sama. Tanyakan apa pun lagi tentang CV ini.",
   "chat.depth": "Detail lain dari CV",
-  "chat.cv.source": "CV · halaman {page}"
+  "chat.cv.source": "CV · halaman {page}",
+  "chat.cv.detail": "CV · detail",
+  "chat.interests": "Minat",
+  "chat.softSkills": "Soft skill"
 }

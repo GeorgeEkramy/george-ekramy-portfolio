@@ -150,5 +150,8 @@
   "chat.recommend": "Порадь проєкт",
   "chat.thanks": "Будь ласка. Запитуйте будь-що інше про резюме.",
   "chat.depth": "Більше деталей з резюме",
-  "chat.cv.source": "Резюме · стор. {page}"
+  "chat.cv.source": "Резюме · стор. {page}",
+  "chat.cv.detail": "CV · подробиці",
+  "chat.interests": "Інтереси",
+  "chat.softSkills": "Гнучкі навички"
 }

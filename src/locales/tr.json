@@ -150,5 +150,8 @@
   "chat.recommend": "Bir proje öner",
   "chat.thanks": "Rica ederim. CV hakkında başka bir şey sor.",
   "chat.depth": "CV’den daha fazla ayrıntı",
-  "chat.cv.source": "CV · sayfa {page}"
+  "chat.cv.source": "CV · sayfa {page}",
+  "chat.cv.detail": "CV · ayrıntı",
+  "chat.interests": "İlgi alanları",
+  "chat.softSkills": "Sosyal beceriler"
 }

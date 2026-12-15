@@ -150,5 +150,8 @@
   "chat.recommend": "کوئی پروجیکٹ تجویز کریں",
   "chat.thanks": "کوئی بات نہیں۔ CV کے بارے میں کچھ اور پوچھیں۔",
   "chat.depth": "سی وی سے مزید تفصیل",
-  "chat.cv.source": "سی وی · صفحہ {page}"
+  "chat.cv.source": "سی وی · صفحہ {page}",
+  "chat.cv.detail": "سی وی · تفصیل",
+  "chat.interests": "دلچسپیاں",
+  "chat.softSkills": "نرم مہارتیں"
 }

@@ -150,5 +150,8 @@
   "chat.recommend": "একটি প্রকল্প সুপারিশ করুন",
   "chat.thanks": "সমস্যা নেই। সিভি সম্পর্কে আরও কিছু জিজ্ঞাসা করুন।",
   "chat.depth": "সিভি থেকে আরও বিস্তারিত",
-  "chat.cv.source": "সিভি · পৃষ্ঠা {page}"
+  "chat.cv.source": "সিভি · পৃষ্ঠা {page}",
+  "chat.cv.detail": "সিভি · বিস্তারিত",
+  "chat.interests": "আগ্রহ",
+  "chat.softSkills": "সফট স্কিল"
 }

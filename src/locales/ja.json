@@ -150,5 +150,8 @@
   "chat.recommend": "プロジェクトを提案",
   "chat.thanks": "どういたしまして。履歴書について他にも聞いてください。",
   "chat.depth": "履歴書の詳しい内容",
-  "chat.cv.source": "履歴書 · {page} ページ"
+  "chat.cv.source": "履歴書 · {page} ページ",
+  "chat.cv.detail": "履歴書 · 詳細",
+  "chat.interests": "興味・関心",
+  "chat.softSkills": "ソフトスキル"
 }

@@ -150,5 +150,8 @@
   "chat.recommend": "להמליץ על פרויקט",
   "chat.thanks": "בשמחה. שאלו כל דבר אחר על קורות החיים.",
   "chat.depth": "עוד פרטים מקורות החיים",
-  "chat.cv.source": "קורות חיים · עמוד {page}"
+  "chat.cv.source": "קורות חיים · עמוד {page}",
+  "chat.cv.detail": "קורות חיים · פירוט",
+  "chat.interests": "תחומי עניין",
+  "chat.softSkills": "כישורים רכים"
 }

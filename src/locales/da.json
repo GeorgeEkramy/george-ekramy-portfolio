@@ -150,5 +150,8 @@
   "chat.recommend": "Anbefal et projekt",
   "chat.thanks": "Selv tak. Spørg om alt muligt andet i CV’et.",
   "chat.depth": "Flere detaljer fra CV’et",
-  "chat.cv.source": "CV · side {page}"
+  "chat.cv.source": "CV · side {page}",
+  "chat.cv.detail": "CV · detalje",
+  "chat.interests": "Interesser",
+  "chat.softSkills": "Bløde kompetencer"
 }

@@ -150,5 +150,8 @@
   "chat.recommend": "Порекомендуй проект",
   "chat.thanks": "Пожалуйста. Спрашивайте что угодно ещё о резюме.",
   "chat.depth": "Больше деталей из резюме",
-  "chat.cv.source": "Резюме · стр. {page}"
+  "chat.cv.source": "Резюме · стр. {page}",
+  "chat.cv.detail": "CV · подробности",
+  "chat.interests": "Интересы",
+  "chat.softSkills": "Гибкие навыки"
 }

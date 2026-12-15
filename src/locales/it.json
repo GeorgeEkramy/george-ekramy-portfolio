@@ -150,5 +150,8 @@
   "chat.recommend": "Consiglia un progetto",
   "chat.thanks": "Prego. Chiedimi altro sul CV.",
   "chat.depth": "Più dettagli dal CV",
-  "chat.cv.source": "CV · pagina {page}"
+  "chat.cv.source": "CV · pagina {page}",
+  "chat.cv.detail": "CV · dettaglio",
+  "chat.interests": "Interessi",
+  "chat.softSkills": "Competenze trasversali"
 }

@@ -150,5 +150,8 @@
   "chat.recommend": "एक प्रोजेक्ट सुझाएँ",
   "chat.thanks": "कोई बात नहीं। CV के बारे में और कुछ भी पूछें।",
   "chat.depth": "CV से और विवरण",
-  "chat.cv.source": "CV · पृष्ठ {page}"
+  "chat.cv.source": "CV · पृष्ठ {page}",
+  "chat.cv.detail": "सीवी · विवरण",
+  "chat.interests": "रुचियाँ",
+  "chat.softSkills": "सॉफ्ट स्किल्स"
 }

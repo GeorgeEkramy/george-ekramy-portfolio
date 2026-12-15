@@ -150,5 +150,8 @@
   "chat.recommend": "یک پروژه پیشنهاد بده",
   "chat.thanks": "خواهش می‌کنم. هر چیز دیگری درباره رزومه بپرسید.",
   "chat.depth": "جزئیات بیشتر از رزومه",
-  "chat.cv.source": "رزومه · صفحه {page}"
+  "chat.cv.source": "رزومه · صفحه {page}",
+  "chat.cv.detail": "رزومه · جزئیات",
+  "chat.interests": "علاقه‌مندی‌ها",
+  "chat.softSkills": "مهارت‌های نرم"
 }

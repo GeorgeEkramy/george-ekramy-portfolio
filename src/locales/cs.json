@@ -150,5 +150,8 @@
   "chat.recommend": "Doporuč projekt",
   "chat.thanks": "Není zač. Ptejte se na cokoli dalšího k CV.",
   "chat.depth": "Více podrobností z CV",
-  "chat.cv.source": "CV · strana {page}"
+  "chat.cv.source": "CV · strana {page}",
+  "chat.cv.detail": "CV · podrobnosti",
+  "chat.interests": "Zájmy",
+  "chat.softSkills": "Měkké dovednosti"
 }

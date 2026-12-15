@@ -1,5 +1,55 @@
 # Changelog
 
+## Assistant: the long CV, and the proof that every passage is reachable (15 Dec 2026)
+
+- **The assistant now knows the long edition of the CV.** The panel only quoted the two-page PDF,
+  so a recruiter asking about the beam, the hydrogen experiment, the choir show or the soft skills
+  got the page summary or an honest "I couldn't match that". `src/assistant/cv.js` grows from 18
+  passages to 48: the 30 new ones are the claims only the long CVs carry — the 500 kg beam built
+  from 3 × 3 cm wooden pieces and epoxy, generating hydrogen from plastic, a catalyst and a
+  microwave, the concrete filtration stages (filter paper, cation resin, lemon for pH, sand and
+  activated charcoal), the irrigation thresholds (70 % soil moisture, an LDR switching UV lamps),
+  the Raspberry Pi-versus-ESP32 budget trade-off, the sold-out Giant Coralangian show, the
+  relativity edit with its split-screen conversation, Lion & Lamb's three-camera edit, the IEEE
+  C++ sessions on Thursdays and Fridays, the STEM school's Egypt-wide intake, the Concentrix
+  empathy work, the olympiads, the summer program, Brooks Brainery's courses, nine soft skills and
+  four interests. Each is one claim, quoted verbatim in the CV's English.
+- **Nothing on the page changed.** The new passages are marked `doc: 'long'`, are never rendered
+  and never appear in a section overview; a test asserts that. They answer with a `CV · detail`
+  badge instead of a page number, because they come from a document the page does not link to and
+  a page number would point at a page that does not say it.
+- **Topics the page never printed are now answerable.** `CV_TOPICS` in `entities.js` declares
+  interests, soft skills, the beam, Make Energy, Giant Coralangian, Lion & Lamb, the relativity
+  edit, Brooks Brainery, the climate and math olympiads and the digital summer program as
+  `kind: 'cv'` records. They live there rather than in `data.js` precisely so they stay off the
+  page. The two generic ones are labelled with locale keys (`chat.interests`,
+  `chat.softSkills`), and the translated label doubles as an alias, so the question works in
+  Arabic and German too.
+- **Composite answers where the CV lists things.** "What are your interests?" quotes all four
+  paragraphs; "do you go to the gym?" quotes only the one about the gym. The interests come back
+  in the CV's own order when the question names nothing specific.
+- **Retrieval got a second gate instead of more keywords.** A passage must now contain half of the
+  question's content words *and* those words must carry half of the question's information,
+  measured by IDF. That is what stops "which school did you go to" from quoting the TEDx passage
+  that happens to contain "school", while "how much did the beam hold" still lands on the beam.
+  No intent keyword was added for any of the new reach; the `INTENTS` tables are untouched.
+- **Words match their families.** A very small English stemmer ("read" → "reading", "build" →
+  "building", "running" → "run") and an Arabic word-family fold (article off the front, possessive
+  or plural off the back) run on both sides of every search, so "اهتماماتك" finds "الاهتمامات"
+  and "what do you read" finds the reading passage.
+- **The proof, not a sample.** `tests/coverage.test.js` enumerates the whole possibility space:
+  every passage is the top hit for its own words with full coverage and never dead-ends; every
+  passage carries a section, a topic or an entity; every entity and passage reference resolves;
+  every alias of every named thing resolves to its own record; all 29 locales answer sections,
+  topics, the CV and refusals in their own words; and the corpus contains no scholarship, date of
+  birth, IELTS, French, home-address, national-ID or registration-number string. 148 web tests in
+  total (15 new).
+- **Two fixed along the way.** A certificate's entity id now matches the chunk group the CV tags
+  use (`huawei`, `ml-specialization`), so a quoted certificate names its certificate instead of
+  falling back to the section title; and `scripts/set-url.mjs` no longer rewrites a file that is
+  already correct, which made the metadata idempotency test fail on a Windows checkout whose line
+  endings differ.
+
 ## Assistant that reads the CV, editorial type, real metadata and a secured endpoint (15 Dec 2026)
 
 - **The assistant now quotes the CV itself.** The panel answered from the rendered page, so the detail a recruiter downloads never surfaced: the XSS and zero-validation file-upload findings at Qestit, the 600 s → 500 s handling-time cut at Concentrix against a 750 s target, the eight-band equalizer and biquad chain, the Perlin terrain and Fibonacci particles, the Codeforces practice. `src/assistant/cv.js` holds nineteen hand-chunked passages from `public/George_Ekramy_CV.pdf`, one claim each, and answers quote them verbatim with a `CV · page N` badge. The quoted passage stays English (its source language) and is marked `lang="en"`; the frame and the badge are translated in all 29 locales through two new keys (`chat.depth`, `chat.cv.source`), taking each file to 152.
