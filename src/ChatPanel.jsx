@@ -1,0 +1,242 @@
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { MessageCircle, RotateCcw, Send, Sparkles, X } from 'lucide-react'
+import { createAssistant } from './chat.js'
+import { useI18n } from './i18n.jsx'
+
+/*
+ * Floating assistant. Loaded lazily (see Portfolio.jsx) so the page's first
+ * paint never waits for the NLP code. It answers from the content above, keeps
+ * the transcript in memory only, and makes no network request.
+ */
+
+const prefersCalm = () =>
+  (typeof window !== 'undefined' &&
+    (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.fx === '0')) ||
+  false
+
+let nextId = 1
+
+function greetingMessage(t) {
+  return { id: nextId++, role: 'bot', result: { intent: 'greeting', body: t('chat.greeting'), items: [], links: [] } }
+}
+
+function Message({ message }) {
+  if (message.role === 'user') {
+    const detected = message.detected
+    return (
+      <li className="chat-msg chat-msg-user">
+        <p lang={detected?.tag} dir={detected?.dir}>
+          {message.text}
+        </p>
+      </li>
+    )
+  }
+
+  const { result } = message
+  return (
+    <li className="chat-msg chat-msg-bot">
+      {result.title ? <p className="chat-msg-title">{result.title}</p> : null}
+      {result.body ? <p>{result.body}</p> : null}
+      {result.items?.length ? (
+        <ul className="chat-msg-list">
+          {result.items.map((item, i) => (
+            <li key={`${message.id}-${i}`}>
+              <span>{item.label}</span>
+              {item.detail ? <small>{item.detail}</small> : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {result.links?.length ? (
+        <p className="chat-msg-links">
+          {result.links.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            >
+              {link.label}
+            </a>
+          ))}
+        </p>
+      ) : null}
+    </li>
+  )
+}
+
+export default function ChatPanel() {
+  const { t, lang } = useI18n()
+  const assistant = useMemo(() => createAssistant({ t, lang }), [t, lang])
+  const [open, setOpen] = useState(false)
+  const [messages, setMessages] = useState(() => [greetingMessage(t)])
+  const [draft, setDraft] = useState('')
+  const [busy, setBusy] = useState(false)
+  const logRef = useRef(null)
+  const inputRef = useRef(null)
+  const launcherRef = useRef(null)
+  const timer = useRef(0)
+  const ids = useId()
+  const panelId = `${ids}-panel`
+
+  // A language change rebuilds the assistant; a fresh greeting avoids a mixed-language transcript.
+  useEffect(() => {
+    setMessages([greetingMessage(t)])
+    setBusy(false)
+  }, [assistant, t])
+
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+
+  useEffect(() => {
+    if (!open) return undefined
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        launcherRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    inputRef.current?.focus()
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+
+  useEffect(() => {
+    const log = logRef.current
+    if (!log) return
+    log.scrollTo({ top: log.scrollHeight, behavior: prefersCalm() ? 'auto' : 'smooth' })
+  }, [messages, busy, open])
+
+  function send(text, intent, query) {
+    const clean = String(text || '').trim().slice(0, 300)
+    if (!clean || busy) return
+    const detected = assistant.detectLanguage(clean)
+    setMessages((prev) => [...prev, { id: nextId++, role: 'user', text: clean, detected }])
+    setDraft('')
+    setBusy(true)
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(
+      () => {
+        let result
+        try {
+          result = intention(assistant, query || clean, intent)
+        } catch {
+          result = { intent: 'none', body: t('chat.noMatch'), items: [], links: [] }
+        }
+        setMessages((prev) => [...prev, { id: nextId++, role: 'bot', result }])
+        setBusy(false)
+        inputRef.current?.focus()
+      },
+      prefersCalm() ? 0 : 320,
+    )
+  }
+
+  function reset() {
+    window.clearTimeout(timer.current)
+    setBusy(false)
+    setMessages([greetingMessage(t)])
+    setDraft('')
+    inputRef.current?.focus()
+  }
+
+  return (
+    <div className="chat-root">
+      {open ? (
+        <section className="chat" role="dialog" aria-labelledby={`${panelId}-title`} id={panelId}>
+          <header className="chat-head">
+            <div>
+              <p className="chat-title" id={`${panelId}-title`}>
+                {t('chat.open')}
+              </p>
+              <p className="chat-note">{t('chat.note')}</p>
+            </div>
+            <div className="chat-head-actions">
+              <button type="button" className="chat-icon" onClick={reset} aria-label={t('chat.clear')} title={t('chat.clear')}>
+                <RotateCcw size={17} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="chat-icon"
+                onClick={() => {
+                  setOpen(false)
+                  launcherRef.current?.focus()
+                }}
+                aria-label={t('chat.close')}
+                title={t('chat.close')}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+          </header>
+
+          <div className="chat-log" ref={logRef} role="log" aria-live="polite" aria-relevant="additions text" aria-busy={busy}>
+            <ul>
+              {messages.map((message) => (
+                <Message key={message.id} message={message} />
+              ))}
+              {busy ? (
+                <li className="chat-msg chat-msg-bot chat-thinking" role="status">
+                  <span>{t('chat.thinking')}</span>
+                  <i aria-hidden="true" />
+                </li>
+              ) : null}
+            </ul>
+          </div>
+
+          <div className="chat-suggest">
+            {assistant.suggestions.map((s) => (
+              <button key={s.intent} type="button" className="chat-chip" onClick={() => send(s.label, s.intent)} disabled={busy}>
+                {s.label}
+              </button>
+            ))}
+            <button type="button" className="chat-chip" onClick={() => send(t('chat.recommend'), 'recommend', t('chat.recommend'))} disabled={busy}>
+              {t('chat.recommend')}
+            </button>
+          </div>
+
+          <form
+            className="chat-form"
+            onSubmit={(e) => {
+              e.preventDefault()
+              send(draft)
+            }}
+          >
+            <label className="sr-only" htmlFor={`${panelId}-input`}>
+              {t('chat.placeholder')}
+            </label>
+            <input
+              id={`${panelId}-input`}
+              ref={inputRef}
+              type="text"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder={t('chat.placeholder')}
+              autoComplete="off"
+              maxLength={300}
+            />
+            <button type="submit" className="chat-send" aria-label={t('chat.send')} title={t('chat.send')} disabled={busy || !draft.trim()}>
+              <Send size={17} aria-hidden="true" />
+            </button>
+          </form>
+          <p className="chat-legal">{t('chat.understand')}</p>
+        </section>
+      ) : null}
+
+      <button
+        type="button"
+        className="chat-launcher"
+        ref={launcherRef}
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        onClick={() => setOpen((v) => !v)}
+      >
+        {open ? <X size={18} aria-hidden="true" /> : <MessageCircle size={18} aria-hidden="true" />}
+        <span>{open ? t('chat.close') : t('chat.open')}</span>
+        {open ? null : <Sparkles className="chat-launcher-spark" size={13} aria-hidden="true" />}
+      </button>
+    </div>
+  )
+}
+
+function intention(assistant, text, intent) {
+  if (intent) return assistant.answerIntent(intent, assistant.detectLanguage(text), text)
+  return assistant.answer(text)
+}
