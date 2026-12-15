@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   ArrowDown,
   ArrowUp,
@@ -32,6 +32,9 @@ import {
   SKILL_GROUPS,
   SPOKEN,
 } from './data.js'
+
+// The assistant (NLP + model) is split out so it never delays first paint.
+const ChatPanel = lazy(() => import('./ChatPanel.jsx'))
 
 /* ---------------------------- helpers & hooks ---------------------------- */
 
@@ -1131,6 +1134,9 @@ export default function Portfolio() {
       </main>
       <Footer />
       <ToTop />
+      <Suspense fallback={null}>
+        <ChatPanel />
+      </Suspense>
     </>
   )
 }
