@@ -121,6 +121,8 @@
   "form.rate": "Terlalu banyak draf saat ini. Gunakan alamat email di bawah dan coba lagi dalam 15 menit.",
   "form.opening": "Membuka aplikasi email Anda. Periksa draf lalu kirim dari sana.",
   "form.opened": "Draf dibuka di aplikasi email Anda. Tidak ada yang terkirim sampai Anda menekan kirim di sana.",
+  "form.sending": "Mengirim pesan Anda…",
+  "form.sent": "Pesan terkirim. Terima kasih, saya akan membalas lewat email.",
   "form.fallback": "Jika aplikasi email tidak terbuka, tulis ke {email} atau salin alamatnya.",
   "motion.reduce": "Kurangi gerakan",
   "langs.basic": "Dasar (A1)",

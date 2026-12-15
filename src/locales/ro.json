@@ -121,6 +121,8 @@
   "form.rate": "Prea multe schițe acum. Folosește adresa de e-mail de mai jos și încearcă din nou în 15 minute.",
   "form.opening": "Se deschide aplicația ta de e-mail. Verifică schița și trimite-o de acolo.",
   "form.opened": "Schița s-a deschis în aplicația ta de e-mail. Nimic nu se trimite până când apeși trimite acolo.",
+  "form.sending": "Se trimite mesajul…",
+  "form.sent": "Mesaj trimis. Mulțumesc, răspund prin email.",
   "form.fallback": "Dacă nu s-a deschis nicio aplicație de e-mail, scrie la {email} sau copiază adresa.",
   "motion.reduce": "Reduce mișcarea",
   "langs.basic": "De bază (A1)",

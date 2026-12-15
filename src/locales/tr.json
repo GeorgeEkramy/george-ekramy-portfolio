@@ -121,6 +121,8 @@
   "form.rate": "Şu an çok fazla taslak oluşturuldu. Aşağıdaki e-posta adresini kullanın veya 15 dakika sonra tekrar deneyin.",
   "form.opening": "E-posta uygulamanız açılıyor. Taslağı gözden geçirip oradan gönderin.",
   "form.opened": "Taslak e-posta uygulamanızda açıldı. Orada gönder'e basana kadar hiçbir şey gönderilmez.",
+  "form.sending": "Mesajınız gönderiliyor…",
+  "form.sent": "Mesaj gönderildi. Teşekkürler, e-postayla yanıt vereceğim.",
   "form.fallback": "E-posta uygulaması açılmadıysa {email} adresine yazın veya adresi kopyalayın.",
   "motion.reduce": "Hareketi azalt",
   "langs.basic": "Temel (A1)",

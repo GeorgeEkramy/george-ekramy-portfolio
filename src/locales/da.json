@@ -121,6 +121,8 @@
   "form.rate": "For mange udkast lige nu. Brug e-mailadressen nedenfor, og prøv igen om 15 minutter.",
   "form.opening": "Din e-mailapp åbnes. Gennemse udkastet, og send det derfra.",
   "form.opened": "Udkastet blev åbnet i din e-mailapp. Intet sendes, før du trykker send der.",
+  "form.sending": "Sender din besked…",
+  "form.sent": "Beskeden er sendt. Tak, jeg svarer på e-mail.",
   "form.fallback": "Hvis ingen e-mailapp åbnede, skriv til {email} eller kopiér adressen.",
   "motion.reduce": "Reducér bevægelse",
   "langs.basic": "Grundlæggende (A1)",
