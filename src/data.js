@@ -16,7 +16,7 @@ export const PROFILE = {
   cv: '/George_Ekramy_CV.pdf',
 }
 
-export const SECTIONS = ['experience', 'education', 'projects', 'skills', 'credentials', 'contact']
+export const SECTIONS = ['experience', 'education', 'projects', 'lab', 'skills', 'credentials', 'contact']
 
 export const EXPERIENCE = [
   {

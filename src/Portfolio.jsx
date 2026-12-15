@@ -10,6 +10,7 @@ import { Hero } from './components/Hero.jsx'
 import { Experience } from './components/Experience.jsx'
 import { Education } from './components/Education.jsx'
 import { Projects } from './components/Projects.jsx'
+import { Lab } from './components/Lab.jsx'
 import { Skills } from './components/Skills.jsx'
 import { Credentials } from './components/Credentials.jsx'
 import { Contact } from './components/Contact.jsx'
@@ -56,6 +57,7 @@ export default function Portfolio() {
         <Experience />
         <Education />
         <Projects />
+        <Lab />
         <Skills />
         <Credentials />
         <Contact />
