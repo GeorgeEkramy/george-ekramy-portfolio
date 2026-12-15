@@ -133,5 +133,18 @@
   "proj.filterWeb": "Web",
   "proj.filterHardware": "Sprzęt",
   "proj.filterScience": "Nauka",
-  "proj.showing": "Wyświetlono {n} z {total}"
+  "proj.showing": "Wyświetlono {n} z {total}",
+  "chat.open": "Zapytaj o George’a",
+  "chat.note": "Odpowiedzi pochodzą tylko z tej strony. Bez konta, sieci i pobierania modeli.",
+  "chat.understand": "Rozumie angielski, arabski, niemiecki i egipski franco.",
+  "chat.placeholder": "Zapytaj o doświadczenie, projekty lub kontakt",
+  "chat.send": "Wyślij",
+  "chat.close": "Zamknij asystenta",
+  "chat.clear": "Zacznij od nowa",
+  "chat.greeting": "Cześć. Odpowiadam na podstawie tej strony: doświadczenie, projekty, umiejętności, wykształcenie, języki lub kontakt z George’em.",
+  "chat.thinking": "Szukam na tej stronie…",
+  "chat.noMatch": "Nie znalazłem tego na tej stronie. Spróbuj „doświadczenie”, „projekty”, „umiejętności” lub „kontakt”.",
+  "chat.match": "Najbliższe dopasowanie: {name}",
+  "chat.recommend": "Poleć projekt",
+  "chat.thanks": "Nie ma za co. Pytaj o cokolwiek jeszcze w CV."
 }

@@ -133,5 +133,18 @@
   "proj.filterWeb": "Web",
   "proj.filterHardware": "ハードウェア",
   "proj.filterScience": "科学",
-  "proj.showing": "{total}件中{n}件を表示"
+  "proj.showing": "{total}件中{n}件を表示",
+  "chat.open": "George について質問",
+  "chat.note": "回答はこのページの内容だけから生成します。アカウント・通信・モデル配布はありません。",
+  "chat.understand": "英語・アラビア語・ドイツ語・エジプトのフランコを理解します。",
+  "chat.placeholder": "経歴・プロジェクト・連絡先について質問",
+  "chat.send": "送信",
+  "chat.close": "アシスタントを閉じる",
+  "chat.clear": "最初からやり直す",
+  "chat.greeting": "こんにちは。このページから、経歴・プロジェクト・スキル・学歴・言語・George への連絡方法をお答えできます。",
+  "chat.thinking": "このページを検索中…",
+  "chat.noMatch": "このページには該当する内容が見つかりませんでした。「経歴」「プロジェクト」「スキル」「連絡先」をお試しください。",
+  "chat.match": "最も近い項目：{name}",
+  "chat.recommend": "プロジェクトを提案",
+  "chat.thanks": "どういたしまして。履歴書について他にも聞いてください。"
 }

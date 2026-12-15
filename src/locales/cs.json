@@ -133,5 +133,18 @@
   "proj.filterWeb": "Web",
   "proj.filterHardware": "Hardware",
   "proj.filterScience": "Věda",
-  "proj.showing": "Zobrazeno {n} z {total}"
+  "proj.showing": "Zobrazeno {n} z {total}",
+  "chat.open": "Zeptejte se na George",
+  "chat.note": "Odpovědi pocházejí jen z této stránky. Bez účtu, sítě i stahování modelu.",
+  "chat.understand": "Rozumí angličtině, arabštině, němčině a egyptskému franco.",
+  "chat.placeholder": "Zeptejte se na zkušenosti, projekty nebo kontakt",
+  "chat.send": "Odeslat",
+  "chat.close": "Zavřít asistenta",
+  "chat.clear": "Začít znovu",
+  "chat.greeting": "Ahoj. Odpovídám z této stránky: zkušenosti, projekty, dovednosti, vzdělání, jazyky nebo jak George kontaktovat.",
+  "chat.thinking": "Hledám na této stránce…",
+  "chat.noMatch": "Na této stránce jsem to nenašel. Zkuste „zkušenosti“, „projekty“, „dovednosti“ nebo „kontakt“.",
+  "chat.match": "Nejbližší shoda: {name}",
+  "chat.recommend": "Doporuč projekt",
+  "chat.thanks": "Není zač. Ptejte se na cokoli dalšího k CV."
 }
