@@ -30,8 +30,9 @@ Python function for the only thing a static site cannot do.
 - **A contact endpoint that fails safely.** JSON only, an 8 KB cap, an Origin check, a per-IP
   throttle, field-level validation without echoing input, and a mailto fallback when delivery is
   not configured.
-- **Accessible and calm.** Keyboard-complete, WCAG AA in both themes, a Reduce motion control that
-  removes movement but no content, and a print stylesheet that still carries the contact details.
+- **Accessible and calm.** Keyboard-complete, axe reports no WCAG A/AA violations in both themes
+  (with the assistant open in the dark run), a Reduce motion control that removes movement but no
+  content, and a print stylesheet that still carries the contact details.
 
 ## Quick start
 
@@ -68,6 +69,9 @@ python -m pytest tests/test_api.py -q          # 28 API tests
 
 ```text
 api/index.py                 FastAPI contact endpoint: JSON only, 8 KB cap, Origin check, per-IP throttle
+requirements.txt             FastAPI runtime for that function
+requirements-dev.txt         pytest and httpx for tests/test_api.py
+.env.example                 the server-side contact variables, empty and documented
 vercel.json                  framework, /api rewrite, CSP and security headers, asset caching
 index.html                   meta/OG/canonical, Person JSON-LD, CSP-hashed pre-paint theme script, noscript
 site.config.json             the public origin, title and description, in one place
@@ -155,9 +159,10 @@ is reachable from its own words, every alias resolves, all 29 locales answer, an
 
 ## Accessibility, motion and print
 
-- Semantic landmarks, a skip link, labelled controls, visible focus, 44 px targets, and no
-  colour-only meaning. Both themes meet WCAG AA; `tests/design.test.jsx` and the axe run in the QA
-  harness enforce it.
+- Semantic landmarks, a skip link, labelled controls, visible focus, interactive targets at least
+  44 px tall, and no colour-only meaning. Axe reports no WCAG A/AA violations in both themes, with
+  the assistant open in the dark run; `tests/design.test.jsx` covers the design rules (ticker,
+  type, RTL) and the manual pass is recorded in [ACCESSIBILITY.md](ACCESSIBILITY.md).
 - 72-character measure, 1.6 line height, one scannable summary line per entry, numbered bullets
   and labelled chips.
 - Full motion by default; it stops with the footer's **Reduce motion** control, the OS
@@ -165,8 +170,6 @@ is reachable from its own words, every alias resolves, all 29 locales answer, an
   hidden. Calm mode removes movement only — the ticker stops at its start, nothing is removed.
 - On paper the hero carries email, phone, LinkedIn and location, each credential's profile URL is
   printed once in Contact, and the assistant, ticker and navigator are hidden.
-
-Details and the manual pass: [ACCESSIBILITY.md](ACCESSIBILITY.md).
 
 ## The contact endpoint
 
