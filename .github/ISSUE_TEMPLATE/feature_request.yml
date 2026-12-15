@@ -1,0 +1,53 @@
+name: Feature request
+description: Suggest an improvement to the site, the assistant or the developer experience.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is a personal portfolio, so the first question is always whether the change belongs on
+        it. Please describe the problem before the solution.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: Who is affected, and what are they unable to do today?
+      placeholder: A recruiter on a phone cannot tell which project is hardware and which is web.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would change
+      description: A sketch is enough. If it affects text, say which languages.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Optional, but it helps to know what you rejected and why.
+    validations:
+      required: false
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints this respects
+      description: The site is static, private and offline by design.
+      options:
+        - label: The site stays static; no new backend, database or runtime third party.
+          required: true
+        - label: No tracker, cookie, analytics or external request is introduced.
+          required: true
+        - label: Any new interface text will be added to all 29 locales.
+          required: true
+        - label: The assistant gains reach through corpus, entities or retrieval, not new keywords alone.
+          required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues and the roadmap in HANDOVER.md.
+          required: true
