@@ -1,4 +1,4 @@
-import fs from 'node:fs'
+﻿import fs from 'node:fs'
 import path from 'node:path'
 import {
   CERTIFICATIONS,
@@ -55,7 +55,7 @@ describe('CV content coverage', () => {
   it('shows a CV-sized body of work', () => {
     expect(PROJECTS.length).toBe(5)
     expect(CERTIFICATIONS.length).toBe(7)
-    expect(SPOKEN.map((s) => s.code)).toEqual(['ar', 'en', 'de', 'fr'])
+    expect(SPOKEN.map((s) => s.code)).toEqual(['ar', 'en', 'de'])
   })
 
   it('gives every project one of the filter categories, each with a label', () => {
@@ -95,7 +95,7 @@ describe('CV content coverage', () => {
     const json = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
     expect(json.worksFor.name).toContain('ACUD')
     expect(json.sameAs).toContain(PROFILE.github)
-    expect(json.knowsLanguage).toEqual(['Arabic', 'English', 'German', 'French'])
+    expect(json.knowsLanguage).toEqual(['Arabic', 'English', 'German'])
     expect(json.hasCredential).toHaveLength(CERTIFICATIONS.length)
     expect(json.hasCredential.map((c) => c.name).sort()).toEqual(CERTIFICATIONS.map((c) => c.name).sort())
   })

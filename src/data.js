@@ -207,6 +207,5 @@ export const SPOKEN = [
   { code: 'ar', level: 'langs.native' },
   { code: 'en', level: 'langs.professional' },
   { code: 'de', level: 'langs.basic' },
-  { code: 'fr', level: 'langs.basic' },
 ]
 
