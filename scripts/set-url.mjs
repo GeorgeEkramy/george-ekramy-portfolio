@@ -12,7 +12,7 @@
  * Every pattern must match; a renamed tag stops the script instead of silently leaving an
  * old domain in the page.
  */
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -75,7 +75,11 @@ const edits = [
 for (const [file, transform] of edits) {
   const before = readFileSync(file, 'utf8')
   const after = transform(before)
-  writeFileSync(file, after)
+  // Write through a sibling temp file and rename: a reader in another process must never
+  // observe a half-written index.html. The test suite reads these files while running.
+  const tmp = `${file}.${process.pid}.tmp`
+  writeFileSync(tmp, after)
+  renameSync(tmp, file)
   if (!after.includes(base)) throw new Error(`${file} did not end up containing ${base}`)
 }
 

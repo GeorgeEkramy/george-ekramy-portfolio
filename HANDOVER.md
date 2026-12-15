@@ -1,290 +1,142 @@
-> **Current build (30 Nov 2026):** This folder contains the AI/ML redesign with 29 languages. The sections below describe the earlier single-file build and are kept because several decisions still hold (no microphone/getUserMedia, no WCAG conformance claim, no 'no cookies' claim, certificate Verify links go to LinkedIn, CSP/hash rules). For the current file map, commands and deploy steps see README.md; for changes see CHANGELOG.md and TESTING.md.
-
 # Handover — George Ekramy Portfolio
 
-**Prepared:** 28 November 2026; deployment pass 29 November 2026
-**Project root:** `D:\CV Website Instinct` (the pre-redesign copy is in `D:\CV Website`)
+**Prepared:** 15 December 2026
+**Project root:** `D:\CV Website Instinct`
+**Live:** https://george-ekramy-portfolio.vercel.app
 **Entry point:** `src/main.jsx` → `src/Portfolio.jsx`
-**Status:** Builds cleanly, 83/83 tests passing; ready for a host once the final domain is chosen (canonical, `og:url` and sitemap still need the URL; the 1200x630 share image is already in `public/og-image.png`).
+**Status:** 133 web tests and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 10.
 
-This document is for whoever maintains the site next. `README.md` covers setup and usage; this file records decisions, recent changes, and the operational details that are easy to lose.
-
-**Current content (30 Nov 2026):** the page follows the downloadable CV - hero summary, Experience, Education (BSc and STEM diploma, with coursework), Projects, Skills, Credentials (certifications, leadership, languages) and Contact. Sentences live in `src/locales/*.json` (29 languages; Arabic, Urdu, Hebrew and Persian are RTL); dates, organisations, education entries and tools live in `src/data.js`. The desktop nav breakpoint is 1040 px so six sections fit in every language. Reading aids: a decorative `01`-`06` rail from 1280 px up, numbered bullets, and one accented summary line per entry. The contact block offers the CV as a PDF, the same details as a `.vcf` (email, phone, LinkedIn, GitHub, location), and the printed page starts with the same line; past 1,200 px a back-to-top button appears. Ambient motion is on by default and pauses off-screen, in background tabs, with `prefers-reduced-motion`, or via the footer **Reduce motion** control; the calm path keeps every panel and every number. Printing gives a white 9-page A4 document (Chrome preview) without nav, rail, form or animation.
+This document is for whoever maintains the site next. `README.md` covers setup and usage; this file records the architecture, the decisions that are easy to undo by accident, and the operational details.
 
 ---
 
 ## 1. What this is
 
-A static, single-page portfolio built with Vite 6 and React 19. There is no backend, no router and no CMS. All content lives in plain objects (sentences in `src/locales/*.json`, facts in `src/data.js`); all styling is hand-written in `src/index.css`. Tailwind was removed on 29 Nov 2026 after a sweep showed the build output was byte-identical without it; `lightningcss` is declared directly because `build.cssMinify` uses it.
+A static, single-page portfolio: Vite 6 + React 19, hand-written CSS, no router, no CMS, no database, no analytics. Content lives in plain objects — translated sentences in `src/locales/*.json`, facts in `src/data.js`. The only server code is one FastAPI function for the contact form (`api/index.py`), deployed as a Vercel function.
 
-The visual signature is a fixed full-viewport canvas behind the content that morphs between four scenes as the visitor scrolls. The rest of the design is editorial: large serif italic accents, a mono metadata layer, thin rules and restrained colour.
-
----
-
-## 2. Latest revision — what changed
-
-*Historical: this section documents the pre-redesign revision. See `CHANGELOG.md` for the current build.*
-
-These are the most recent deliberate changes. Do not "restore" the removed pieces without checking with the owner.
-
-### Removed: Security Lab section
-
-- The entire “Think like the attacker” / Security Lab section was removed, along with its components, data, CSS and navigation entry.
-- The hero’s “Run the audit” link was removed with it.
-- Section numbering was closed up: Experience `01`, Projects `02`, Audio `03`, Skills `04`, Credentials `05`, Contact `06`.
-- The canvas `shield` scene was reassigned to **Credentials** rather than being deleted, so the four-scene system still has a home.
-- Keyboard shortcut copy no longer mentions “audit tabs”.
-
-### Changed: Audio section
-
-- The interactive Web Audio sandbox (preset buttons, waveform switching, real oscillators and microphone capture) was removed.
-- It was replaced by `AudioPreview`: a silent, animated canvas spectrum that is purely decorative, plus a prominent **Open the live project** button to `https://cm1010-music-visualizer.vercel.app`.
-- Copy makes the distinction explicit: the preview is visual only; the live deployment loads local audio files and runs the full signal chain.
-- Do **not** reintroduce `getUserMedia`, microphone permissions, oscillators or playback controls here. The only Web Audio left in the app is the optional UI click tone in `playTone`.
-
-### Changed: Credentials
-
-- Every certificate row now has a **Verify ↗** link.
-- All verification links point to the LinkedIn profile (`https://www.linkedin.com/in/george-ekramy/`), not to per-certificate credential URLs. If the owner supplies direct credential URLs later, add a `verify` field per certificate in `CERTIFICATIONS` and use it instead of `PROFILE.linkedin`.
-- The certificate row layout was rebuilt as a three-column grid (index / body / side) that stacks cleanly on mobile.
-- The profile LinkedIn URL was normalised to the trailing-slash form.
-
-### Removed claims
-
-- The WCAG 2.2 **AAA** claim was removed everywhere (ticker, footer, contact note, CSS comments). Do not reintroduce a conformance claim without an audit.
-- The “no cookies” claim was removed. The site sets no cookies, but the copy no longer makes that promise.
-- The footer ticker now lists only factual focus areas.
-
-### Added: motion and icon polish
-
-- `MorphIcon` stacks an “on” and “off” Lucide icon and cross-fades/rotates/scales between them. Used for theme (sun/moon/monitor), motion (sparkles/zap-off) and sound (volume on/off).
-- The mobile hamburger is now three spans inside `.menu-toggle-box`; opening rotates the outer bars into an X and collapses the middle bar.
-- Animation amplitude and speed were increased across reveals, the marquee, orbit rings, pulse dots, hover lifts and the canvas morph.
-- Reduced motion now also collapses CSS animation and transition durations globally via `[data-motion="reduced"]` rules, in addition to stopping JS loops.
-
-### Fixed
-
-- Tailwind utilities were being overridden because element resets were unlayered. Resets now sit in `@layer base`, so margin/padding/display utilities work as expected. (Tailwind itself was removed on 29 Nov 2026; this note is kept for history.)
-- Small hit targets in the hero meta row, footer links, contact values, certificate verify links, filter chips and scroll cue were enlarged to a 48 × 48 px minimum; header icon buttons, theme buttons and the compact CTA were bumped to match.
-- The section order used by the scroll spy and mobile menu now matches the DOM. Credentials sits before Contact, so Contact keeps its nav highlight and the mobile menu numbers (05 Credentials, 06 Contact) match the section headings.
-- Unused Lucide imports were removed.
+The design is editorial: a characterful display face, one serif-italic accent, a mono metadata layer, a single moving ticker, and colour limited to one accent per theme.
 
 ---
 
-## 3. Architecture
+## 2. Current map
 
-### Boot sequence
-
-1. `index.html` runs a tiny inline script that reads `ge-theme` from `localStorage`, falls back to the OS colour scheme, sets `data-theme` on `<html>`, and syncs `<meta name="theme-color">`.
-2. `src/main.jsx` imports the bundled fonts and mounts `<Portfolio />`.
-3. `Portfolio` initialises theme, motion, sound, active section and overlay state, then wires global effects.
-
-### State owned by `Portfolio`
-
-| State | Purpose |
-| --- | --- |
-| `theme` | `light` / `dark` / `oled`; written to `ge-theme` and `<html data-theme>` |
-| `reduced` | Motion preference; written to `ge-motion` only on explicit toggle |
-| `sound` | Interface tones; written to `ge-sound` |
-| `activeSection` | Drives nav highlighting, the section rail and the canvas scene |
-| `menuOpen` | Mobile dialog |
-| `shortcutsOpen` | Shortcuts dialog |
-| `live` | Message for the global `role="status"` live region |
-
-`useCairoTime` renders a live Cairo clock in the header/mobile menu and is isolated so it does not re-render the page.
-
-### Scroll spy and canvas
-
-- `ALL_SECTIONS` is the single source of truth for anchors and scenes.
-- A scroll listener (rAF-throttled) picks the section whose top is above 35% of the viewport and sets `activeSection`.
-- `FluidCore` receives `theme`, `reduced` and `scene`. Scene changes interpolate parameters rather than hard-cutting; the renderer also reacts to pointer movement.
-- Under reduced motion, `FluidCore` draws one static frame per scene/theme change and does not start a loop.
-- Canvas is decorative and marked `aria-hidden`; the hero HUD provides a text equivalent of the current scene.
-
-### Reveal system
-
-- Elements with `data-reveal` start slightly translated and transparent.
-- An `IntersectionObserver` adds `.is-visible`.
-- If reduced motion is on or `IntersectionObserver` is unavailable, all reveals are shown immediately. This is the important fallback: content must never depend on animation to become visible.
-
-### Sound
-
-`playTone(kind)` lazily creates a single `AudioContext` on first interaction, plays a short sine envelope, and silently no-ops if the API is unavailable or blocked. The context is closed on unmount.
+```text
+api/index.py               /api/health + /api/contact (JSON only, 8 KB, Origin check, IP throttle, Resend optional)
+vercel.json                static build, /api/* rewrite, CSP, security headers, caching
+index.html                 canonical/OG/Twitter, Person JSON-LD, hashed pre-paint theme script, noscript fallback
+site.config.json           the public origin/title/description (single source)
+scripts/set-url.mjs        rewrites canonical/OG/sitemap/robots from site.config.json, atomically
+public/                    CV PDF, vCard, sitemap.xml, robots.txt, manifest, icons, og-image.png, _headers
+src/Portfolio.jsx          the 66-line shell: header, rail, progress, sections, lazy assistant
+src/components/*.jsx       one file per section, plus Header/Footer/ToTop/MotionToggle
+src/components/ui/*.jsx    SectionHead, Counter, Words, ProjectArt, Chips, ThemeGlyph, CopyButton
+src/assistant/             chat.js (intents + answers), cv.js (CV corpus), entities.js, nlp.js, langid.js, ChatPanel.jsx
+src/data.js                language-independent content
+src/i18n.jsx               t(), detection, switcher state, RTL
+src/locales/*.json         29 files × 152 keys
+src/index.css              tokens, themes, layout, motion, print, forced colours
+tests/                     Vitest suites (8 files) + tests/test_api.py
+.github/workflows/ci.yml   web tests + build, API tests, production audit
+```
 
 ---
 
-## 4. File map
+## 3. Content model
 
-*Historical map for the pre-redesign build. Current map: `README.md` → Structure.*
-
-| File | Responsibility |
-| --- | --- |
-| `src/Portfolio.jsx` | Data (`PROFILE`, `EXPERIENCE`, `PROJECTS`, `SKILL_GROUPS`, `CERTIFICATIONS`, `EXTRAS`), all components, hooks, canvas, dialogs, root state |
-| `src/index.css` | `@font-face` fallbacks, tokens, theme blocks, resets in `@layer base`, layout, components, animation/morph/hamburger styles, reduced-motion overrides |
-| `src/main.jsx` | Font imports and React root |
-| `index.html` | Meta/OG/Twitter tags, pre-paint theme script, noscript fallback |
-| `vite.config.js` | React plugin, latin-font preload, lightningcss minify, test/dev/preview ports |
-| `public/George_Ekramy_CV.pdf` | Downloadable CV |
-| `public/_headers` | Netlify/Cloudflare headers |
-| `vercel.json` | Vercel headers |
-| `public/robots.txt` | Crawler policy |
-
-Component groups in `Portfolio.jsx`, in order: primitives (`MorphIcon`, `ThemeSwitcher`, announcer helpers) → `FluidCore` / `CoreHud` → header/mobile menu → hero → ticker → section heading → experience → projects → audio → skills → certifications → contact → footer → shortcuts modal → scroll rail/progress → `Portfolio`.
+- **Sentences** are locale keys, one file per language. Nothing user-visible is built in English inside a component.
+- **Facts** (dates, organisations, project names, stacks, links) live in `src/data.js` and are not translated. Project titles, employer names, certificate names, universities and course titles stay in English on every locale on purpose; English blocks carry `lang="en"` so a screen reader switches voice.
+- **The CV is the source of truth.** `public/George_Ekramy_CV.pdf` and `docs/CV*.docx` must agree with `src/data.js` and `en.json`. The page shows Arabic (native), English (full professional) and German (A1) — the same three the PDF lists.
+- **Adding a locale:** copy `en.json`, translate all 152 keys, add the code to `LANGUAGES` in `src/i18n.jsx` (and to the RTL list if it is Arabic-script or Hebrew). `tests/locales.test.js` enforces parity, placeholders, non-empty values and the RTL list.
+- **Adding a project:** add the object to `PROJECTS` in `src/data.js`, add `proj.<id>.blurb` and numbered bullets to every locale, and add an alias in `src/assistant/entities.js`. The assistant corpus (`cv.js`) only needs a passage if the PDF says something the page does not.
 
 ---
 
-## 5. Common maintenance tasks
+## 4. The assistant
 
-### Change copy or a role
+Three layers, cheapest first:
 
-Edit the relevant object at the top of `src/Portfolio.jsx`. Keep bullets in sentence case and avoid adding unverifiable claims.
+1. **Entity resolution** (`entities.js`): a named thing becomes one card. Aliases are what a visitor might type; the card's label and summary come from the page's own keys. Longest alias wins.
+2. **Intent matching** (`chat.js` + `nlp.js` + `langid.js`): multilingual phrases and words, Egyptian franco expansion (2 ء, 3 ع, 4 ش, 5 خ, 7 ح, 8 غ; sh/kh/gh/aa; no 6 or 9), one-edit Arabic repair, and a `depth` intent for "more detail" / "how did you build it".
+3. **Retrieval**: BM25 over the page sections, then over the CV's curated tags.
 
-### Replace the CV
+Decisions worth keeping:
 
-Overwrite `public/George_Ekramy_CV.pdf`. If the filename changes, update the hero download link (`href` and `download`) in `Hero`.
-
-### Add a section
-
-1. Add the component and render it in `Portfolio`.
-2. Add `{ id, label, scene }` to `ALL_SECTIONS`. `NAV` is derived from it automatically; if the section should stay out of the header nav, add its id to the filter in the `NAV` derivation.
-3. Add the matching `id` to the `<section>`.
-4. Update section index numbers in the `SectionHead` calls.
-5. The footer “Explore” list derives from `ALL_SECTIONS`, so it updates automatically. Keep `ALL_SECTIONS` in DOM order — the scroll spy depends on it.
-
-### Add a theme token
-
-Add the variable to the `:root` block and to each `[data-theme="..."]` block in `src/index.css`. Prefer tokens over hard-coded colours in components; the few `border-white/10` utilities inside dark panels are intentional.
-
-### Change the canvas
-
-`FluidCore` contains the scene parameter table and the draw loop. Keep the `reduced` early-exit and the `aria-hidden` canvas. If you add a scene, extend `SCENES` and map a section to it.
-
-### Update the CSP hash
-
-Any edit to the inline theme script in `index.html` invalidates the hash in `public/_headers` and `vercel.json`. Regenerate it with the command in `README.md` and update both files.
+- **Quoted CV passages stay English.** They are quoted verbatim from the PDF, labelled `CV · page N`, and marked `lang="en"`. Translating a quotation would be a claim nobody can check. The frame and badge are translated (152 keys).
+- **Tags are index-only.** `cv.js` gives each passage tags ("security", "KPI", "perlin") so a topic finds it without altering the quoted words. Tests assert the signature numbers and findings are still in the corpus.
+- **A named entity wins over a competing generic word.** "Live In Mars" also contains "live"; the name is the subject. See `restContent()` in `chat.js`.
+- **No network in `src/assistant/`.** A test fails on `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` or `sendBeacon` in that folder. The transcript is memory-only and resets on a language change.
 
 ---
 
-## 6. Design system notes
+## 5. Design system notes
 
-- **Themes:** `light`, `dark` (default) and `oled`. OLED uses pure black surfaces and slightly reduced panel contrast; keep text contrast intact.
-- **Type:** Inter Variable for UI, JetBrains Mono Variable for metadata/labels, Instrument Serif for italic display accents. All self-hosted through `@fontsource`; do not add Google Fonts links.
-- **Colour:** one accent token (`--accent`) plus neutral text tiers (`--text-1/2/3`). Status colours (success/error) are separate tokens.
-- **Motion:** shared easing variables (`--ease-out`, etc.) and reveal distances. Prefer adding animation to `decor-anim` layers that are `aria-hidden`, and always provide a reduced-motion path.
-- **Icon morphs:** `.morph-icon` layers are absolutely stacked; the wrapper needs a fixed size. Keep both icons the same optical size.
-- **Hamburger:** `.menu-toggle-box` spans are positioned by CSS. If you change bar count, update the `:nth-child` transforms.
-
----
-
-## 7. Accessibility — implementation notes
-
-- Skip link targets `#main`; the main landmark wraps all sections after the header.
-- Primary nav supports Arrow/Home/End focus movement; the skill filters and skill grid use a roving tabindex with the same keys.
-- Mobile menu and shortcuts dialog both trap Tab, close on Escape and restore focus to the trigger.
-- Shortcuts are suppressed while focus is in an input, textarea or select, and while a dialog is open (except `?` and Escape).
-- Form fields use `aria-invalid` and `aria-describedby`; the first invalid field receives focus on submit.
-- Announcements go through a single polite live region with a 7-second clear timer; form status has its own live region.
-- All decorative icons/canvas layers are `aria-hidden`.
-- Tested at 320 px and 390 px with zero horizontal overflow. Every visible control was measured at 48 × 48 px or larger after the hit-area pass; short text links use padded hit areas so the layout stays compact.
-
-No formal WCAG conformance audit has been performed. The copy deliberately avoids claiming AAA or full AA conformance.
+- **Themes:** `light`, `dark` (default) and `oled`. Tokens live in `:root` and each `[data-theme]` block. Never hard-code a colour in a component when a token exists.
+- **Type:** Bricolage Grotesque Variable for headings/counters, Instrument Serif italic for the hero accent, Inter Variable for body, JetBrains Mono Variable for metadata. All self-hosted via `@fontsource`; do not add Google Fonts or any third-party font origin. The serif is gated off `ar/fa/ur/he` because the face has no glyphs there.
+- **Radius and spacing:** cards use `--radius` (22 px). Section rhythm comes from `clamp()` paddings; do not add fixed page widths inside sections.
+- **Ticker:** decorative (`aria-hidden`), built from `SKILL_GROUPS` and `PROJECTS`, duplicated for a seamless loop, paused on hover, reversed under RTL, stopped at its start in calm/reduced motion, hidden in print. If you change its content, keep it derivative — never the only place a fact appears.
+- **Motion tiers:** `data-fx="0"` stops animation, `1` is low-end, `2` standard, `3` full. Calm mode must never hide information.
+- **Print:** a white A4 document with no nav, rail, ticker, form or assistant. The hero prints the contact line; credential profile URLs print once in Contact.
+- **Forced colours:** every custom control gets a real border under `@media (forced-colors: active)`; the assistant, menu bars and rail have explicit rules.
+- **RTL:** logical properties everywhere (`inset-inline`, `margin-block`, `border-start-*`). Test ar/fa/ur/he after layout changes; the ticker direction and the serif gate are the two places that are script-aware on purpose.
 
 ---
 
-## 8. Security posture and limits
+## 6. Security posture
 
-- The contact form is a **mailto draft builder**, not a message sender. It validates locally, then sets `window.location.href` to a `mailto:` URL with encoded subject/body.
-- Honeypot submissions are discarded silently and show a neutral success state.
-- Rate limiting is client-side only (3 per 15 minutes in `localStorage`). It is trivially bypassable and exists to stop casual repeated clicks, not determined abuse. A real contact endpoint would need server-side validation, spam protection and rate limiting.
-- No `dangerouslySetInnerHTML`; no user HTML is rendered.
-- External links use `rel="noopener noreferrer"`.
-- The CSP allows one hashed inline script and inline styles. `style-src 'unsafe-inline'` is required by React inline styles; removing it would mean refactoring dynamic styles to CSS variables/classes.
-- `Permissions-Policy` disables camera, microphone, geolocation, payment and USB. This is consistent with the removal of microphone capture.
-- No analytics, ads, pixels, third-party scripts or remote fonts.
+- **CSP:** one hashed inline script (pre-paint theme). Any edit to it changes the hash; update `vercel.json` and `public/_headers`. `style-src 'unsafe-inline'` remains because React writes inline styles.
+- **Contact endpoint:** JSON-only (`415` otherwise), 8 KB body cap, Origin allowlist (`403` otherwise), per-IP throttle, field-name-only 422s, no user input echoed, optional Resend delivery. Without `RESEND_API_KEY`/`CONTACT_TO` it returns `503` and the page falls back to mailto. Secrets live in Vercel env vars, never in the repo.
+- **No HTML injection surface:** no `dangerouslySetInnerHTML`; the assistant renders text nodes.
+- **Dependencies:** `npm audit --omit=dev --audit-level=high` runs in CI and is currently clean. Fonts are packages, not remote requests.
+- **Out of scope, documented in SECURITY.md:** phishing/BEC, malware on the visitor's device, DNS takeover, SIM swap, insider access, IoT, cryptojacking, and volumetric DDoS beyond the platform's own protection.
+- **Branch and repo hygiene:** feature branches + PRs, CI required, production deploys from `main`.
 
 ---
 
-## 9. Deployment
+## 7. Deployment
 
-### Vercel
-
-Import the repo, framework preset Vite, build `npm run build`, output `dist`. `vercel.json` applies headers and asset caching.
-
-### Netlify / Cloudflare Pages
-
-Build `npm run build`, publish `dist`. `public/_headers` is copied to `dist/_headers`.
-
-### GitHub Pages
-
-Publish `dist`. Header files are ignored. If serving from a subpath, set `base` in `vite.config.js` and update the absolute `/favicon.svg` and `/George_Ekramy_CV.pdf` references.
-
-### Post-deploy checks
-
-1. Load the deployed URL and confirm no CSP violations in the console (especially the theme script).
-2. Verify the CV downloads, the vCard downloads and opens in the address book, the audio project opens, LinkedIn and GitHub open in a new tab, and the certificate cards work.
-3. Open the site in Chrome's Application panel and confirm `site.webmanifest`, `icon-192.png` and `icon-512.png` load and the page is installable.
-4. Re-run the mobile checks at 320 px and 390 px on the real host.
-5. Confirm the theme persists after reload and that the pre-paint script prevents a flash.
-6. Check that `robots.txt` is reachable and that no staging `noindex` remains.
+- **Vercel** builds the repo (Vite preset, `npm run build`, output `dist`, Node 24) and serves the FastAPI function through the `/api/(.*)` rewrite.
+- **Headers** exist twice: `vercel.json` for Vercel, `public/_headers` for Netlify/Cloudflare. `tests/content.test.js` fails if the Cache-Control rules drift.
+- **Changing the domain:** edit `site.config.json` (or run `npm run site:url -- https://new-origin`) and commit; the script updates canonical, OG, sitemap and robots atomically. Re-run the meta tests; they compare the four files and the share image's real dimensions.
+- **Environment variables:** `RESEND_API_KEY`, `CONTACT_TO` (optional), documented in `.env.example`.
+- **After deploy:** check `/api/health`, a cross-origin POST (403), `text/plain` (415), invalid JSON (422), the CSP console, and that the CV/vCard/icons all return 200.
 
 ---
 
-## 10. QA evidence
+## 8. Verification
 
-*Historical: this is the evidence for the pre-redesign build. Current numbers (79 tests, 87-load narrow matrix, 27 axe runs, print and header harnesses) are in `TESTING.md`.*
-
-Verified in this build with headless Chrome (Playwright scripts kept outside the repo):
-
-- Production build succeeds; current bundle ≈ 276 kB JS before gzip (≈ 86 kB gzip; fonts and CSS emitted separately).
-- No console errors or page errors on load, theme/motion/sound toggles, menu, dialog or form interaction.
-- Zero horizontal overflow at 320 px, 390 px and 1440 px.
-- Theme cycle and persistence across reload confirmed.
-- `data-motion="reduced"` confirmed after toggling; content remains visible.
-- Mobile menu and `?` dialog open, trap focus and close on Escape.
-- Certificate side column fits within a 390 px viewport.
-- Interactive target audit returned no visible controls below 48 × 48 px at 320 px, 390 px or 1600 px after the hit-area fixes.
-- Scroll spy verified section by section; Contact keeps its nav highlight and the canvas scene matches Credentials/Contact.
-- Screenshots reviewed in light, dark and OLED at desktop and mobile widths.
-
-The `.shots/` folder contains local QA screenshots and is gitignored. Delete it before packaging the project if a clean tree is preferred.
+- `npm test` — 133 tests: locales/parity, content/CV parity, metadata/sitemap, i18n, theme, motion, contact form, assistant (27), design rules.
+- `pytest tests/test_api.py` — 28 endpoint tests (CORS, content type, size cap, validation, delivery fallback, headers).
+- `npm run build` — Vite build; `dist/` is ignored by git and rebuilt by Vercel.
+- Browser harnesses (headless Chrome over CDP, kept outside the repo): `qa-chat` (29 checks), `qa-design` (17), `qa-smoke` (17), `qa-forced` (6). They run against a static server of `dist/` with the production CSP.
+- Manual spot checks that automation does not cover: real screen readers, native review of machine-written locales, and a link card debugger for the share image.
 
 ---
 
-## 11. Known limitations and trade-offs
+## 9. Open decisions already made (do not silently reverse)
 
-- **No server-side contact handling.** By design. If the owner wants inbound messages without an email client, add a form endpoint (with server-side validation, spam protection and rate limiting) and update the privacy copy.
-- **Certificate verification is profile-level.** All certificate cards go to LinkedIn because per-credential URLs were not supplied.
-- **CSP uses `'unsafe-inline'` for styles.** Required by inline React style attributes.
-- **OG/Twitter metadata has no `og:url`, `og:image` or canonical URL.** These need the final domain; add them once deployed.
-- **No sitemap.** Add one when the domain is fixed.
-- **The audio preview is silent.** This is intentional; it is a visual placeholder, not a player.
-- **Canvas cost.** The core renders continuously except under reduced motion or when the document is hidden. On very low-end devices, reduced motion is the escape hatch.
-- **Interface sounds are off by default.** They require a user gesture and are not part of the content.
+- No database and no CMS: content is code, reviewed in PRs.
+- No analytics, cookies or third-party scripts.
+- The assistant is on-device and offline; a hosted LLM was considered and rejected (privacy, cost, latency, and a CV does not need one).
+- No WCAG conformance claim. The site is tested but not certified; `ACCESSIBILITY.md` records what is met and what is not.
+- The four fonts are self-hosted; the CSP does not allow a font CDN.
+- French is not listed as spoken; German is (A1).
 
 ---
 
-## 12. Suggested next steps
+## 10. Known gaps
 
-1. Deploy to the chosen host and add the final URL to `index.html` (`og:url`, canonical) and `robots.txt`.
-2. Reference the existing 1200 × 630 `public/og-image.png` in `og:image` / `twitter:image` (absolute URLs, so they wait for the domain) and switch `twitter:card` back to `summary_large_image` at the same time.
-3. If direct certificate URLs become available, extend `CERTIFICATIONS` with `verify` links.
-4. Consider a real contact endpoint if email-client drafts prove too much friction.
-5. Optionally replace inline dynamic styles with CSS custom properties to tighten the CSP.
-6. Run a formal accessibility audit (axe + manual keyboard/screen-reader pass) before making any conformance claim.
+- **STEM project links:** the two capstone cards have no public demo or repository URL; add them to `PROJECTS` when they exist.
+- **Native review:** 28 of 29 locales are machine-written; no native speaker has reviewed them. Accuracy of those strings is not claimed.
+- **Contact delivery:** without Resend credentials the endpoint returns `503` and the page falls back to a mailto draft. That is the current production state.
+- **Assistant scope:** it answers from this page and the CV only. Questions outside that get an honest "I couldn't match that" rather than a guess.
 
 ---
 
-## 13. Handover checklist
+## 11. Recipes
 
-- [x] Source builds with `npm run build`.
-- [x] All content objects documented and centralised.
-- [x] CV PDF present and linked.
-- [x] Security Lab fully removed; no dead references.
-- [x] Audio sandbox removed; external project linked.
-- [x] Certificate Verify links wired to LinkedIn.
-- [x] Unverified WCAG/cookie claims removed.
-- [x] Reduced-motion and keyboard paths verified.
-- [x] Security/caching headers added for Vercel and Netlify-style hosts.
-- [x] `README.md` and this handover written.
-- [ ] Final domain, canonical URL and OG image added after deployment.
-- [ ] Deployed URL re-tested (headers, CSP, downloads, links).
+- **Update the CV:** replace the PDF in `public/` and both `docs/*.docx`, then update `src/data.js`/`en.json` where the page summarises it, and `src/assistant/cv.js` where the PDF says more than the page. `tests/chat.test.js` will fail if a quoted fact disappears.
+- **Add a CV passage:** one claim per chunk in `CV_CHUNKS`, with `page`, `section`, `entities` (ids used by `entities.js`) and index-only `tags`. Keep the text verbatim.
+- **Add a certificate:** `CERTIFICATIONS` in `data.js`, a locale key for any prose, an alias in `entities.js`, and a JSON-LD `hasCredential` entry in `index.html`.
+- **Change the topic vocabulary:** edit `INTENTS` in `chat.js`. Content intents are ordered before small talk so a one-word tie never resolves to "hello".
+- **Regenerate the Arabic model:** `npm run model:ar` after editing the franco/Arabic vocabulary in `nlp.js`.
+- **New section:** add the id to `ALL_SECTIONS` in `data.js` in DOM order, the component, the locale keys, the `SectionHead` index, and the nav test will pick it up.
