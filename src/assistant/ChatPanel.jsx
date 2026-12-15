@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { MessageCircle, RotateCcw, Send, Sparkles, X } from 'lucide-react'
 import { createAssistant } from './chat.js'
-import { useI18n } from './i18n.jsx'
+import { useI18n } from '../i18n.jsx'
 
 /*
  * Floating assistant. Loaded lazily (see Portfolio.jsx) so the page's first

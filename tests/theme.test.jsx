@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, act } from '@testing-library/react'
-import { useTheme, THEME_ORDER } from '../src/Portfolio.jsx'
+import { useTheme, THEME_ORDER } from '../src/hooks/useTheme.js'
 
 function T() { const [theme, toggle] = useTheme(); return <button onClick={toggle}>{theme}</button> }
 beforeEach(() => { localStorage.clear(); document.documentElement.removeAttribute('data-theme') })
