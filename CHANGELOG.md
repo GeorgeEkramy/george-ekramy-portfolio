@@ -1,5 +1,18 @@
 # Changelog
 
+## Documentation claims are pinned by tests (16 Dec 2026)
+
+- **The README can no longer drift silently.** `tests/content.test.js` parses the README structure
+  block and fails if any listed path is missing (expanding `src/locales/*.json`), checks that the
+  29 languages named in the prose are exactly the locale files on disk, and collects the
+  web-test and file-count claims from README, HANDOVER, TESTING, CONTRIBUTING and the pull request
+  template, failing if any disagree with each other or with the number of test files.
+- **The counts move to 193.** One new test; the current fields in those documents now say 193 web
+  tests across 12 files. Historical sections in `TESTING.md` keep the numbers from their own dates.
+- **Verified:** 193 web tests across 12 files, 28 API tests, build unchanged
+  (`index-B8LaQ_Rh.js`); temporarily setting CONTRIBUTING's count to 148 makes the new test fail,
+  so it would have caught the stale claim fixed in the previous pass.
+
 ## Documentation accuracy pass (16 Dec 2026)
 
 - **Stale counts in the contributor docs.** `CONTRIBUTING.md` and the pull request template still
