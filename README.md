@@ -6,7 +6,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 **[george-ekramy-portfolio.vercel.app](https://george-ekramy-portfolio.vercel.app)**
 
 [![CI](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-173%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
+[![tests](https://img.shields.io/badge/tests-189%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
@@ -30,9 +30,10 @@ Python function for the only thing a static site cannot do.
 - **A contact endpoint that fails safely.** JSON only, an 8 KB cap, an Origin check, a per-IP
   throttle, field-level validation without echoing input, and a mailto fallback when delivery is
   not configured.
-- **A lab instead of a demo reel.** Three tools run in the tab on seeded, tested arithmetic: a job
-  description checked against the page's own evidence, a two-layer network learning a boundary
-  from clicks, and a causal drift detector. No upload, no account, no model blob.
+- **A lab instead of a demo reel.** Five tools run in the tab on seeded, tested arithmetic: a job
+  description checked against the page's own evidence, a classifier whose weights you can steer, a
+  two-layer network learning a boundary from clicks, a causal drift detector, and a cart-pole agent
+  that teaches itself to balance. No upload, no account, no model blob.
 - **Accessible and calm.** Keyboard-complete, axe reports no WCAG A/AA violations in both themes
   (with the assistant open in the dark run), a Reduce motion control that removes movement but no
   content, and a print stylesheet that still carries the contact details.
@@ -48,7 +49,7 @@ cd george-ekramy-portfolio
 npm ci
 
 npm run dev        # http://localhost:5173
-npm test           # 173 web tests (Vitest + jsdom)
+npm test           # 189 web tests (Vitest + jsdom)
 npm run build      # dist/
 npm run preview    # serve dist/ at http://localhost:4173
 
@@ -64,7 +65,7 @@ python -m pytest tests/test_api.py -q          # 28 API tests
 | `npm run dev` | Vite dev server with HMR on port 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` on port 4173 |
-| `npm test` | Vitest + jsdom, 173 tests across 12 files |
+| `npm test` | Vitest + jsdom, 189 tests across 12 files |
 | `npm run model:ar` | Rebuild `src/assistant/ar-model.json` (the Arabic repair table) |
 | `npm run site:url -- https://example.com` | Rewrite canonical, OG, sitemap and robots from one origin |
 
@@ -86,13 +87,13 @@ src/main.jsx                 fonts + providers
 src/Portfolio.jsx            page shell: header, section rail, sections, assistant mount
 src/components/              Header, Hero, Experience, Education, Projects, Lab, Skills, Credentials, Contact, Footer
 src/components/ui/           SectionHead, Counter, Words, ProjectArt, Chips, ThemeGlyph, CopyButton, SkipLabel
-src/lab/                     random.js, match.js, neural.js, signal.js and the three tool components
+src/lab/                     random.js, match.js, classify.js, neural.js, signal.js, rl.js and the five tool components
 src/hooks/                   useTheme, useMotion, useActiveSection
 src/lib/                     format.js (dates/numbers per locale), storage.js
 src/assistant/               chat.js, cv.js, entities.js, nlp.js, langid.js, ChatPanel.jsx, ar-model.json
 src/data.js                  language-independent content: education, dates, organisations, tools, links
 src/i18n.jsx                 t(), language detection, switcher state, RTL
-src/locales/*.json           one file per language (29 files, 199 keys each)
+src/locales/*.json           one file per language (29 files, 221 keys each)
 src/motion.js                pointer/scroll/tilt motion, quality tiers, cross-tab sync
 src/index.css                tokens, themes, layout, motion, print, forced colours
 tests/                       Vitest suites + the pytest API suite
@@ -111,7 +112,7 @@ the team size localised via `toLocaleString(lang)`.
 The interface ships in 29 languages: `en, zh, hi, es, fr, ar, bn, pt, ru, ur, id, de, el, ja, tr,
 vi, ko, it, ta, te, pl, nl, sv, da, cs, ro, uk, he, fa`. Arabic, Urdu, Hebrew and Persian are RTL;
 the layout uses logical properties, so everything mirrors. To add a language, copy `en.json`,
-translate all 199 keys, and add an entry to `LANGUAGES` in `src/i18n.jsx` (and to the RTL list if it
+translate all 221 keys, and add an entry to `LANGUAGES` in `src/i18n.jsx` (and to the RTL list if it
 is Arabic-script or Hebrew). `tests/locales.test.js` enforces parity, non-empty values,
 placeholders and the RTL list; `tests/i18n.test.jsx` checks the switcher.
 
@@ -164,11 +165,12 @@ is reachable from its own words, every alias resolves, all 29 locales answer, an
 
 ## The lab
 
-Three tools run inside the page, on seeded arithmetic, with no upload, no account and no model
+Five tools run inside the page, on seeded arithmetic, with no upload, no account and no model
 download. They are there because a demonstration beats a description: the fit check shows how a
-claim gets cited, the playground shows backpropagation, the drift watch shows a detector being
-honest about what it can and cannot know. All of it is plain JavaScript in `src/lab/`, and all of it
-is covered by `tests/lab.test.js` and `tests/lab-ui.test.jsx`.
+claim gets cited, the classifier shows a model whose weights you can move, the playground shows
+backpropagation, the drift watch shows a detector being honest about what it can and cannot know,
+and the cart-pole shows an agent learning from nothing but a reward. All of it is plain JavaScript
+in `src/lab/`, and all of it is covered by `tests/lab.test.js` and `tests/lab-ui.test.jsx`.
 
 - **Role fit check** (`match.js`). Paste a job description and the page answers with the evidence it
   already holds. One citable document is built per project, role, school, skill group and
@@ -176,6 +178,13 @@ is covered by `tests/lab.test.js` and `tests/lab-ui.test.jsx`.
   by inverse document frequency. The score is how much of the advert's *information* the page
   covers, followed by the documents that back it and the terms it cannot claim. Repeating a keyword
   cannot move the score, the text never leaves memory, and the section says so.
+- **Classifier** (`classify.js`). Six hundred synthetic motor readings are labelled by a known rule
+  plus noise, split 480/120, and fitted with full-batch logistic regression on standardised inputs,
+  in four hundred epochs, while the page loads. The three sliders are the model's inputs; the
+  percentage is its probability; the bars are the exact split of the logit, `w·z` per reading, which
+  sums to the answer rather than approximating it. The precision, recall and accuracy under the
+  chart are measured on the 120 rows training never saw, at a threshold you can move — so raising
+  the threshold visibly trades recall for precision.
 - **Neural playground** (`neural.js`). A 2–8–1 tanh network with hand-written backpropagation —
   about two hundred weights, no library — drawn on a canvas as a decision boundary. The three
   presets (XOR, ring, spiral) are generated from a seeded RNG, so every visitor sees the same demo;
@@ -184,10 +193,21 @@ is covered by `tests/lab.test.js` and `tests/lab-ui.test.jsx`.
   detector: window statistics come only from past samples. An injected fault raises an alarm on the
   sample where it starts — never before it — and a sustained step re-centres the detector after one
   window, which is what a real control chart does and the reason the tool admits it out loud.
+- **Cart-pole** (`rl.js`). The standard cart-pole physics — 10 N pushes, a pole that fails at
+  12 degrees — with tabular Q-learning over 120 states: eight angle buckets, five pole-speed
+  buckets, three cart-speed buckets, 240 numbers in the table. Nothing is pre-trained. A click runs
+  300 episodes (a few milliseconds) and shows the survival curve; the table kept for the
+  showpiece is the one that measured best on eight fixed validation runs, so training again cannot
+  quietly make the demo worse. The run is animated normally and played out in one frame in calm mode.
 
 The detector is the one worth reading the test for: `tests/lab.test.js` asserts that a quiet stream
 at four sigma says nothing, that the first alarm lands exactly on the injected sample, and that
-tampering with the future cannot change a verdict about the past.
+tampering with the future cannot change a verdict about the past. The classifier's test asserts that
+the three contributions plus the bias reconstruct the logit to floating-point precision, that the
+held-out score is a believable 80–95 % rather than a memorised 100 %, and that raising the threshold
+moves precision up and recall down. The cart-pole's test asserts that it actually learns — a greedy
+policy trained from a seed survives the full 400 steps on eight validation episodes — and that an
+episode with learning switched off leaves the table byte-for-byte untouched.
 
 **What is deliberately not here.** The usual AI-portfolio demos — an in-browser LLM, a
 Transformers.js or ONNX model, a speech-to-text widget — need a weight blob of 25 MB to 1 GB.
@@ -196,10 +216,10 @@ the page works offline after the first load, mobile visits are common, and no vi
 download a model they did not ask for. Faking it with a canned transcript would be worse. So the lab
 does its arithmetic in front of you, with a few hundred weights and a seeded generator.
 
-In calm mode the playground trains 120 steps per click instead of animating, and injecting a fault
-jumps the chart to the window after the fault instead of streaming to it; both tools are complete
-from their buttons, and each canvas carries a text summary for screen readers instead of relying on
-the picture.
+In calm mode the playground trains 120 steps per click instead of animating, injecting a fault
+jumps the chart to the window after the fault instead of streaming to it, and a cart-pole run is
+played out in one frame and left on its last position. Every tool can be completed from its buttons,
+and each canvas carries a text summary for screen readers instead of relying on the picture.
 
 ## Accessibility, motion and print
 
@@ -287,7 +307,7 @@ Python 3.12). Both must pass before a merge.
 ## Testing and QA
 
 ```text
-npm test                    173 tests / 12 files   locales, i18n, theme, motion, contact, content,
+npm test                    189 tests / 12 files   locales, i18n, theme, motion, contact, content,
                                                    assistant, assistant coverage, design, metadata,
                                                    lab logic, lab components
 pytest tests/test_api.py     28 tests              CORS, content type, size cap, validation,
@@ -297,9 +317,9 @@ npm audit --omit=dev --audit-level=high            0 vulnerabilities
 
 Browser checks run in headless Chrome over the DevTools protocol against the built site served with
 the production CSP: assistant (40 checks, including the long-edition quotes and a German question),
-design (17), smoke (17), lab (24, including 320 px and an Arabic run) and forced colours (6), plus
-axe with the panel and the lab open. The results and the manual pass are recorded in
-[TESTING.md](TESTING.md).
+design (17), smoke (17), lab v1 (24, including 320 px and an Arabic run), lab v2 (30, covering the
+classifier, the cart-pole, calm mode, Arabic and 390 px) and forced colours (6), plus axe with the
+panel and the lab open. The results and the manual pass are recorded in [TESTING.md](TESTING.md).
 
 ## After a deploy
 
@@ -313,7 +333,9 @@ axe with the panel and the lab open. The results and the manual pass are recorde
    "how much did the beam hold?", "what are your interests?" — each answers from the right layer,
    with `CV · page N` or `CV · detail`.
 5. Lab: load the sample role and read the score, evidence and gaps; train the XOR preset and watch
-   the accuracy climb; inject a fault and confirm the alarm appears with it, then clears.
+   the accuracy climb; inject a fault and confirm the alarm appears with it, then clears; push the
+   classifier's temperature up and watch the risk and its bar cross the threshold; train the
+   cart-pole and confirm a run survives 400 steps.
 6. Endpoint: health is 200; a cross-origin POST is 403; `text/plain` is 415; invalid JSON is 422
    with field names only.
 7. Share preview: `og:image` is 1200 × 630 and `twitter:card` is `summary_large_image`. The card is a

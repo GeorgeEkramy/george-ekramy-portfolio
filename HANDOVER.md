@@ -4,7 +4,7 @@
 **Project root:** `D:\CV Website Instinct`
 **Live:** https://george-ekramy-portfolio.vercel.app
 **Entry point:** `src/main.jsx` → `src/Portfolio.jsx`
-**Status:** 173 web tests (12 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
+**Status:** 189 web tests (12 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
 
 This document is for whoever maintains the site next. `README.md` covers setup and usage; this file records the architecture, the decisions that are easy to undo by accident, and the operational details.
 
@@ -31,11 +31,12 @@ public/                    CV PDF, vCard, sitemap.xml, robots.txt, manifest, ico
 src/Portfolio.jsx          the 66-line shell: header, rail, progress, sections, lazy assistant
 src/components/*.jsx       one file per section, plus Header/Footer/ToTop/MotionToggle
 src/components/ui/*.jsx    SectionHead, Counter, Words, ProjectArt, Chips, ThemeGlyph, CopyButton
-src/lab/                   random.js, match.js, neural.js, signal.js + FitCheck/NeuralPlayground/DriftWatch
+src/lab/                   random.js, match.js, classify.js, neural.js, signal.js, rl.js
+                           + FitCheck/ClassifierSandbox/NeuralPlayground/DriftWatch/CartPole
 src/assistant/             chat.js (intents + answers), cv.js (CV corpus), entities.js, nlp.js, langid.js, ChatPanel.jsx
 src/data.js                language-independent content
 src/i18n.jsx               t(), detection, switcher state, RTL
-src/locales/*.json         29 files × 199 keys
+src/locales/*.json         29 files × 221 keys
 src/index.css              tokens, themes, layout, motion, print, forced colours
 tests/                     Vitest suites (12 files) + tests/test_api.py
 .github/workflows/ci.yml   web tests + build, API tests, production audit
@@ -48,7 +49,7 @@ tests/                     Vitest suites (12 files) + tests/test_api.py
 - **Sentences** are locale keys, one file per language. Nothing user-visible is built in English inside a component.
 - **Facts** (dates, organisations, project names, stacks, links) live in `src/data.js` and are not translated. Project titles, employer names, certificate names, universities and course titles stay in English on every locale on purpose; English blocks carry `lang="en"` so a screen reader switches voice.
 - **The CV is the source of truth.** `public/George_Ekramy_CV.pdf` and `docs/CV*.docx` must agree with `src/data.js` and `en.json`. The page shows Arabic (native), English (full professional) and German (A1) — the same three the PDF lists.
-- **Adding a locale:** copy `en.json`, translate all 199 keys, add the code to `LANGUAGES` in `src/i18n.jsx` (and to the RTL list if it is Arabic-script or Hebrew). `tests/locales.test.js` enforces parity, placeholders, non-empty values and the RTL list.
+- **Adding a locale:** copy `en.json`, translate all 221 keys, add the code to `LANGUAGES` in `src/i18n.jsx` (and to the RTL list if it is Arabic-script or Hebrew). `tests/locales.test.js` enforces parity, placeholders, non-empty values and the RTL list.
 - **Adding a project:** add the object to `PROJECTS` in `src/data.js`, add `proj.<id>.blurb` and numbered bullets to every locale, and add an alias in `src/assistant/entities.js`. The assistant corpus (`cv.js`) only needs a passage if the CV says something the page does not; a topic the page never prints belongs in `CV_TOPICS` in `entities.js`, not in `data.js`.
 
 ---
@@ -63,7 +64,7 @@ Three layers, cheapest first:
 
 Decisions worth keeping:
 
-- **Quoted CV passages stay English.** They are quoted verbatim from the PDF, labelled `CV · page N`, and marked `lang="en"`. Translating a quotation would be a claim nobody can check. The frame and badge are translated (199 keys).
+- **Quoted CV passages stay English.** They are quoted verbatim from the PDF, labelled `CV · page N`, and marked `lang="en"`. Translating a quotation would be a claim nobody can check. The frame and badge are translated (221 keys).
 - **Two editions of the CV, one label each.** Eighteen passages come from the two-page PDF the page links to and keep their page number. Thirty come from the long edition, appear nowhere on the page, and are labelled `CV · detail`: a page number would point at a page that does not say it.
 - **The long edition is corpus only.** `doc: 'long'` marks it. It is never rendered, never part of a section overview (`tests/coverage.test.js` asserts this), and never downloaded. The long PDFs in the working tree are private source material.
 - **CV-only topics are entities, not page data.** Interests, soft skills, the beam, Make Energy, Giant Coralangian, Lion & Lamb, the relativity edit, Brooks Brainery, the olympiads and the summer program live in `CV_TOPICS` in `entities.js` with `kind: 'cv'`. Putting them in `data.js` would render them on the page, which is not wanted.
@@ -77,14 +78,16 @@ Decisions worth keeping:
 
 ## 5. The lab
 
-Three tools in the Lab section (`src/components/Lab.jsx`), each with its logic in a plain module that the tests import directly. Nothing here talks to a network: `tests/lab.test.js` fails if any file in `src/lab/` calls `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon` or a dynamic `import()`, and it fails if a model file (`.onnx`, `.bin`, `.safetensors`, `.gguf`, `.wasm`) ever appears in the folder.
+Five tools in the Lab section (`src/components/Lab.jsx`), each with its logic in a plain module that the tests import directly. Nothing here talks to a network: `tests/lab.test.js` fails if any file in `src/lab/` calls `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon` or a dynamic `import()`, and it fails if a model file (`.onnx`, `.bin`, `.safetensors`, `.gguf`, `.wasm`) ever appears in the folder.
 
 - **`random.js`** — `mulberry32` and a Box–Muller `gaussian`. Every demo uses a seed, never `Math.random`, so a screenshot, a test and a visitor all see the same thing. Do not "improve" this by unseeding it.
 - **`match.js`** — builds a corpus of citable documents from the page's own content (one per project, role, school, skill group and certificate, each with an `href` to its section), drops advert filler and bare years, then scores a pasted job description by IDF-weighted coverage. Output: score, matched documents with the terms they supply, and the gaps. Repetition cannot move the score (the term set is deduplicated), and the text stays in React state only.
+- **`classify.js`** — a logistic regression on 600 seeded synthetic motor readings, split 480/120, standardised on the training half, 400 full-batch epochs at a fixed learning rate. `contributions()` returns the exact logit split, `w·z` per reading plus the bias, so the bars add up to the answer instead of approximating it. `metricsAt()` recomputes precision, recall and accuracy on the held-out rows at any threshold; the UI calls it on every slider move.
 - **`neural.js`** — a 2–8–1 tanh network, hand-written backpropagation, about 200 weights, full-batch gradient descent. `trainStep` returns the loss it descended *from*, which is what the UI labels. Presets: `xor`, `circle`, `spiral`.
+- **`rl.js`** — the standard cart-pole physics and tabular Q-learning over 120 states (8 angle buckets, 5 pole-speed buckets, 3 cart-speed buckets, 240 numbers). `train()` trains and decays exploration, `episode({ learn: false })` evaluates without touching the table. The bucket edges were chosen by training candidates offline and comparing held-out survival; the showpiece table is kept only when it measures better on eight fixed validation runs.
 - **`signal.js`** — a simulated stream plus a causal rolling z-score detector. Window statistics come only from samples before the current one, so a fault alarms on its first sample and a sustained step re-centres after one window. That is intended behaviour, not a bug; `detect()` is tested against a tampered future.
 
-Calm mode (`html[data-fx='0']`) changes the presentation only: the playground runs 120 steps per click instead of animating, and injecting a fault jumps the chart to the window after the fault instead of streaming towards it. No number is hidden in either mode. Both canvases are `aria-hidden` with a visually hidden `role="status"` summary, so the tools are usable without the picture.
+Calm mode (`html[data-fx='0']`) changes the presentation only: the playground runs 120 steps per click instead of animating, injecting a fault jumps the chart to the window after the fault instead of streaming towards it, and a cart-pole run is played out in one frame and left on its last position. No number is hidden in any mode. Both canvases are `aria-hidden` with a visually hidden `role="status"` summary, so the tools are usable without the picture; the classifier is pure text and labelled ranges.
 
 ---
 
@@ -124,10 +127,10 @@ Calm mode (`html[data-fx='0']`) changes the presentation only: the playground ru
 
 ## 9. Verification
 
-- `npm test` — 173 tests across 12 files: locales/parity, content/CV parity, metadata/sitemap, i18n, theme, motion, contact form, assistant (27), assistant coverage, design rules, lab logic (15), lab components (10).
+- `npm test` — 189 tests across 12 files: locales/parity, content/CV parity, metadata/sitemap, i18n, theme, motion, contact form, assistant (27), assistant coverage, design rules, lab logic (25), lab components (16).
 - `pytest tests/test_api.py` — 28 endpoint tests (CORS, content type, size cap, validation, delivery fallback, headers).
 - `npm run build` — Vite build; `dist/` is ignored by git and rebuilt by Vercel.
-- Browser harnesses (headless Chrome over CDP, kept outside the repo): `qa-chat` (40 checks), `qa-lab` (24, including 320 px and an Arabic run), `qa-design` (17), `qa-smoke` (17), `qa-forced` (6). They run against a static server of `dist/` with the production CSP.
+- Browser harnesses (headless Chrome over CDP, kept outside the repo): `qa-chat` (40 checks), `qa-lab` (24, including 320 px and an Arabic run), `qa-lab2` (30, covering the classifier, the cart-pole, calm mode, Arabic and 390 px), `qa-design` (17), `qa-smoke` (17), `qa-forced` (6). They run against a static server of `dist/` with the production CSP.
 - Manual spot checks that automation does not cover: real screen readers, native review of machine-written locales, and a link card debugger for the share image.
 
 ---
@@ -137,7 +140,7 @@ Calm mode (`html[data-fx='0']`) changes the presentation only: the playground ru
 - No database and no CMS: content is code, reviewed in PRs.
 - No analytics, cookies or third-party scripts.
 - The assistant is on-device and offline; a hosted LLM was considered and rejected (privacy, cost, latency, and a CV does not need one).
-- The lab ships no model. An in-browser LLM, an ONNX/Transformers.js blob or a speech-to-text widget needs 25 MB to 1 GB, which would break the CSP (`connect-src 'self'`), the offline promise and the mobile budget, and could not be verified from this environment. The three tools do their arithmetic in front of the visitor instead; a canned transcript would be worse than no demo.
+- The lab ships no model. An in-browser LLM, an ONNX/Transformers.js blob or a speech-to-text widget needs 25 MB to 1 GB, which would break the CSP (`connect-src 'self'`), the offline promise and the mobile budget, and could not be verified from this environment. The five tools do their arithmetic in front of the visitor instead; a canned transcript would be worse than no demo.
 - No WCAG conformance claim. The site is tested but not certified; `ACCESSIBILITY.md` records what is met and what is not.
 - The four fonts are self-hosted; the CSP does not allow a font CDN.
 - French is not listed as spoken; German is (A1).
