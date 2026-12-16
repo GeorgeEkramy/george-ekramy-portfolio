@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.1 (16 Dec 2026)
+
+A patch release with no new features: the four entries below fix two counts the Lab copy had wrong
+(five tools, thirty-three parameters), pin the API's Python version to the one CI tests, and record
+how to recover a production deploy whose webhook was dropped. 192 web tests and 28 API tests pass at
+this tag; the site is live at https://george-ekramy-portfolio.vercel.app.
+
 ## The API pins its Python version (16 Dec 2026)
 
 - **A runtime that was only true by accident.** The contact function built on Vercel's platform
