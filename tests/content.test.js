@@ -154,4 +154,67 @@ describe('CV content coverage', () => {
     const block = html.match(/<noscript>([\s\S]*?)<\/noscript>/)[1]
     expect(block).toContain(PROFILE.phone)
   })
+
+  it('keeps the README file map, language list and document test counts honest', () => {
+    const read = (file) => fs.readFileSync(root(file), 'utf8').replace(/\r\n/g, '\n')
+    const readme = read('README.md')
+
+    // Every path in the README structure block exists; globs must match files.
+    const block = readme.match(/## Structure\n\n```text\n([\s\S]*?)```/)
+    expect(block, 'README structure block').not.toBeNull()
+    const entries = block[1].split('\n').map((line) => line.trim()).filter(Boolean)
+    expect(entries.length).toBeGreaterThan(20)
+    for (const line of entries) {
+      const token = line.split(/\s{2,}/)[0]
+      if (token.includes('*')) {
+        const cut = token.lastIndexOf('/')
+        const dir = token.slice(0, cut)
+        const pattern = token.slice(cut + 1).replace(/[.]/g, '\\.').replace(/\*/g, '.*')
+        const matches = fs.readdirSync(root(dir)).filter((f) => new RegExp(`^${pattern}$`).test(f))
+        expect(matches.length, token).toBeGreaterThan(0)
+      } else {
+        expect(fs.existsSync(root(token)), token).toBe(true)
+      }
+    }
+
+    // The 29 languages named in the prose are exactly the locale files on disk.
+    const list = readme.match(/The interface ships in (\d+) languages: `([^`]+)`/)
+    expect(list, 'README language list').not.toBeNull()
+    const files = fs
+      .readdirSync(root('src/locales'))
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => f.replace(/\.json$/, ''))
+      .sort()
+    expect(Number(list[1])).toBe(files.length)
+    expect(list[2].split(',').map((code) => code.trim()).sort()).toEqual(files)
+
+    // Every current document agrees on the web test count and the file count.
+    const testFiles = fs.readdirSync(root('tests')).filter((f) => /\.test\.jsx?$/.test(f)).length
+    expect(testFiles).toBe(12)
+    const claims = []
+    const grab = (doc, re, fileGroup = null) => {
+      // TESTING.md keeps older passes as history; only its "Current build" section counts.
+      const text = doc === 'TESTING.md' ? read(doc).split('\n## Unit tests (npm test)')[0] : read(doc)
+      const matches = [...text.matchAll(re)]
+      expect(matches.length, `${doc}: ${re}`).toBeGreaterThan(0)
+      for (const m of matches) {
+        claims.push({ doc, tests: Number(m[1]), files: fileGroup ? Number(m[fileGroup]) : null })
+      }
+    }
+    grab('README.md', /tests-(\d+)%20web%20/g)
+    grab('README.md', /(\d+) web tests\b/g)
+    grab('README.md', /(\d+) tests across (\d+) files/g, 2)
+    grab('README.md', /npm test\s+(\d+) tests \/ (\d+) files/g, 2)
+    grab('HANDOVER.md', /(\d+) web tests \((\d+) files\)/g, 2)
+    grab('HANDOVER.md', /(\d+) tests across (\d+) files/g, 2)
+    grab('TESTING.md', /(\d+) tests across (\d+) files/g, 2)
+    grab('TESTING.md', /`npm test` (\d+)\/(\d+)/g)
+    grab('CONTRIBUTING.md', /npm test\s+# (\d+) web tests/g)
+    grab('.github/PULL_REQUEST_TEMPLATE.md', /`npm test` \((\d+) web tests\)/g)
+    const total = claims[0].tests
+    for (const claim of claims) {
+      expect(claim.tests, `${claim.doc} says ${claim.tests} web tests`).toBe(total)
+      if (claim.files !== null) expect(claim.files, `${claim.doc} says ${claim.files} files`).toBe(testFiles)
+    }
+  })
 })
