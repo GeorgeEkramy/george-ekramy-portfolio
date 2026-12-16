@@ -217,4 +217,22 @@ describe('CV content coverage', () => {
       if (claim.files !== null) expect(claim.files, `${claim.doc} says ${claim.files} files`).toBe(testFiles)
     }
   })
+
+  it('pins every GitHub Actions step to a full commit SHA with a version comment', () => {
+    const dir = root('.github/workflows')
+    const files = fs.readdirSync(dir).filter((f) => /\.ya?ml$/.test(f))
+    expect(files.length).toBeGreaterThan(0)
+    let uses = 0
+    for (const file of files) {
+      const lines = fs.readFileSync(path.join(dir, file), 'utf8').replace(/\r\n/g, '\n').split('\n')
+      for (const line of lines) {
+        const match = line.match(/^\s*-?\s*uses:\s*(\S+)(?:\s+#\s*(.+))?\s*$/)
+        if (!match) continue
+        uses++
+        expect(match[1], `${file}: ${match[1]}`).toMatch(/^[^@\s]+@[0-9a-f]{40}$/)
+        expect(match[2], `${file}: ${match[1]} carries a version comment`).toMatch(/^v\d+/)
+      }
+    }
+    expect(uses).toBeGreaterThanOrEqual(4)
+  })
 })
