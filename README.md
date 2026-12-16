@@ -6,7 +6,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 **[george-ekramy-portfolio.vercel.app](https://george-ekramy-portfolio.vercel.app)**
 
 [![CI](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-201%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
+[![tests](https://img.shields.io/badge/tests-202%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
@@ -50,7 +50,7 @@ cd george-ekramy-portfolio
 npm ci
 
 npm run dev        # http://localhost:5173
-npm test           # 201 web tests (Vitest + jsdom)
+npm test           # 202 web tests (Vitest + jsdom)
 npm run build      # dist/
 npm run preview    # serve dist/ at http://localhost:4173
 
@@ -66,7 +66,7 @@ python -m pytest tests/test_api.py -q          # 28 API tests
 | `npm run dev` | Vite dev server with HMR on port 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` on port 4173 |
-| `npm test` | Vitest + jsdom, 201 tests across 13 files |
+| `npm test` | Vitest + jsdom, 202 tests across 13 files |
 | `npm run model:ar` | Rebuild `src/assistant/ar-model.json` (the Arabic repair table) |
 | `npm run site:url -- https://example.com` | Rewrite canonical, OG, sitemap and robots from one origin |
 
@@ -84,6 +84,7 @@ site.config.json             the public origin, title and description, in one pl
 scripts/set-url.mjs          rewrites canonical/OG/sitemap/robots from site.config.json (atomic, https only)
 scripts/build-ar-model.mjs   regenerates the Arabic one-edit repair table
 scripts/make-og.mjs          captures public/og-image.png from the built page (2x, downsampled to 1200 x 630)
+scripts/preload-fonts.mjs    Vite plugin: sorted font preload links, so index.html and the worker hash are deterministic
 scripts/build-sw.mjs         writes dist/sw.js: a content-hashed precache of the shell, CV PDF and vCard for offline use
 public/                      public CV pdf, vCard, sitemap, robots, web manifest, icons, og-image, _headers
 src/main.jsx                 fonts + providers; registers the worker and offline download fallback in production
@@ -292,7 +293,7 @@ npm run site:url -- https://george-ekramy.com
 The script requires an https origin with no path, query or trailing slash, writes through a
 temporary file and a rename, leaves a file alone when it is already correct, and stops if a pattern
 it expects is missing. `tests/meta.test.js` also checks the share image's real dimensions, the
-title/description parity and canonical/sitemap/robots agreement.
+title/description parity, canonical/sitemap/robots agreement and the sorted font preload order.
 
 ## Deployment
 
@@ -314,7 +315,7 @@ Python 3.12). Both must pass before a merge.
 ## Testing and QA
 
 ```text
-npm test                    201 tests / 13 files   locales, i18n, theme, motion, contact, content,
+npm test                    202 tests / 13 files   locales, i18n, theme, motion, contact, content,
                                                    assistant, assistant coverage, design, offline downloads,
                                                    metadata, lab logic, lab components
 pytest tests/test_api.py     28 tests              CORS, content type, size cap, validation,

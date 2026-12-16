@@ -1,5 +1,20 @@
 # Changelog
 
+## Builds are byte-identical now (16 Dec 2026)
+
+- **Font preload links swapped order between builds.** `preloadFonts` in `vite.config.js`
+  iterated `Object.keys(ctx.bundle)`, whose order varies between Rollup builds, so two
+  `npm run build` runs on unchanged source wrote the Inter and JetBrains Mono preload links in
+  opposite orders. `index.html` is part of the service worker's content hash, so the cache
+  name also alternated (`portfolio-0f9415f3e1674f45` vs `portfolio-3efa074a92cf45f5`).
+  The plugin now lives in `scripts/preload-fonts.mjs` and sorts the matched filenames.
+- **Guard:** `tests/meta.test.js` (now 10 tests) runs the plugin with the bundle keys in
+  opposite orders, requires identical HTML, the two sorted Latin font links and no other
+  preloads.
+- **Verified:** two consecutive `npm run build` runs produce byte-identical `dist/index.html`
+  and `dist/sw.js` under `portfolio-0f9415f3e1674f45`; 202 web tests across 13 files and 28 API
+  tests pass; bundle unchanged (`index-D5vaVTET.js`).
+
 ## CV and vCard downloads now work offline (16 Dec 2026)
 
 - **The worker skipped the two downloads.** `dist/sw.js` precached the page, icons, manifest and

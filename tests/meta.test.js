@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { preloadFontTags, preloadFonts } from '../scripts/preload-fonts.mjs'
 
 const root = process.cwd()
 const read = (p) => readFileSync(join(root, p), 'utf8')
@@ -61,6 +62,34 @@ describe('index.html metadata', () => {
   it('has exactly one canonical link and no placeholder domain', () => {
     expect((html.match(/rel="canonical"/g) || []).length).toBe(1)
     expect(html).not.toMatch(/your-domain|example\.com|localhost/i)
+  })
+})
+
+describe('font preload plugin', () => {
+  it('preloads the two Latin UI fonts in a stable order whatever the bundle key order is', () => {
+    const bundle = {
+      'assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2': { type: 'asset' },
+      'assets/inter-cyrillic-wght-normal-other.woff2': { type: 'asset' },
+      'assets/inter-latin-wght-normal-B-_oQOMI.woff2': { type: 'asset' },
+      'assets/index-abc123.js': { type: 'chunk' },
+    }
+    const reversed = Object.fromEntries(Object.entries(bundle).reverse())
+    const expected = [
+      '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/inter-latin-wght-normal-B-_oQOMI.woff2">',
+      '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2">',
+    ]
+    expect(preloadFontTags(bundle)).toEqual(expected)
+    expect(preloadFontTags(reversed)).toEqual(expected)
+
+    const plugin = preloadFonts()
+    const html = '<!doctype html><html><head></head><body></body></html>'
+    const first = plugin.transformIndexHtml.handler(html, { bundle })
+    const second = plugin.transformIndexHtml.handler(html, { bundle: reversed })
+    expect(second).toBe(first)
+    expect(first).toContain(expected.join('\n    '))
+    expect(first).not.toContain('cyrillic')
+    expect(first).not.toContain('index-abc123')
+    expect(plugin.transformIndexHtml.handler(html, {})).toBe(html)
   })
 })
 
