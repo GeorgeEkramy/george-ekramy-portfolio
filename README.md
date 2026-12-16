@@ -6,7 +6,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 **[george-ekramy-portfolio.vercel.app](https://george-ekramy-portfolio.vercel.app)**
 
 [![CI](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-189%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
+[![tests](https://img.shields.io/badge/tests-190%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
@@ -49,7 +49,7 @@ cd george-ekramy-portfolio
 npm ci
 
 npm run dev        # http://localhost:5173
-npm test           # 189 web tests (Vitest + jsdom)
+npm test           # 190 web tests (Vitest + jsdom)
 npm run build      # dist/
 npm run preview    # serve dist/ at http://localhost:4173
 
@@ -65,7 +65,7 @@ python -m pytest tests/test_api.py -q          # 28 API tests
 | `npm run dev` | Vite dev server with HMR on port 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` on port 4173 |
-| `npm test` | Vitest + jsdom, 189 tests across 12 files |
+| `npm test` | Vitest + jsdom, 190 tests across 12 files |
 | `npm run model:ar` | Rebuild `src/assistant/ar-model.json` (the Arabic repair table) |
 | `npm run site:url -- https://example.com` | Rewrite canonical, OG, sitemap and robots from one origin |
 
@@ -307,7 +307,7 @@ Python 3.12). Both must pass before a merge.
 ## Testing and QA
 
 ```text
-npm test                    189 tests / 12 files   locales, i18n, theme, motion, contact, content,
+npm test                    190 tests / 12 files   locales, i18n, theme, motion, contact, content,
                                                    assistant, assistant coverage, design, metadata,
                                                    lab logic, lab components
 pytest tests/test_api.py     28 tests              CORS, content type, size cap, validation,
@@ -318,8 +318,10 @@ npm audit --omit=dev --audit-level=high            0 vulnerabilities
 Browser checks run in headless Chrome over the DevTools protocol against the built site served with
 the production CSP: assistant (40 checks, including the long-edition quotes and a German question),
 design (17), smoke (17), lab v1 (24, including 320 px and an Arabic run), lab v2 (30, covering the
-classifier, the cart-pole, calm mode, Arabic and 390 px) and forced colours (6), plus axe with the
-panel and the lab open. The results and the manual pass are recorded in [TESTING.md](TESTING.md).
+classifier, the cart-pole, calm mode, Arabic and 390 px) and forced colours (6), plus an axe-core
+audit over eight views (0 violations; where text sits on a gradient or translucent layer axe
+leaves the contrast unresolved, and 1,251 such nodes across seven fully revealed views pass a
+worst-case calculation, lowest 4.66:1) and a print-emulation check. The results and the manual pass are recorded in [TESTING.md](TESTING.md).
 
 ## After a deploy
 
