@@ -6,7 +6,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 **[george-ekramy-portfolio.vercel.app](https://george-ekramy-portfolio.vercel.app)**
 
 [![CI](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-171%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
+[![tests](https://img.shields.io/badge/tests-173%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
@@ -48,7 +48,7 @@ cd george-ekramy-portfolio
 npm ci
 
 npm run dev        # http://localhost:5173
-npm test           # 171 web tests (Vitest + jsdom)
+npm test           # 173 web tests (Vitest + jsdom)
 npm run build      # dist/
 npm run preview    # serve dist/ at http://localhost:4173
 
@@ -64,7 +64,7 @@ python -m pytest tests/test_api.py -q          # 28 API tests
 | `npm run dev` | Vite dev server with HMR on port 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` on port 4173 |
-| `npm test` | Vitest + jsdom, 171 tests across 12 files |
+| `npm test` | Vitest + jsdom, 173 tests across 12 files |
 | `npm run model:ar` | Rebuild `src/assistant/ar-model.json` (the Arabic repair table) |
 | `npm run site:url -- https://example.com` | Rewrite canonical, OG, sitemap and robots from one origin |
 
@@ -195,9 +195,10 @@ the page works offline after the first load, mobile visits are common, and no vi
 download a model they did not ask for. Faking it with a canned transcript would be worse. So the lab
 does its arithmetic in front of you, with a few hundred weights and a seeded generator.
 
-In calm mode the playground trains 120 steps per click instead of animating and the stream starts
-paused; both tools are complete from their buttons, and each canvas carries a text summary for
-screen readers instead of relying on the picture.
+In calm mode the playground trains 120 steps per click instead of animating, and injecting a fault
+jumps the chart to the window after the fault instead of streaming to it; both tools are complete
+from their buttons, and each canvas carries a text summary for screen readers instead of relying on
+the picture.
 
 ## Accessibility, motion and print
 
@@ -285,7 +286,7 @@ Python 3.12). Both must pass before a merge.
 ## Testing and QA
 
 ```text
-npm test                    171 tests / 12 files   locales, i18n, theme, motion, contact, content,
+npm test                    173 tests / 12 files   locales, i18n, theme, motion, contact, content,
                                                    assistant, assistant coverage, design, metadata,
                                                    lab logic, lab components
 pytest tests/test_api.py     28 tests              CORS, content type, size cap, validation,

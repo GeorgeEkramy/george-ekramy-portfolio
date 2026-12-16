@@ -4,7 +4,7 @@
 **Project root:** `D:\CV Website Instinct`
 **Live:** https://george-ekramy-portfolio.vercel.app
 **Entry point:** `src/main.jsx` → `src/Portfolio.jsx`
-**Status:** 171 web tests (12 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
+**Status:** 173 web tests (12 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
 
 This document is for whoever maintains the site next. `README.md` covers setup and usage; this file records the architecture, the decisions that are easy to undo by accident, and the operational details.
 
@@ -83,7 +83,7 @@ Three tools in the Lab section (`src/components/Lab.jsx`), each with its logic i
 - **`neural.js`** — a 2–8–1 tanh network, hand-written backpropagation, about 200 weights, full-batch gradient descent. `trainStep` returns the loss it descended *from*, which is what the UI labels. Presets: `xor`, `circle`, `spiral`.
 - **`signal.js`** — a simulated stream plus a causal rolling z-score detector. Window statistics come only from samples before the current one, so a fault alarms on its first sample and a sustained step re-centres after one window. That is intended behaviour, not a bug; `detect()` is tested against a tampered future.
 
-Calm mode (`html[data-fx='0']`) changes the presentation only: the playground runs 120 steps per click instead of animating, and the stream starts paused. Both canvases are `aria-hidden` with a visually hidden `role="status"` summary, so the tools are usable without the picture.
+Calm mode (`html[data-fx='0']`) changes the presentation only: the playground runs 120 steps per click instead of animating, and injecting a fault jumps the chart to the window after the fault instead of streaming towards it. No number is hidden in either mode. Both canvases are `aria-hidden` with a visually hidden `role="status"` summary, so the tools are usable without the picture.
 
 ---
 
@@ -123,7 +123,7 @@ Calm mode (`html[data-fx='0']`) changes the presentation only: the playground ru
 
 ## 9. Verification
 
-- `npm test` — 171 tests across 12 files: locales/parity, content/CV parity, metadata/sitemap, i18n, theme, motion, contact form, assistant (27), assistant coverage, design rules, lab logic (15), lab components (8).
+- `npm test` — 173 tests across 12 files: locales/parity, content/CV parity, metadata/sitemap, i18n, theme, motion, contact form, assistant (27), assistant coverage, design rules, lab logic (15), lab components (10).
 - `pytest tests/test_api.py` — 28 endpoint tests (CORS, content type, size cap, validation, delivery fallback, headers).
 - `npm run build` — Vite build; `dist/` is ignored by git and rebuilt by Vercel.
 - Browser harnesses (headless Chrome over CDP, kept outside the repo): `qa-chat` (40 checks), `qa-lab` (23, including 320 px and an Arabic run), `qa-design` (17), `qa-smoke` (17), `qa-forced` (6). They run against a static server of `dist/` with the production CSP.

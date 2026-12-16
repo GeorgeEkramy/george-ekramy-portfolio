@@ -25,14 +25,15 @@
   offline promise and the mobile budget — and could not be verified here. The decision is recorded
   in the README and HANDOVER rather than faked with a canned transcript.
 - **Calm mode and screen readers were designed in, not retrofitted.** With `data-fx="0"` the
-  playground runs 120 steps per click instead of animating and the stream starts paused. Each canvas
-  is `aria-hidden` with a visually hidden `role="status"` summary, and every control is a real
-  button, so nothing depends on the picture.
+  playground runs 120 steps per click instead of animating, and injecting a fault jumps the chart to
+  the window after it instead of streaming towards it. Each canvas is `aria-hidden` with a visually
+  hidden `role="status"` summary, and every control is a real button, so nothing depends on the
+  picture.
 - **29 locales, three tools.** 44 new keys — `nav.lab`, `lab.*`, `lab.fit.*`, `lab.nn.*`,
   `lab.anom.*` — written into all 29 files, taking each to 199. Placeholders (`{a}`, `{b}`, `{acc}`,
   `{n}`, `{w}`, `{z}`) are preserved and the French strings got their non-breaking spaces before
   punctuation, both enforced by `tests/locales.test.js`.
-- Verified: 171 web tests across 12 files (23 new: 15 logic, 8 component) and 28 API tests; build
+- Verified: 173 web tests across 12 files (25 new: 15 logic, 10 component) and 28 API tests; build
   clean; browser QA on the built site with the production CSP — lab 23/23 (including 320 px, RTL
   Arabic and German), smoke 17/17, design 17/17, assistant 40/40, forced colours 6/6, axe clean with
   the Lab rendered and on screen, and no third-party request during the run.

@@ -69,8 +69,17 @@ export function DriftWatch() {
   const area = upperPath.length && lowerPath.length ? `${upperPath.join(' ')} ${[...lowerPath].reverse().join(' ')}` : null
 
   const inject = () => {
-    if (head >= N - 12) setHead(60)
-    setFaultAt(head >= N - 12 ? 60 : head)
+    // Near the end of the stream, restart just before the visible head so the fault is on screen.
+    const at = head >= N - 12 ? 60 : head
+    if (at === 60) setHead(60)
+    setFaultAt(at)
+    // Calm mode: no animation. Jump straight to the window after the fault; the alarm, the reading
+    // and the z-score are all still there, only the waiting is gone.
+    if (document.documentElement.dataset.fx === '0') {
+      setHead(Math.min(N, at + Math.floor(WINDOW / 2)))
+      setRunning(false)
+      return
+    }
     setRunning(true)
   }
 

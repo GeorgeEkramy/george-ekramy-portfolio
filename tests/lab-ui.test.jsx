@@ -74,6 +74,18 @@ describe('neural playground', () => {
     expect(select.value).toBe('spiral')
     expect(container.querySelector('.lab-sr').textContent).toBeTruthy()
   })
+
+  it('trains in one batch per click in calm mode instead of animating', () => {
+    document.documentElement.dataset.fx = '0'
+    const { container } = wrap(<NeuralPlayground />)
+    fireEvent.click(button(container, en['lab.train']))
+    const [epoch, , acc] = [...container.querySelectorAll('.lab-stats dd')].map((dd) => dd.textContent)
+    expect(Number(epoch)).toBe(120)
+    expect(acc).toMatch(/^\d+%$/)
+    // Still offering Train, because no loop is running.
+    expect(button(container, en['lab.train'])).toBeTruthy()
+    expect(container.querySelector('.lab-sr').getAttribute('aria-live')).toBe('polite')
+  })
 })
 
 describe('drift watch', () => {
@@ -102,5 +114,15 @@ describe('drift watch', () => {
     fireEvent.click(button(container, en['lab.reset']))
     expect(button(container, en['lab.start'])).toBeTruthy()
     expect(container.querySelector('.lab-state').textContent).toBe(en['lab.anom.normal'])
+  })
+
+  it('jumps past an injected fault when motion is off', () => {
+    document.documentElement.dataset.fx = '0'
+    const { container } = wrap(<DriftWatch />)
+    fireEvent.click(button(container, en['lab.anom.inject']))
+    // No timers: the chart lands on the window after the fault, alarm included.
+    expect(container.querySelector('.lab-state').textContent).toBe(en['lab.anom.alert'])
+    expect(container.querySelectorAll('.lab-alarm').length).toBeGreaterThan(0)
+    expect(button(container, en['lab.start'])).toBeTruthy()
   })
 })

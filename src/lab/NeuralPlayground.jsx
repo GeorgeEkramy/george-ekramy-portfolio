@@ -221,7 +221,9 @@ export function NeuralPlayground() {
       </dl>
 
       <p className="lab-hint">{t('lab.nn.hint')}</p>
-      <p className="lab-sr" role="status">
+      {/* The summary announces on pause and after a click; while the loop runs it stays silent so a
+          screen reader is not read the same percentage eight times a second. */}
+      <p className="lab-sr" role="status" aria-live={running ? 'off' : 'polite'}>
         {summary}
       </p>
     </div>
