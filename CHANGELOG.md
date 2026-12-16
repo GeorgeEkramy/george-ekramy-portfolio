@@ -1,5 +1,24 @@
 # Changelog
 
+## A share card that matches the page (16 Dec 2026)
+
+- **The link preview is a capture now, not a drawing.** `public/og-image.png` was drawn on 29 November,
+  before the editorial type refresh, so a shared link showed an older typeface, older spacing and a
+  six-link nav. `scripts/make-og.mjs` now captures it from the built page: headless Chrome at
+  1400 × 735 - the 1200:630 aspect at a width where the hero keeps its column - dark theme, calm mode,
+  fonts awaited, floating controls hidden, `Page.captureScreenshot` at 2× and a high-quality
+  downsample to exactly 1200 × 630. The script fails rather than write a crop that would cut the hero
+  lede, and `tests/meta.test.js` still reads the PNG header and asserts 1200 × 630.
+- **The description leads with what a recruiter needs.** `meta.description` (and `site.config.json`,
+  which the tests keep identical) now opens with "Computer & AI undergraduate in Cairo, open to AI / ML
+  internships", then names three things the page can show: machine learning end to end, a production
+  reinforcement-learning robot, audio software in the browser. The Open Graph and Twitter descriptions
+  point at the lab instead - paste a job description and read the evidence, train a small network,
+  watch a detector catch a fault - because a share card is read for a second. Every claim is one the
+  page already carries.
+- Verified: 173 web tests across 12 files, `tests/meta.test.js` 9/9, the card regenerated from a
+  `npm run build` of the merged Lab, and `dist/og-image.png` byte-identical to `public/og-image.png`.
+
 ## A lab that does the arithmetic in front of you (16 Dec 2026)
 
 - **A new Lab section, between Projects and Skills.** Three tools run entirely in the tab, with no
@@ -34,7 +53,7 @@
   `{n}`, `{w}`, `{z}`) are preserved and the French strings got their non-breaking spaces before
   punctuation, both enforced by `tests/locales.test.js`.
 - Verified: 173 web tests across 12 files (25 new: 15 logic, 10 component) and 28 API tests; build
-  clean; browser QA on the built site with the production CSP — lab 23/23 (including 320 px, RTL
+  clean; browser QA on the built site with the production CSP — lab 24/24 (including 320 px, RTL
   Arabic and German), smoke 17/17, design 17/17, assistant 40/40, forced colours 6/6, axe clean with
   the Lab rendered and on screen, and no third-party request during the run.
 

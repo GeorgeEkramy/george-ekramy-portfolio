@@ -26,6 +26,7 @@ vercel.json                static build, /api/* rewrite, CSP, security headers, 
 index.html                 canonical/OG/Twitter, Person JSON-LD, hashed pre-paint theme script, noscript fallback
 site.config.json           the public origin/title/description (single source)
 scripts/set-url.mjs        rewrites canonical/OG/sitemap/robots from site.config.json, atomically
+scripts/make-og.mjs        captures the 1200 x 630 share card from the built page
 public/                    CV PDF, vCard, sitemap.xml, robots.txt, manifest, icons, og-image.png, _headers
 src/Portfolio.jsx          the 66-line shell: header, rail, progress, sections, lazy assistant
 src/components/*.jsx       one file per section, plus Header/Footer/ToTop/MotionToggle
@@ -126,7 +127,7 @@ Calm mode (`html[data-fx='0']`) changes the presentation only: the playground ru
 - `npm test` — 173 tests across 12 files: locales/parity, content/CV parity, metadata/sitemap, i18n, theme, motion, contact form, assistant (27), assistant coverage, design rules, lab logic (15), lab components (10).
 - `pytest tests/test_api.py` — 28 endpoint tests (CORS, content type, size cap, validation, delivery fallback, headers).
 - `npm run build` — Vite build; `dist/` is ignored by git and rebuilt by Vercel.
-- Browser harnesses (headless Chrome over CDP, kept outside the repo): `qa-chat` (40 checks), `qa-lab` (23, including 320 px and an Arabic run), `qa-design` (17), `qa-smoke` (17), `qa-forced` (6). They run against a static server of `dist/` with the production CSP.
+- Browser harnesses (headless Chrome over CDP, kept outside the repo): `qa-chat` (40 checks), `qa-lab` (24, including 320 px and an Arabic run), `qa-design` (17), `qa-smoke` (17), `qa-forced` (6). They run against a static server of `dist/` with the production CSP.
 - Manual spot checks that automation does not cover: real screen readers, native review of machine-written locales, and a link card debugger for the share image.
 
 ---
@@ -162,3 +163,4 @@ Calm mode (`html[data-fx='0']`) changes the presentation only: the playground ru
 - **Regenerate the Arabic model:** `npm run model:ar` after editing the franco/Arabic vocabulary in `nlp.js`.
 - **New section:** add the id to `ALL_SECTIONS` in `data.js` in DOM order, the component, the locale keys, the `SectionHead` index, and the nav test will pick it up.
 - **Add a lab tool:** put the arithmetic in its own module under `src/lab/` with no DOM and no network, seed any randomness, add the keys to `en.json` and the 28 siblings (`tests/locales.test.js` enforces parity and placeholders), then a unit test beside `tests/lab.test.js` and a component smoke test beside `tests/lab-ui.test.jsx`. Every visible string must be a locale key; canvas-only output needs an `aria-hidden` canvas plus a text summary.
+- **Regenerate the share card:** `npm run build && npm run preview`, then `node scripts/make-og.mjs http://127.0.0.1:4173/` (an optional second argument picks the theme). It needs a local Chrome; set `CHROME_PATH` if it is not in the usual place. The script refuses a crop that would cut the hero lede, writes exactly 1200 x 630, and `tests/meta.test.js` re-reads the PNG header afterwards - so commit the PNG, not the harness output.

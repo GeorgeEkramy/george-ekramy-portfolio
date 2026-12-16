@@ -80,6 +80,7 @@ index.html                   meta/OG/canonical, Person JSON-LD, CSP-hashed pre-p
 site.config.json             the public origin, title and description, in one place
 scripts/set-url.mjs          rewrites canonical/OG/sitemap/robots from site.config.json (atomic, https only)
 scripts/build-ar-model.mjs   regenerates the Arabic one-edit repair table
+scripts/make-og.mjs          captures public/og-image.png from the built page (2x, downsampled to 1200 x 630)
 public/                      public CV pdf, vCard, sitemap, robots, web manifest, icons, og-image, _headers
 src/main.jsx                 fonts + providers
 src/Portfolio.jsx            page shell: header, section rail, sections, assistant mount
@@ -296,7 +297,7 @@ npm audit --omit=dev --audit-level=high            0 vulnerabilities
 
 Browser checks run in headless Chrome over the DevTools protocol against the built site served with
 the production CSP: assistant (40 checks, including the long-edition quotes and a German question),
-design (17), smoke (17), lab (23, including 320 px and an Arabic run) and forced colours (6), plus
+design (17), smoke (17), lab (24, including 320 px and an Arabic run) and forced colours (6), plus
 axe with the panel and the lab open. The results and the manual pass are recorded in
 [TESTING.md](TESTING.md).
 
@@ -315,7 +316,9 @@ axe with the panel and the lab open. The results and the manual pass are recorde
    the accuracy climb; inject a fault and confirm the alarm appears with it, then clears.
 6. Endpoint: health is 200; a cross-origin POST is 403; `text/plain` is 415; invalid JSON is 422
    with field names only.
-7. Share preview: `og:image` is 1200 × 630 and `twitter:card` is `summary_large_image`.
+7. Share preview: `og:image` is 1200 × 630 and `twitter:card` is `summary_large_image`. The card is a
+   capture of the built page, so after any design change run `npm run build && npm run preview`, then
+   `node scripts/make-og.mjs http://127.0.0.1:4173/`, and commit the new PNG.
 
 ## Contributing
 
