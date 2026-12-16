@@ -4,7 +4,7 @@
 **Project root:** `D:\CV Website Instinct`
 **Live:** https://george-ekramy-portfolio.vercel.app
 **Entry point:** `src/main.jsx` → `src/Portfolio.jsx`
-**Status:** 191 web tests (12 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
+**Status:** 192 web tests (12 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
 
 This document is for whoever maintains the site next. `README.md` covers setup and usage; this file records the architecture, the decisions that are easy to undo by accident, and the operational details.
 
@@ -118,6 +118,7 @@ Calm mode (`html[data-fx='0']`) changes the presentation only: the playground ru
 ## 8. Deployment
 
 - **Vercel** builds the repo (Vite preset, `npm run build`, output `dist`, Node 24) and serves the FastAPI function through the `/api/(.*)` rewrite.
+- **Python runtime:** `.python-version` pins `3.12`, the version CI tests. Unpinned, Vercel falls back to its platform default, which it warns will change; `tests/content.test.js` fails if the pin and `ci.yml` disagree.
 - **Headers** exist twice: `vercel.json` for Vercel, `public/_headers` for Netlify/Cloudflare. `tests/content.test.js` fails if the Cache-Control rules drift.
 - **Changing the domain:** edit `site.config.json` (or run `npm run site:url -- https://new-origin`) and commit; the script updates canonical, OG, sitemap and robots atomically. Re-run the meta tests; they compare the four files and the share image's real dimensions.
 - **Environment variables:** `RESEND_API_KEY`, `CONTACT_TO` (optional), documented in `.env.example`.
@@ -137,7 +138,7 @@ Calm mode (`html[data-fx='0']`) changes the presentation only: the playground ru
 
 ## 9. Verification
 
-- `npm test` — 191 tests across 12 files: locales/parity, content/CV parity, metadata/sitemap, i18n, theme, motion, contact form, assistant (27), assistant coverage, design rules, lab logic (25), lab components (18).
+- `npm test` — 192 tests across 12 files: locales/parity, content/CV parity, metadata/sitemap, i18n, theme, motion, contact form, assistant (27), assistant coverage, design rules, lab logic (25), lab components (18).
 - `pytest tests/test_api.py` — 28 endpoint tests (CORS, content type, size cap, validation, delivery fallback, headers).
 - `npm run build` — Vite build; `dist/` is ignored by git and rebuilt by Vercel.
 - Browser harnesses (headless Chrome over CDP, kept outside the repo): `qa-chat` (40 checks), `qa-lab` (24, including 320 px and an Arabic run), `qa-lab2` (30, covering the classifier, the cart-pole, calm mode, Arabic and 390 px), `qa-design` (17), `qa-smoke` (17), `qa-forced` (6), `qa-axe` (axe-core WCAG 2.2 AA over eight views: 0 violations, incomplete contrast resolved analytically) and a print-emulation probe. They run against a static server of `dist/` with the production CSP.

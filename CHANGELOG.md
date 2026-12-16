@@ -1,5 +1,16 @@
 # Changelog
 
+## The API pins its Python version (16 Dec 2026)
+
+- **A runtime that was only true by accident.** The contact function built on Vercel's platform
+  default, which was 3.12 — the version CI tests — but every deploy printed that the default "will
+  change in the future". `.python-version` now pins `3.12`, the file Vercel's own warning names.
+- **A guard against drift.** `tests/content.test.js` reads both the pin and the `python-version` in
+  `.github/workflows/ci.yml` and fails if they disagree, so bumping one without the other is caught
+  by `npm test` rather than by a deploy.
+- **Verified:** 192 web tests, 28 API tests, build clean; the production build no longer prints the
+  warning and `/api/health` reports the merge commit.
+
 ## Thirty-three parameters, not two hundred (16 Dec 2026)
 
 - **A number the page could not back up.** The neural playground lede said the 2–8–1 network has
