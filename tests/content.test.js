@@ -136,6 +136,15 @@ describe('CV content coverage', () => {
     for (const [source, value] of netlify) expect(vercel.get(asVercel(source)), source).toBe(value)
   })
 
+  it('pins the API Python version to the one CI tests', () => {
+    const pinned = fs.readFileSync(root('.python-version'), 'utf8').trim()
+    const ci = fs.readFileSync(root('.github/workflows/ci.yml'), 'utf8')
+    const match = ci.match(/python-version:\s*['"]?([\d.]+)['"]?/)
+    expect(pinned).toMatch(/^3\.\d+$/)
+    expect(match).not.toBeNull()
+    expect(pinned).toBe(match[1])
+  })
+
   it('keeps the no-JavaScript fallback pointing at every essential link', () => {
     const html = fs.readFileSync(root('index.html'), 'utf8')
     const count = (needle) => html.split(needle).length - 1
