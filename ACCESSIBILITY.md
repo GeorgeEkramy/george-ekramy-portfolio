@@ -5,6 +5,9 @@ Tested with: axe-core (rules incl. color-contrast-enhanced, target-size), Lighth
 
 Statement: this page meets every criterion below marked "Met" as tested. It does NOT meet every AAA criterion. The "Not met" rows are listed honestly. This document is an audit record, not a certification or a formal conformance claim.
 
+## Re-audit after the five-tool Lab (16 Dec 2026)
+axe-core 4 (WCAG 2.0/2.1/2.2 A and AA tags) against the built page served with the production CSP: 0 violations in eight views — English dark and light at 1440, English dark at 1440 with the assistant panel open, Arabic/light 1440, English/light calm mode 1440, and English/light, English/dark and Arabic/dark at 390. Where text sits on a gradient or translucent layer, axe reports contrast as "incomplete"; 1,251 such nodes across seven fully revealed views were resolved analytically by stacking every translucent stop on its solid base. All pass; the lowest ratio is 4.66:1 (the light-theme section-rail index, 10.24 px, opacity 0.78; AA minimum 4.5). Both tools added in Lab v2 are text-first: the classifier is labelled ranges with `aria-valuetext`, a `role="status"` summary and no canvas; the cart-pole canvas is `aria-hidden` with a `role="status"` text equivalent and plays out in one frame in calm mode. Print emulation in dark theme was checked in the same pass with the Web filter active (2 of 5 projects on screen): white paper, dark text, header/rail/filters/assistant hidden, all five projects listed, the Lab panels and canvases laid out. Not re-tested in this pass: real screen readers, the 8-locale × 3-theme sweep and the 27-run axe sweep from the original audit above.
+
 ## Not met or only partly met (read this first)
 | Criterion | Status | Why |
 |---|---|---|

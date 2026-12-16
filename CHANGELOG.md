@@ -1,5 +1,26 @@
 # Changelog
 
+## The Lab lede says five tools (16 Dec 2026)
+
+- **A stale count on the page, fixed.** `lab.lede` still read "Three tools that run entirely in
+  this tab" in all 29 locales, although the section has mounted five tools since #38. An
+  accessibility and print pass caught it. Every locale now names five tools in its own grammar
+  (e.g. "Pět nástrojů", "П'ять інструментів", "5つのツール", "五个完全…") with the rest of the sentence untouched.
+  `tests/lab-ui.test.jsx` now mounts the section, counts the panels and requires the English lede
+  to start with the matching number word, so adding or removing a tool without touching the copy
+  fails `npm test`.
+- **Accessibility re-audit after the five-tool Lab.** axe-core (WCAG 2.0/2.1/2.2 A and AA) against
+  `dist/` with the production CSP: 0 violations in eight views (English dark and light 1440, dark
+  1440 with the assistant open, Arabic/light 1440, calm mode, and English light/dark plus
+  Arabic/dark at 390). Where text sits on a gradient or translucent layer axe leaves contrast
+  unresolved; 1,251 such nodes across seven fully revealed views were resolved analytically and
+  none falls below AA, the tightest being the light-theme section-rail index at 4.66:1 for 10.24 px
+  text. Recorded in `ACCESSIBILITY.md` and `TESTING.md`.
+- **Print emulation verified.** Dark theme under print media: white paper, dark text, header,
+  rail, filters and assistant control hidden, all five projects shown with the Web filter active (2 of
+  5 on screen), the Lab panels and canvases laid out; no console errors.
+- **Verified:** 190 tests across 12 files (one new), `npm run build` clean, rebuilt `dist/`.
+
 ## Two more tools in the lab (16 Dec 2026)
 
 - **A classifier whose weights you can move.** `src/lab/classify.js` draws 600 synthetic motor
