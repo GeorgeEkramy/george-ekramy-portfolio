@@ -16,3 +16,10 @@ createRoot(document.getElementById('root')).render(
     </I18nProvider>
   </React.StrictMode>,
 )
+
+// Production only: the worker precaches the built shell so the page opens offline.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {})
+  })
+}
