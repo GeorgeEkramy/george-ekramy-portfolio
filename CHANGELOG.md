@@ -1,5 +1,22 @@
 # Changelog
 
+## The CSP hash cannot silently drift (16 Dec 2026)
+
+- **The documented hash command was wrong on Windows.** `README.md` and `public/_headers`
+  hashed the raw inline script; with a CRLF checkout that printed
+  `sha256-wYFjbHn…`, while browsers hash the LF-normalised text and the files pin
+  `sha256-Z1m4zpE…`. Following the README on the development machine would have replaced the
+  working hash and blocked the pre-paint theme script. Both snippets now normalise `\r\n` first
+  and say why.
+- **The hash and the security headers are guarded.** `tests/content.test.js` recomputes the
+  LF-normalised hash from `index.html`, requires exactly one inline script, asserts the hash is
+  pinned in `vercel.json` and `public/_headers`, and requires the `/*` security headers (CSP,
+  nosniff, frame options, referrer policy, permissions policy, COOP, HSTS) to match between the
+  two files. The old parity test only compared `Cache-Control`.
+- **Verified:** changing either pinned hash, or one security header, fails the test; 197 web
+  tests across 12 files and 28 API tests pass, and the build is unchanged
+  (`index-kc_FuyyG.js`).
+
 ## The page actually works offline (16 Dec 2026)
 
 - **A claim without a service worker.** README said "the page works offline after the first
