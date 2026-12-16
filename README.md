@@ -6,7 +6,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 **[george-ekramy-portfolio.vercel.app](https://george-ekramy-portfolio.vercel.app)**
 
 [![CI](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-192%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
+[![tests](https://img.shields.io/badge/tests-193%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
@@ -49,7 +49,7 @@ cd george-ekramy-portfolio
 npm ci
 
 npm run dev        # http://localhost:5173
-npm test           # 192 web tests (Vitest + jsdom)
+npm test           # 193 web tests (Vitest + jsdom)
 npm run build      # dist/
 npm run preview    # serve dist/ at http://localhost:4173
 
@@ -65,7 +65,7 @@ python -m pytest tests/test_api.py -q          # 28 API tests
 | `npm run dev` | Vite dev server with HMR on port 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` on port 4173 |
-| `npm test` | Vitest + jsdom, 192 tests across 12 files |
+| `npm test` | Vitest + jsdom, 193 tests across 12 files |
 | `npm run model:ar` | Rebuild `src/assistant/ar-model.json` (the Arabic repair table) |
 | `npm run site:url -- https://example.com` | Rewrite canonical, OG, sitemap and robots from one origin |
 
@@ -308,7 +308,7 @@ Python 3.12). Both must pass before a merge.
 ## Testing and QA
 
 ```text
-npm test                    192 tests / 12 files   locales, i18n, theme, motion, contact, content,
+npm test                    193 tests / 12 files   locales, i18n, theme, motion, contact, content,
                                                    assistant, assistant coverage, design, metadata,
                                                    lab logic, lab components
 pytest tests/test_api.py     28 tests              CORS, content type, size cap, validation,
