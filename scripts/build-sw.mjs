@@ -15,6 +15,8 @@ const CORE_FILES = [
   'icon-192.png',
   'icon-512.png',
   'site.webmanifest',
+  'George_Ekramy_CV.pdf',
+  'george-ekramy.vcf',
 ]
 
 export function precacheEntries(distDir = DEFAULT_DIST) {
@@ -69,13 +71,17 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response && response.ok) {
+          // Only the page navigation belongs in the index slot; a <a download> click also arrives
+          // as a navigation, and caching its PDF here would replace the offline page with a PDF.
+          if (response && response.ok && (url.pathname === '/' || url.pathname === '/index.html')) {
             const copy = response.clone()
             caches.open(CACHE).then((cache) => cache.put('/index.html', copy))
           }
           return response
         })
-        .catch(() => caches.match('/index.html')),
+        .catch(() =>
+          caches.match(request, { ignoreSearch: true }).then((cached) => cached || caches.match('/index.html')),
+        ),
     )
     return
   }
