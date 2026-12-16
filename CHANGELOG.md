@@ -1,5 +1,16 @@
 # Changelog
 
+## Documentation accuracy pass (16 Dec 2026)
+
+- **Stale counts in the contributor docs.** `CONTRIBUTING.md` and the pull request template still
+  asked for "148 web tests"; the suite has had 192 since the Lab v2 additions. Both now say 192.
+- **A shell size and a measure that drifted.** `HANDOVER.md` called `src/Portfolio.jsx` a
+  "66-line shell" (it is 72 lines) and now describes it without a count; it also records the
+  v1.0.1 update date. `ACCESSIBILITY.md` said "74 characters max per line" while the stylesheet
+  caps prose at `72ch`, so it now states the measure the CSS sets.
+- **Repository description.** GitHub said "no backend"; the repository has one FastAPI function,
+  so the description now says "a hardened contact API and no trackers", matching `package.json`.
+
 ## v1.0.1 (16 Dec 2026)
 
 A patch release with no new features: the four entries below fix two counts the Lab copy had wrong
