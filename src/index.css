@@ -1245,6 +1245,9 @@ html[dir='rtl'] .art-ring {
   cursor: crosshair;
   touch-action: manipulation;
 }
+.lab-canvas-static {
+  cursor: default;
+}
 .lab-select {
   display: inline-flex;
   align-items: center;
@@ -1360,6 +1363,113 @@ html[dir='rtl'] .art-ring {
   stroke-width: 1.5;
   stroke-dasharray: 4 4;
   opacity: 0.8;
+}
+
+/* lab — classifier */
+.lab-sliders {
+  display: grid;
+  gap: 16px;
+}
+.lab-slider {
+  display: grid;
+  gap: 8px;
+}
+.lab-slider label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.92rem;
+  color: var(--text-2);
+}
+.lab-readout {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.lab-slider input[type='range'] {
+  inline-size: 100%;
+  min-block-size: 32px;
+  accent-color: var(--a-solid);
+  cursor: pointer;
+}
+.lab-slider input[type='range']:focus-visible {
+  outline: 2px solid var(--a-solid);
+  outline-offset: 3px;
+}
+.ml-risk {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.ml-risk strong {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 6vw, 3.2rem);
+  font-weight: 650;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+.ml-risk span {
+  color: var(--text-2);
+  max-inline-size: 24ch;
+}
+.ml-contrib {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.ml-contrib li {
+  display: grid;
+  grid-template-columns: minmax(6rem, 9rem) 1fr auto;
+  align-items: center;
+  gap: 10px 14px;
+  font-size: 0.9rem;
+  color: var(--text-2);
+}
+.ml-bar {
+  block-size: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.ml-bar span {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--a), var(--b));
+}
+.ml-bar span.is-negative {
+  background: linear-gradient(90deg, #ff9f0a, #ffd60a);
+}
+@media (max-width: 520px) {
+  .ml-contrib li {
+    grid-template-columns: 1fr auto;
+  }
+  .ml-contrib .ml-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .ml-contrib .lab-readout {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+}
+@media (forced-colors: active) {
+  .ml-bar {
+    border: 1px solid CanvasText;
+  }
+  .ml-bar span {
+    background: Highlight;
+  }
+  .lab-slider input[type='range'] {
+    accent-color: Highlight;
+  }
 }
 
 /* contact */

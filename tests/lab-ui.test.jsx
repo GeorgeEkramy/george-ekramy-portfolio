@@ -1,6 +1,8 @@
 import { render, fireEvent, act } from '@testing-library/react'
 import { I18nProvider } from '../src/i18n.jsx'
 import { FitCheck } from '../src/lab/FitCheck.jsx'
+import { ClassifierSandbox } from '../src/lab/ClassifierSandbox.jsx'
+import { CartPole } from '../src/lab/CartPole.jsx'
 import { NeuralPlayground } from '../src/lab/NeuralPlayground.jsx'
 import { DriftWatch } from '../src/lab/DriftWatch.jsx'
 import en from '../src/locales/en.json'
@@ -126,3 +128,80 @@ describe('drift watch', () => {
     expect(button(container, en['lab.start'])).toBeTruthy()
   })
 })
+
+describe('classifier sandbox', () => {
+  const risk = (container) => container.querySelector('.ml-risk strong').textContent
+
+  it('shows a probability, three contributions and the held-out score', () => {
+    const { container } = wrap(<ClassifierSandbox />)
+    expect(container.querySelector('.lab-tool-title').textContent).toBe(en['lab.ml.title'])
+    expect(container.querySelectorAll('input[type="range"]')).toHaveLength(4)
+    expect(risk(container)).toMatch(/^\d+%$/)
+    const parts = [...container.querySelectorAll('.ml-contrib li')]
+    expect(parts).toHaveLength(3)
+    for (const part of parts) expect(part.textContent).toMatch(/[+−]\d+\.\d\d/)
+    // The metrics sentence carries real numbers, not placeholders.
+    const hint = [...container.querySelectorAll('.lab-hint')][0].textContent
+    expect(hint).not.toContain('{')
+    expect(hint).toMatch(/480/)
+    expect(hint).toMatch(/120/)
+  })
+
+  it('moves the probability when a reading moves', () => {
+    const { container } = wrap(<ClassifierSandbox />)
+    const temp = container.querySelector('#ml-temp')
+    const before = Number.parseInt(risk(container), 10)
+    fireEvent.change(temp, { target: { value: '104' } })
+    expect(Number.parseInt(risk(container), 10)).toBeGreaterThan(before)
+    expect(container.querySelector('.lab-state').textContent).toBe(en['lab.ml.alert'])
+  })
+
+  it('lets the threshold decide when the state turns to alert', () => {
+    const { container } = wrap(<ClassifierSandbox />)
+    expect(container.querySelector('.lab-state').textContent).toBe(en['lab.ml.calm'])
+    const threshold = container.querySelector('#ml-threshold')
+    fireEvent.change(threshold, { target: { value: '0.1' } })
+    expect(container.querySelector('.lab-state').textContent).toBe(en['lab.ml.alert'])
+    expect(threshold.getAttribute('aria-valuetext')).toBe('0.10')
+  })
+})
+
+describe('cart-pole demo', () => {
+  const stat = (container, label) => {
+    const row = [...container.querySelectorAll('.lab-stats div')].find(
+      (d) => d.querySelector('dt').textContent === label,
+    )
+    return row.querySelector('dd').textContent
+  }
+
+  it('trains in the tab and reports the numbers it measured', () => {
+    const { container } = wrap(<CartPole />)
+    expect(container.querySelector('.lab-tool-title').textContent).toBe(en['lab.rl.title'])
+    expect(stat(container, en['lab.rl.episodes'])).toBe('0')
+    fireEvent.click(button(container, en['lab.rl.train']))
+    expect(stat(container, en['lab.rl.episodes'])).toBe('300')
+    expect(stat(container, en['lab.rl.best'])).toBe('400')
+    expect(stat(container, en['lab.rl.epsilon'])).toBe('0.22')
+  })
+
+  it('plays the greedy policy out instantly in calm mode', () => {
+    document.documentElement.dataset.fx = '0'
+    const { container } = wrap(<CartPole />)
+    fireEvent.click(button(container, en['lab.rl.train']))
+    fireEvent.click(button(container, en['lab.rl.run']))
+    expect(stat(container, en['lab.rl.last'])).toBe('400')
+    const summary = container.querySelector('[role=status]').textContent
+    expect(summary).toContain('metres')
+    expect(summary).not.toContain('{')
+  })
+
+  it('lets the visitor start over', () => {
+    const { container } = wrap(<CartPole />)
+    fireEvent.click(button(container, en['lab.rl.train']))
+    fireEvent.click(button(container, en['lab.reset']))
+    expect(stat(container, en['lab.rl.episodes'])).toBe('0')
+    expect(stat(container, en['lab.rl.best'])).toBe('–')
+    expect(button(container, en['lab.reset']).disabled).toBe(true)
+  })
+})
+
