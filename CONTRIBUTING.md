@@ -20,7 +20,7 @@ private by design; see [README.md](README.md) and [SECURITY.md](SECURITY.md).
 ```bash
 npm ci
 npm run dev                 # http://localhost:5173
-npm test                    # 148 web tests
+npm test                    # 192 web tests
 npm run build               # dist/
 python -m venv .venv && . .venv/bin/activate    # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
