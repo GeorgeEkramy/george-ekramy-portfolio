@@ -6,7 +6,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 **[george-ekramy-portfolio.vercel.app](https://george-ekramy-portfolio.vercel.app)**
 
 [![CI](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-148%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
+[![tests](https://img.shields.io/badge/tests-173%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
@@ -30,6 +30,9 @@ Python function for the only thing a static site cannot do.
 - **A contact endpoint that fails safely.** JSON only, an 8 KB cap, an Origin check, a per-IP
   throttle, field-level validation without echoing input, and a mailto fallback when delivery is
   not configured.
+- **A lab instead of a demo reel.** Three tools run in the tab on seeded, tested arithmetic: a job
+  description checked against the page's own evidence, a two-layer network learning a boundary
+  from clicks, and a causal drift detector. No upload, no account, no model blob.
 - **Accessible and calm.** Keyboard-complete, axe reports no WCAG A/AA violations in both themes
   (with the assistant open in the dark run), a Reduce motion control that removes movement but no
   content, and a print stylesheet that still carries the contact details.
@@ -45,7 +48,7 @@ cd george-ekramy-portfolio
 npm ci
 
 npm run dev        # http://localhost:5173
-npm test           # 148 web tests (Vitest + jsdom)
+npm test           # 173 web tests (Vitest + jsdom)
 npm run build      # dist/
 npm run preview    # serve dist/ at http://localhost:4173
 
@@ -61,7 +64,7 @@ python -m pytest tests/test_api.py -q          # 28 API tests
 | `npm run dev` | Vite dev server with HMR on port 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` on port 4173 |
-| `npm test` | Vitest + jsdom, 148 tests across 10 files |
+| `npm test` | Vitest + jsdom, 173 tests across 12 files |
 | `npm run model:ar` | Rebuild `src/assistant/ar-model.json` (the Arabic repair table) |
 | `npm run site:url -- https://example.com` | Rewrite canonical, OG, sitemap and robots from one origin |
 
@@ -80,14 +83,15 @@ scripts/build-ar-model.mjs   regenerates the Arabic one-edit repair table
 public/                      public CV pdf, vCard, sitemap, robots, web manifest, icons, og-image, _headers
 src/main.jsx                 fonts + providers
 src/Portfolio.jsx            page shell: header, section rail, sections, assistant mount
-src/components/              Header, Hero, Experience, Education, Projects, Skills, Credentials, Contact, Footer
+src/components/              Header, Hero, Experience, Education, Projects, Lab, Skills, Credentials, Contact, Footer
 src/components/ui/           SectionHead, Counter, Words, ProjectArt, Chips, ThemeGlyph, CopyButton, SkipLabel
+src/lab/                     random.js, match.js, neural.js, signal.js and the three tool components
 src/hooks/                   useTheme, useMotion, useActiveSection
 src/lib/                     format.js (dates/numbers per locale), storage.js
 src/assistant/               chat.js, cv.js, entities.js, nlp.js, langid.js, ChatPanel.jsx, ar-model.json
 src/data.js                  language-independent content: education, dates, organisations, tools, links
 src/i18n.jsx                 t(), language detection, switcher state, RTL
-src/locales/*.json           one file per language (29 files, 155 keys each)
+src/locales/*.json           one file per language (29 files, 199 keys each)
 src/motion.js                pointer/scroll/tilt motion, quality tiers, cross-tab sync
 src/index.css                tokens, themes, layout, motion, print, forced colours
 tests/                       Vitest suites + the pytest API suite
@@ -106,15 +110,15 @@ the team size localised via `toLocaleString(lang)`.
 The interface ships in 29 languages: `en, zh, hi, es, fr, ar, bn, pt, ru, ur, id, de, el, ja, tr,
 vi, ko, it, ta, te, pl, nl, sv, da, cs, ro, uk, he, fa`. Arabic, Urdu, Hebrew and Persian are RTL;
 the layout uses logical properties, so everything mirrors. To add a language, copy `en.json`,
-translate all 155 keys, and add an entry to `LANGUAGES` in `src/i18n.jsx` (and to the RTL list if it
+translate all 199 keys, and add an entry to `LANGUAGES` in `src/i18n.jsx` (and to the RTL list if it
 is Arabic-script or Hebrew). `tests/locales.test.js` enforces parity, non-empty values,
 placeholders and the RTL list; `tests/i18n.test.jsx` checks the switcher.
 
 The page mirrors the downloadable CV: a summary in the hero, then Experience (3 roles), Education
 (BSc plus STEM diploma and relevant coursework), Projects (5, filterable to Web, Hardware or
-Science), Skills, Credentials (7 certifications, leadership, 3 languages) and Contact. The filter
-choice is not stored, and print still lists every project. Keep `src/data.js` and `en.json` in sync
-with `public/George_Ekramy_CV.pdf` when the CV changes.
+Science), Lab, Skills, Credentials (7 certifications, leadership, 3 languages) and Contact. The
+filter choice is not stored, and print still lists every project. Keep `src/data.js` and `en.json`
+in sync with `public/George_Ekramy_CV.pdf` when the CV changes.
 
 ## The assistant
 
@@ -156,6 +160,45 @@ The panel is lazy-loaded (`React.lazy`), keeps the transcript in memory only, an
 `WebSocket`, `EventSource` or `sendBeacon`. `tests/coverage.test.js` proves the rest: every passage
 is reachable from its own words, every alias resolves, all 29 locales answer, and no private claim
 (address, date of birth, registration numbers, IELTS, French, scholarship) is in the corpus.
+
+## The lab
+
+Three tools run inside the page, on seeded arithmetic, with no upload, no account and no model
+download. They are there because a demonstration beats a description: the fit check shows how a
+claim gets cited, the playground shows backpropagation, the drift watch shows a detector being
+honest about what it can and cannot know. All of it is plain JavaScript in `src/lab/`, and all of it
+is covered by `tests/lab.test.js` and `tests/lab-ui.test.jsx`.
+
+- **Role fit check** (`match.js`). Paste a job description and the page answers with the evidence it
+  already holds. One citable document is built per project, role, school, skill group and
+  certificate; advert filler ("team player", "3 years") is dropped; every remaining term is weighted
+  by inverse document frequency. The score is how much of the advert's *information* the page
+  covers, followed by the documents that back it and the terms it cannot claim. Repeating a keyword
+  cannot move the score, the text never leaves memory, and the section says so.
+- **Neural playground** (`neural.js`). A 2–8–1 tanh network with hand-written backpropagation —
+  about two hundred weights, no library — drawn on a canvas as a decision boundary. The three
+  presets (XOR, ring, spiral) are generated from a seeded RNG, so every visitor sees the same demo;
+  a click adds a point and the network keeps training on whatever is there.
+- **Drift watch** (`signal.js`). A simulated 240-sample sensor stream and a causal rolling z-score
+  detector: window statistics come only from past samples. An injected fault raises an alarm on the
+  sample where it starts — never before it — and a sustained step re-centres the detector after one
+  window, which is what a real control chart does and the reason the tool admits it out loud.
+
+The detector is the one worth reading the test for: `tests/lab.test.js` asserts that a quiet stream
+at four sigma says nothing, that the first alarm lands exactly on the injected sample, and that
+tampering with the future cannot change a verdict about the past.
+
+**What is deliberately not here.** The usual AI-portfolio demos — an in-browser LLM, a
+Transformers.js or ONNX model, a speech-to-text widget — need a weight blob of 25 MB to 1 GB.
+Shipping one would break every promise this site makes: the CSP allows no third-party connection,
+the page works offline after the first load, mobile visits are common, and no visitor should
+download a model they did not ask for. Faking it with a canned transcript would be worse. So the lab
+does its arithmetic in front of you, with a few hundred weights and a seeded generator.
+
+In calm mode the playground trains 120 steps per click instead of animating, and injecting a fault
+jumps the chart to the window after the fault instead of streaming to it; both tools are complete
+from their buttons, and each canvas carries a text summary for screen readers instead of relying on
+the picture.
 
 ## Accessibility, motion and print
 
@@ -243,8 +286,9 @@ Python 3.12). Both must pass before a merge.
 ## Testing and QA
 
 ```text
-npm test                    148 tests / 10 files   locales, i18n, theme, motion, contact, content,
-                                                   assistant, assistant coverage, design, metadata
+npm test                    173 tests / 12 files   locales, i18n, theme, motion, contact, content,
+                                                   assistant, assistant coverage, design, metadata,
+                                                   lab logic, lab components
 pytest tests/test_api.py     28 tests              CORS, content type, size cap, validation,
                                                    delivery fallback, headers
 npm audit --omit=dev --audit-level=high            0 vulnerabilities
@@ -252,8 +296,9 @@ npm audit --omit=dev --audit-level=high            0 vulnerabilities
 
 Browser checks run in headless Chrome over the DevTools protocol against the built site served with
 the production CSP: assistant (40 checks, including the long-edition quotes and a German question),
-design (17), smoke (17) and forced colours (6), plus axe with the panel open. The results and the
-manual pass are recorded in [TESTING.md](TESTING.md).
+design (17), smoke (17), lab (23, including 320 px and an Arabic run) and forced colours (6), plus
+axe with the panel and the lab open. The results and the manual pass are recorded in
+[TESTING.md](TESTING.md).
 
 ## After a deploy
 
@@ -266,9 +311,11 @@ manual pass are recorded in [TESTING.md](TESTING.md).
 4. Assistant: "qestit", "what security issues did you find?", "more detail on your experience",
    "how much did the beam hold?", "what are your interests?" — each answers from the right layer,
    with `CV · page N` or `CV · detail`.
-5. Endpoint: health is 200; a cross-origin POST is 403; `text/plain` is 415; invalid JSON is 422
+5. Lab: load the sample role and read the score, evidence and gaps; train the XOR preset and watch
+   the accuracy climb; inject a fault and confirm the alarm appears with it, then clears.
+6. Endpoint: health is 200; a cross-origin POST is 403; `text/plain` is 415; invalid JSON is 422
    with field names only.
-6. Share preview: `og:image` is 1200 × 630 and `twitter:card` is `summary_large_image`.
+7. Share preview: `og:image` is 1200 × 630 and `twitter:card` is `summary_large_image`.
 
 ## Contributing
 

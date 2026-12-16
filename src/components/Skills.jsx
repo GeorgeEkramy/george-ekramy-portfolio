@@ -8,7 +8,7 @@ export function Skills() {
   return (
     <section id="skills" className="section" aria-labelledby="skills-title">
       <div className="container">
-        <SectionHead id="skills" index={4} kicker={t('nav.skills')} title={t('skills.title')} lede={t('skills.lede')} />
+        <SectionHead id="skills" index={5} kicker={t('nav.skills')} title={t('skills.title')} lede={t('skills.lede')} />
         <div className="skill-grid">
           {SKILL_GROUPS.map((g, i) => (
             <div key={g.id} className={`skill-card${g.id === 'ai' ? ' is-primary' : ''}`} data-reveal style={{ '--d': `${i * 70}ms` }}>

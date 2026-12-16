@@ -9,7 +9,7 @@ export function Credentials() {
   return (
     <section id="credentials" className="section" aria-labelledby="credentials-title">
       <div className="container">
-        <SectionHead id="credentials" index={5} kicker={t('nav.credentials')} title={t('cred.title')} lede={t('cred.lede')} />
+        <SectionHead id="credentials" index={6} kicker={t('nav.credentials')} title={t('cred.title')} lede={t('cred.lede')} />
         <ul className="cred-list">
           {CERTIFICATIONS.map((c, i) => (
             <li key={c.name} className={`cred${c.ai ? ' is-ai' : ''}`} data-reveal style={{ '--d': `${(i % 2) * 70}ms` }}>

@@ -48,7 +48,7 @@ describe('CV content coverage', () => {
   })
 
   it('sections match the navigation labels, in page order', () => {
-    expect(SECTIONS).toEqual(['experience', 'education', 'projects', 'skills', 'credentials', 'contact'])
+    expect(SECTIONS).toEqual(['experience', 'education', 'projects', 'lab', 'skills', 'credentials', 'contact'])
     for (const id of SECTIONS) expect(has(`nav.${id}`), `nav.${id}`).toBe(true)
   })
 
