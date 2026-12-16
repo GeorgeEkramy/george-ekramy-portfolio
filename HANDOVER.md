@@ -122,6 +122,16 @@ Calm mode (`html[data-fx='0']`) changes the presentation only: the playground ru
 - **Changing the domain:** edit `site.config.json` (or run `npm run site:url -- https://new-origin`) and commit; the script updates canonical, OG, sitemap and robots atomically. Re-run the meta tests; they compare the four files and the share image's real dimensions.
 - **Environment variables:** `RESEND_API_KEY`, `CONTACT_TO` (optional), documented in `.env.example`.
 - **After deploy:** check `/api/health`, a cross-origin POST (403), `text/plain` (415), invalid JSON (422), the CSP console, and that the CV/vCard/icons all return 200.
+- **If a merge lands without a deployment:** the Vercel GitHub integration normally builds `main` on every push. If `gh pr merge` returns, `vercel ls` shows nothing new and `/api/health` still reports the previous build, the webhook was dropped. Create the deployment the integration would have made, from the merge commit:
+
+  ```sh
+  curl -sS -X POST "https://api.vercel.com/v13/deployments?teamId=<team>&forceNew=1" \
+    -H "Authorization: Bearer $VERCEL_TOKEN" -H "Content-Type: application/json" \
+    -d '{"name":"george-ekramy-portfolio","target":"production",
+         "gitSource":{"type":"github","ref":"main","sha":"<merge sha>","repoId":1498273094}}'
+  ```
+
+  Vercel aliases it to the production domain when it is ready, and `/api/health` reports the commit. A CLI deploy (`vercel deploy --prod`) is **not** a substitute: it ships the right files but carries no `VERCEL_GIT_COMMIT_SHA`, so health drops to `dev`, and `--meta githubCommitSha=…` does not fill it in either. Only a git-sourced deployment sets it.
 
 ---
 
