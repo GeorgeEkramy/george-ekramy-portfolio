@@ -1,5 +1,16 @@
 # Changelog
 
+## GitHub Actions pinned to commit SHAs (16 Dec 2026)
+
+- **Mutable tags in CI.** `actions/checkout@v7`, `actions/setup-node@v7`, `actions/setup-python@v7`
+  and `actions/upload-artifact@v4` are now pinned to their full 40-character commit SHAs with
+  `# v7`/`# v4` comments for Dependabot to update. A retagged upstream action can no longer
+  change what runs in CI.
+- **A guard.** `tests/content.test.js` fails if any `uses:` line in `.github/workflows/*.yml` is
+  not a full commit SHA with a version comment.
+- **Verified:** the pinned workflow passed its own PR checks (web tests + build, API pytest);
+  194 web tests across 12 files and 28 API tests pass locally.
+
 ## Documentation claims are pinned by tests (16 Dec 2026)
 
 - **The README can no longer drift silently.** `tests/content.test.js` parses the README structure
