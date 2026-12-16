@@ -177,7 +177,7 @@
   "lab.start": "Bắt đầu",
   "lab.reset": "Đặt lại",
   "lab.nn.title": "Sân chơi nơ-ron",
-  "lab.nn.lede": "Đặt điểm, chọn hai lớp, và xem mạng hai tầng học ranh giới từ đầu. Lan truyền ngược thật, khoảng hai trăm trọng số, không thư viện.",
+  "lab.nn.lede": "Đặt điểm, chọn hai lớp, và xem mạng hai tầng học ranh giới từ đầu. Lan truyền ngược thật, ba mươi ba trọng số và độ lệch, không thư viện.",
   "lab.nn.hint": "Nhấp vào khung để thêm điểm lớp A; Shift-nhấp thêm lớp B. Mạng tiếp tục huấn luyện trên những gì đang có.",
   "lab.nn.pattern": "Mẫu",
   "lab.nn.xor": "XOR",

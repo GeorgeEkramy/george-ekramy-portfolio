@@ -177,7 +177,7 @@
   "lab.start": "Mulai",
   "lab.reset": "Atur ulang",
   "lab.nn.title": "Taman bermain neural",
-  "lab.nn.lede": "Letakkan titik, pilih dua kelas, dan lihat jaringan dua lapis mempelajari batas dari nol. Backpropagation sungguhan, sekitar dua ratus bobot, tanpa pustaka.",
+  "lab.nn.lede": "Letakkan titik, pilih dua kelas, dan lihat jaringan dua lapis mempelajari batas dari nol. Backpropagation sungguhan, tiga puluh tiga bobot dan bias, tanpa pustaka.",
   "lab.nn.hint": "Klik kanvas untuk menambah titik kelas A; Shift-klik menambah kelas B. Jaringan terus berlatih pada apa pun yang ada.",
   "lab.nn.pattern": "Pola",
   "lab.nn.xor": "XOR",

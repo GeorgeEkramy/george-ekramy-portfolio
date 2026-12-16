@@ -177,7 +177,7 @@
   "lab.start": "Start",
   "lab.reset": "Nulstil",
   "lab.nn.title": "Neural legeplads",
-  "lab.nn.lede": "Placer punkter, vælg to klasser, og se et netværk med to lag lære en grænse fra nul. Ægte backpropagation, cirka to hundrede vægte, intet bibliotek.",
+  "lab.nn.lede": "Placer punkter, vælg to klasser, og se et netværk med to lag lære en grænse fra nul. Ægte backpropagation, treogtredive vægte og bias, intet bibliotek.",
   "lab.nn.hint": "Klik på lærredet for at tilføje et punkt i klasse A; shift-klik tilføjer klasse B. Netværket bliver ved med at træne på det, der er.",
   "lab.nn.pattern": "Mønster",
   "lab.nn.xor": "XOR",

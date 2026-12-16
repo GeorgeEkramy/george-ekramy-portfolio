@@ -6,6 +6,7 @@ import { CartPole } from '../src/lab/CartPole.jsx'
 import { NeuralPlayground } from '../src/lab/NeuralPlayground.jsx'
 import { DriftWatch } from '../src/lab/DriftWatch.jsx'
 import { Lab } from '../src/components/Lab.jsx'
+import { makeNet } from '../src/lab/neural.js'
 import en from '../src/locales/en.json'
 
 const wrap = (ui) => render(<I18nProvider>{ui}</I18nProvider>)
@@ -214,6 +215,14 @@ describe('lab copy', () => {
     expect(mounted).toBe(5)
     expect(en['lab.lede'].startsWith(`${word} tools`)).toBe(true)
     expect(en['lab.lede']).not.toMatch(/\bthree tools\b/i)
+  })
+
+  it('names the real parameter count in the neural playground lede', () => {
+    const net = makeNet({ seed: 7 })
+    const params = net.w1.length + net.b1.length + net.w2.length + 1
+    expect(params).toBe(33)
+    expect(en['lab.nn.lede']).toContain('thirty-three weights and biases')
+    expect(en['lab.nn.lede']).not.toMatch(/two hundred/i)
   })
 })
 

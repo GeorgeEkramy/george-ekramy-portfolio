@@ -177,7 +177,7 @@
   "lab.start": "Avvia",
   "lab.reset": "Reimposta",
   "lab.nn.title": "Parco neurale",
-  "lab.nn.lede": "Posiziona punti, scegli due classi e guarda una rete a due strati imparare un confine da zero. Vera retropropagazione, circa duecento pesi, nessuna libreria.",
+  "lab.nn.lede": "Posiziona punti, scegli due classi e guarda una rete a due strati imparare un confine da zero. Vera retropropagazione, trentatré pesi e bias, nessuna libreria.",
   "lab.nn.hint": "Clicca sulla tela per aggiungere un punto di classe A; Maiusc-clic aggiunge la classe B. La rete continua ad addestrarsi su ciò che c'è.",
   "lab.nn.pattern": "Schema",
   "lab.nn.xor": "XOR",

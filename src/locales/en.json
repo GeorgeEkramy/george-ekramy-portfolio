@@ -177,7 +177,7 @@
   "lab.start": "Start",
   "lab.reset": "Reset",
   "lab.nn.title": "Neural playground",
-  "lab.nn.lede": "Place points, pick two classes, and watch a two-layer network learn a boundary from scratch. Real backpropagation, about two hundred weights, no library.",
+  "lab.nn.lede": "Place points, pick two classes, and watch a two-layer network learn a boundary from scratch. Real backpropagation, thirty-three weights and biases, no library.",
   "lab.nn.hint": "Click the canvas to add a class A point; shift-click adds class B. The network keeps training on whatever is there.",
   "lab.nn.pattern": "Pattern",
   "lab.nn.xor": "XOR",
