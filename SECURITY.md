@@ -12,6 +12,7 @@ within 72 hours.
 | --- | --- | --- | --- |
 | The CV | Static files on Vercel's edge | public files | nothing |
 | Assistant | The visitor's browser | the page's own JSON | nothing; transcript stays in memory |
+| Service worker | The visitor's browser | same-origin static files (the precached shell) | the browser's Cache Storage only; `/api/` responses are never intercepted or cached |
 | Contact API | One Python function (`api/index.py`) | the request | nothing; it forwards to the email provider |
 
 There is no database, no login, no cookie, no analytics and no third-party
