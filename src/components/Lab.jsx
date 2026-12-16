@@ -1,6 +1,8 @@
 import { useI18n } from '../i18n.jsx'
 import { SectionHead } from './ui/SectionHead.jsx'
 import { FitCheck } from '../lab/FitCheck.jsx'
+import { ClassifierSandbox } from '../lab/ClassifierSandbox.jsx'
+import { CartPole } from '../lab/CartPole.jsx'
 import { NeuralPlayground } from '../lab/NeuralPlayground.jsx'
 import { DriftWatch } from '../lab/DriftWatch.jsx'
 
@@ -16,10 +18,12 @@ export function Lab() {
         <SectionHead id="lab" index={4} kicker={t('nav.lab')} title={t('lab.title')} lede={t('lab.lede')} />
         <div className="lab-stack">
           <FitCheck />
+          <ClassifierSandbox />
           <div className="lab-grid">
             <NeuralPlayground />
             <DriftWatch />
           </div>
+          <CartPole />
         </div>
       </div>
     </section>

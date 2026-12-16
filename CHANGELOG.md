@@ -1,5 +1,30 @@
 # Changelog
 
+## Two more tools in the lab (16 Dec 2026)
+
+- **A classifier whose weights you can move.** `src/lab/classify.js` draws 600 synthetic motor
+  readings from a known rule plus noise, splits them 480/120, standardises on the training half and
+  fits logistic regression in 400 full-batch epochs while the page loads. The three sliders are its
+  inputs; the percentage is its probability; the three bars are the exact split of the logit (`w·z`
+  per reading) and sum to it, rather than a post-hoc explanation. Precision, recall and accuracy are
+  measured on the 120 rows training never saw, at a threshold the visitor moves, so the recall
+  trade-off is visible instead of asserted. Nothing is uploaded and no model file is fetched.
+- **Cart-pole that teaches itself, in the tab.** `src/lab/rl.js` implements the standard cart-pole
+  physics and tabular Q-learning over 120 states (8 angle buckets × 5 pole-speed × 3 cart-speed, 240
+  numbers). A click trains 300 episodes in a few milliseconds and draws the survival curve;
+  the table used for the showpiece run is the one that measured best on eight fixed validation runs,
+  so pressing Train again cannot quietly make the demo worse. The run is animated normally and played
+  out in one frame under calm mode. No pre-trained weights ship, and the state count, bucketing and
+  reward are all in the source.
+- **Copy in 29 languages.** Twelve `lab.ml.*` and ten `lab.rl.*` keys were written into every locale,
+  taking each file to 221 keys, with the `{…}` placeholders (`{n}`, `{m}`, `{acc}`, `{prec}`, `{rec}`,
+  `{x}`, `{a}`) preserved and the Arabic, Persian, Urdu and Hebrew files kept RTL. The classifier is
+  pure text and labelled ranges, so it survives forced colours and screen readers without a canvas.
+- **Verified:** 189 web tests across 12 files (16 new: 10 logic, 6 component), `npm run build` clean,
+  and 30 browser checks in headless Chrome against the production CSP: both tools in English, a hot
+  reading crossing the threshold, a trained run finishing at 400 steps, calm-mode replay, reset,
+  Arabic RTL, 390 px, zero console errors or CSP violations. `dist/` is rebuilt from the same source.
+
 ## A share card that matches the page (16 Dec 2026)
 
 - **The link preview is a capture now, not a drawing.** `public/og-image.png` was drawn on 29 November,
