@@ -1,6 +1,6 @@
 # Handover — George Ekramy Portfolio
 
-**Prepared:** 15 December 2026
+**Prepared:** 15 December 2026 · **Updated:** 16 December 2026 (v1.0.1)
 **Project root:** `D:\CV Website Instinct`
 **Live:** https://george-ekramy-portfolio.vercel.app
 **Entry point:** `src/main.jsx` → `src/Portfolio.jsx`
@@ -28,7 +28,7 @@ site.config.json           the public origin/title/description (single source)
 scripts/set-url.mjs        rewrites canonical/OG/sitemap/robots from site.config.json, atomically
 scripts/make-og.mjs        captures the 1200 x 630 share card from the built page
 public/                    CV PDF, vCard, sitemap.xml, robots.txt, manifest, icons, og-image.png, _headers
-src/Portfolio.jsx          the 66-line shell: header, rail, progress, sections, lazy assistant
+src/Portfolio.jsx          the page shell: header, rail, progress, sections, lazy assistant
 src/components/*.jsx       one file per section, plus Header/Footer/ToTop/MotionToggle
 src/components/ui/*.jsx    SectionHead, Counter, Words, ProjectArt, Chips, ThemeGlyph, CopyButton
 src/lab/                   random.js, match.js, classify.js, neural.js, signal.js, rl.js
