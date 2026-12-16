@@ -14,7 +14,7 @@ import {
   SPOKEN,
 } from '../src/data.js'
 import { range } from '../src/lib/format.js'
-import { buildServiceWorker } from '../scripts/build-sw.mjs'
+import { buildServiceWorker, serviceWorkerSource } from '../scripts/build-sw.mjs'
 import en from '../src/locales/en.json'
 
 const has = (key) => typeof en[key] === 'string' && en[key].trim().length > 0
@@ -240,7 +240,7 @@ describe('CV content coverage', () => {
 
     // Every current document agrees on the web test count and the file count.
     const testFiles = fs.readdirSync(root('tests')).filter((f) => /\.test\.jsx?$/.test(f)).length
-    expect(testFiles).toBe(12)
+    expect(testFiles).toBe(13)
     const claims = []
     const grab = (doc, re, fileGroup = null) => {
       // TESTING.md keeps older passes as history; only its "Current build" section counts.
@@ -293,10 +293,20 @@ describe('CV content coverage', () => {
       fs.writeFileSync(path.join(tmp, 'index.html'), '<!doctype html><title>v1</title>')
       fs.writeFileSync(path.join(tmp, 'assets', 'app-abc123.js'), 'console.log(1)')
       fs.writeFileSync(path.join(tmp, 'favicon.svg'), '<svg/>')
+      fs.writeFileSync(path.join(tmp, 'George_Ekramy_CV.pdf'), '%PDF-1.4')
+      fs.writeFileSync(path.join(tmp, 'george-ekramy.vcf'), 'BEGIN:VCARD')
+      expect(fs.existsSync(root('public/George_Ekramy_CV.pdf'))).toBe(true)
+      expect(fs.existsSync(root('public/george-ekramy.vcf'))).toBe(true)
       const first = buildServiceWorker(tmp)
       const sw = fs.readFileSync(path.join(tmp, 'sw.js'), 'utf8')
       expect(first.entries).toEqual(
-        expect.arrayContaining(['/index.html', '/favicon.svg', '/assets/app-abc123.js']),
+        expect.arrayContaining([
+          '/index.html',
+          '/favicon.svg',
+          '/assets/app-abc123.js',
+          '/George_Ekramy_CV.pdf',
+          '/george-ekramy.vcf',
+        ]),
       )
       expect(sw).toContain(`portfolio-${first.version}`)
       expect(sw).toContain("url.pathname.startsWith('/api/')")
@@ -310,6 +320,120 @@ describe('CV content coverage', () => {
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true })
     }
+  })
+
+  it('keeps download navigations out of the cached page and serves cached downloads offline', async () => {
+    const ORIGIN = 'https://portfolio.test'
+    const entries = ['/index.html', '/George_Ekramy_CV.pdf', '/george-ekramy.vcf', '/assets/app.js']
+    const makeResponse = (body, contentType, status = 200) => {
+      const ok = status >= 200 && status < 300
+      const build = () => ({
+        status,
+        ok,
+        type: 'basic',
+        headers: { get: (key) => (key.toLowerCase() === 'content-type' ? contentType : null) },
+        clone: build,
+        text: async () => body,
+      })
+      return build()
+    }
+    const toKey = (input) => new URL(typeof input === 'string' ? input : input.url, ORIGIN).href
+    const store = new Map()
+    const bodies = {
+      '/index.html': ['<!doctype html><title>cached</title>', 'text/html'],
+      '/George_Ekramy_CV.pdf': ['%PDF-cached', 'application/pdf'],
+      '/george-ekramy.vcf': ['BEGIN:VCARD', 'text/vcard'],
+      '/assets/app.js': ['console.log(1)', 'text/javascript'],
+    }
+    let online = true
+    const fetchImpl = async (input) => {
+      if (!online) throw new TypeError('offline')
+      const pathName = new URL(toKey(input)).pathname
+      if (pathName === '/') return makeResponse('<!doctype html><title>fresh</title>', 'text/html')
+      const hit = bodies[pathName]
+      if (!hit) return makeResponse('not found', 'text/plain', 404)
+      return makeResponse(hit[0], hit[1])
+    }
+    const cache = {
+      async addAll(list) {
+        for (const entry of list) store.set(toKey(entry), await fetchImpl(entry))
+      },
+      async put(key, response) {
+        store.set(toKey(key), response)
+      },
+    }
+    const caches = {
+      async open() {
+        return cache
+      },
+      async match(input, options = {}) {
+        let key = toKey(input)
+        if (options.ignoreSearch) {
+          const url = new URL(key)
+          url.search = ''
+          key = url.href
+        }
+        return store.get(key)
+      },
+    }
+    const listeners = {}
+    const self = {
+      location: { origin: ORIGIN },
+      clients: { claim: async () => {} },
+      addEventListener: (type, fn) => {
+        listeners[type] = fn
+      },
+    }
+    new Function('self', 'caches', 'fetch', 'URL', serviceWorkerSource(entries, 'test'))(
+      self,
+      caches,
+      fetchImpl,
+      URL,
+    )
+    let installing
+    listeners.install({
+      waitUntil: (promise) => {
+        installing = promise
+      },
+    })
+    await installing
+
+    const dispatch = async (path, mode = 'cors', method = 'GET') => {
+      let responded
+      listeners.fetch({
+        request: { url: ORIGIN + path, method, mode },
+        respondWith: (promise) => {
+          responded = promise
+        },
+      })
+      return responded === undefined ? undefined : await responded
+    }
+
+    // Online: a download click is a navigation too, but its PDF must not replace the cached page.
+    online = true
+    const downloaded = await dispatch('/George_Ekramy_CV.pdf', 'navigate')
+    expect(downloaded.headers.get('content-type')).toBe('application/pdf')
+    expect(await store.get(`${ORIGIN}/index.html`).text()).toContain('cached')
+
+    // Online: a real page navigation refreshes the cached shell.
+    const fresh = await dispatch('/', 'navigate')
+    expect(await fresh.text()).toContain('fresh')
+    expect(await store.get(`${ORIGIN}/index.html`).text()).toContain('fresh')
+
+    // Offline: the page, the PDF and the vCard all come from the cache.
+    online = false
+    const offlinePage = await dispatch('/?utm=x', 'navigate')
+    expect(await offlinePage.text()).toContain('fresh')
+    const offlinePdf = await dispatch('/George_Ekramy_CV.pdf', 'navigate')
+    expect(offlinePdf.headers.get('content-type')).toBe('application/pdf')
+    expect(await offlinePdf.text()).toBe('%PDF-cached')
+    const offlineVcf = await dispatch('/george-ekramy.vcf', 'navigate')
+    expect(await offlineVcf.text()).toBe('BEGIN:VCARD')
+    const offlineFetch = await dispatch('/George_Ekramy_CV.pdf')
+    expect(await offlineFetch.text()).toBe('%PDF-cached')
+
+    // The API is never intercepted.
+    expect(await dispatch('/api/health')).toBeUndefined()
   })
 
   it('serves the service worker with revalidation instead of immutable caching', () => {
