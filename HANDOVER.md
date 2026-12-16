@@ -4,7 +4,7 @@
 **Project root:** `D:\CV Website Instinct`
 **Live:** https://george-ekramy-portfolio.vercel.app
 **Entry point:** `src/main.jsx` → `src/Portfolio.jsx`
-**Status:** 190 web tests (12 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
+**Status:** 191 web tests (12 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
 
 This document is for whoever maintains the site next. `README.md` covers setup and usage; this file records the architecture, the decisions that are easy to undo by accident, and the operational details.
 
@@ -83,7 +83,7 @@ Five tools in the Lab section (`src/components/Lab.jsx`), each with its logic in
 - **`random.js`** — `mulberry32` and a Box–Muller `gaussian`. Every demo uses a seed, never `Math.random`, so a screenshot, a test and a visitor all see the same thing. Do not "improve" this by unseeding it.
 - **`match.js`** — builds a corpus of citable documents from the page's own content (one per project, role, school, skill group and certificate, each with an `href` to its section), drops advert filler and bare years, then scores a pasted job description by IDF-weighted coverage. Output: score, matched documents with the terms they supply, and the gaps. Repetition cannot move the score (the term set is deduplicated), and the text stays in React state only.
 - **`classify.js`** — a logistic regression on 600 seeded synthetic motor readings, split 480/120, standardised on the training half, 400 full-batch epochs at a fixed learning rate. `contributions()` returns the exact logit split, `w·z` per reading plus the bias, so the bars add up to the answer instead of approximating it. `metricsAt()` recomputes precision, recall and accuracy on the held-out rows at any threshold; the UI calls it on every slider move.
-- **`neural.js`** — a 2–8–1 tanh network, hand-written backpropagation, about 200 weights, full-batch gradient descent. `trainStep` returns the loss it descended *from*, which is what the UI labels. Presets: `xor`, `circle`, `spiral`.
+- **`neural.js`** — a 2–8–1 tanh network, hand-written backpropagation, 33 parameters (24 weights, 9 biases), full-batch gradient descent. `trainStep` returns the loss it descended *from*, which is what the UI labels. Presets: `xor`, `circle`, `spiral`.
 - **`rl.js`** — the standard cart-pole physics and tabular Q-learning over 120 states (8 angle buckets, 5 pole-speed buckets, 3 cart-speed buckets, 240 numbers). `train()` trains and decays exploration, `episode({ learn: false })` evaluates without touching the table. The bucket edges were chosen by training candidates offline and comparing held-out survival; the showpiece table is kept only when it measures better on eight fixed validation runs.
 - **`signal.js`** — a simulated stream plus a causal rolling z-score detector. Window statistics come only from samples before the current one, so a fault alarms on its first sample and a sustained step re-centres after one window. That is intended behaviour, not a bug; `detect()` is tested against a tampered future.
 
@@ -127,7 +127,7 @@ Calm mode (`html[data-fx='0']`) changes the presentation only: the playground ru
 
 ## 9. Verification
 
-- `npm test` — 190 tests across 12 files: locales/parity, content/CV parity, metadata/sitemap, i18n, theme, motion, contact form, assistant (27), assistant coverage, design rules, lab logic (25), lab components (17).
+- `npm test` — 191 tests across 12 files: locales/parity, content/CV parity, metadata/sitemap, i18n, theme, motion, contact form, assistant (27), assistant coverage, design rules, lab logic (25), lab components (18).
 - `pytest tests/test_api.py` — 28 endpoint tests (CORS, content type, size cap, validation, delivery fallback, headers).
 - `npm run build` — Vite build; `dist/` is ignored by git and rebuilt by Vercel.
 - Browser harnesses (headless Chrome over CDP, kept outside the repo): `qa-chat` (40 checks), `qa-lab` (24, including 320 px and an Arabic run), `qa-lab2` (30, covering the classifier, the cart-pole, calm mode, Arabic and 390 px), `qa-design` (17), `qa-smoke` (17), `qa-forced` (6), `qa-axe` (axe-core WCAG 2.2 AA over eight views: 0 violations, incomplete contrast resolved analytically) and a print-emulation probe. They run against a static server of `dist/` with the production CSP.
