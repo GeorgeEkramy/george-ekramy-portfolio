@@ -156,7 +156,7 @@
   "chat.interests": "Interests",
   "chat.softSkills": "Soft skills",
   "lab.title": "Lab",
-  "lab.lede": "Three tools that run entirely in this tab. No uploads, no accounts, no model downloads - the arithmetic happens on your device.",
+  "lab.lede": "Five tools that run entirely in this tab. No uploads, no accounts, no model downloads - the arithmetic happens on your device.",
   "lab.fit.title": "Role fit check",
   "lab.fit.lede": "Paste a job description. The page answers with the evidence it already holds: a coverage score, the projects and roles that back it up, and the requirements it cannot claim.",
   "lab.fit.none": "Nothing on this page matches the description's distinctive terms.",

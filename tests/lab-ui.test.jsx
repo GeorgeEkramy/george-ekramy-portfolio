@@ -5,6 +5,7 @@ import { ClassifierSandbox } from '../src/lab/ClassifierSandbox.jsx'
 import { CartPole } from '../src/lab/CartPole.jsx'
 import { NeuralPlayground } from '../src/lab/NeuralPlayground.jsx'
 import { DriftWatch } from '../src/lab/DriftWatch.jsx'
+import { Lab } from '../src/components/Lab.jsx'
 import en from '../src/locales/en.json'
 
 const wrap = (ui) => render(<I18nProvider>{ui}</I18nProvider>)
@@ -202,6 +203,17 @@ describe('cart-pole demo', () => {
     expect(stat(container, en['lab.rl.episodes'])).toBe('0')
     expect(stat(container, en['lab.rl.best'])).toBe('–')
     expect(button(container, en['lab.reset']).disabled).toBe(true)
+  })
+})
+
+describe('lab copy', () => {
+  it('names in the lede as many tools as the section mounts', () => {
+    const { container } = wrap(<Lab />)
+    const mounted = container.querySelectorAll('.lab-panel').length
+    const word = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'][mounted]
+    expect(mounted).toBe(5)
+    expect(en['lab.lede'].startsWith(`${word} tools`)).toBe(true)
+    expect(en['lab.lede']).not.toMatch(/\bthree tools\b/i)
   })
 })
 
