@@ -177,7 +177,7 @@
   "lab.start": "Start",
   "lab.reset": "Zurücksetzen",
   "lab.nn.title": "Neuronale Spielwiese",
-  "lab.nn.lede": "Setze Punkte, wähle zwei Klassen und sieh zu, wie ein zweischichtiges Netz eine Grenze von Grund auf lernt. Echte Backpropagation, rund zweihundert Gewichte, keine Bibliothek.",
+  "lab.nn.lede": "Setze Punkte, wähle zwei Klassen und sieh zu, wie ein zweischichtiges Netz eine Grenze von Grund auf lernt. Echte Backpropagation, dreiunddreißig Gewichte und Bias, keine Bibliothek.",
   "lab.nn.hint": "Klicke auf die Fläche, um einen Punkt der Klasse A zu setzen; Shift-Klick setzt Klasse B. Das Netz trainiert weiter mit dem, was da ist.",
   "lab.nn.pattern": "Muster",
   "lab.nn.xor": "XOR",

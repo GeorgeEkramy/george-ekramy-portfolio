@@ -177,7 +177,7 @@
   "lab.start": "Iniciar",
   "lab.reset": "Reiniciar",
   "lab.nn.title": "Parque neuronal",
-  "lab.nn.lede": "Coloque pontos, escolha duas classes e veja uma rede de duas camadas aprender uma fronteira de raiz. Retropropagação real, cerca de duzentos pesos, sem biblioteca.",
+  "lab.nn.lede": "Coloque pontos, escolha duas classes e veja uma rede de duas camadas aprender uma fronteira de raiz. Retropropagação real, trinta e três pesos e vieses, sem biblioteca.",
   "lab.nn.hint": "Clique na tela para adicionar um ponto da classe A; Shift-clique adiciona classe B. A rede continua a treinar com o que estiver lá.",
   "lab.nn.pattern": "Padrão",
   "lab.nn.xor": "XOR",

@@ -177,7 +177,7 @@
   "lab.start": "Start",
   "lab.reset": "Herstellen",
   "lab.nn.title": "Neuraal speelveld",
-  "lab.nn.lede": "Plaats punten, kies twee klassen en zie een tweelaags netwerk een grens vanaf nul leren. Echte backpropagation, ongeveer tweehonderd gewichten, geen bibliotheek.",
+  "lab.nn.lede": "Plaats punten, kies twee klassen en zie een tweelaags netwerk een grens vanaf nul leren. Echte backpropagation, drieëndertig gewichten en biases, geen bibliotheek.",
   "lab.nn.hint": "Klik op het canvas om een punt van klasse A toe te voegen; shift-klik voegt klasse B toe. Het netwerk blijft trainen op wat er staat.",
   "lab.nn.pattern": "Patroon",
   "lab.nn.xor": "XOR",

@@ -177,7 +177,7 @@
   "lab.start": "Démarrer",
   "lab.reset": "Réinitialiser",
   "lab.nn.title": "Terrain de jeu neuronal",
-  "lab.nn.lede": "Placez des points, choisissez deux classes et regardez un réseau à deux couches apprendre une frontière depuis zéro. Vraie rétropropagation, environ deux cents poids, aucune bibliothèque.",
+  "lab.nn.lede": "Placez des points, choisissez deux classes et regardez un réseau à deux couches apprendre une frontière depuis zéro. Vraie rétropropagation, trente-trois poids et biais, aucune bibliothèque.",
   "lab.nn.hint": "Cliquez sur le canevas pour ajouter un point de classe A  Maj-clic ajoute la classe B. Le réseau continue d'apprendre sur ce qui est présent.",
   "lab.nn.pattern": "Motif",
   "lab.nn.xor": "XOR",

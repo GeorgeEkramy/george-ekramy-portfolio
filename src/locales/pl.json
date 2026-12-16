@@ -177,7 +177,7 @@
   "lab.start": "Start",
   "lab.reset": "Reset",
   "lab.nn.title": "Piaskownica neuronowa",
-  "lab.nn.lede": "Postaw punkty, wybierz dwie klasy i patrz, jak dwuwarstwowa sieć uczy się granicy od zera. Prawdziwa propagacja wsteczna, około dwustu wag, bez bibliotek.",
+  "lab.nn.lede": "Postaw punkty, wybierz dwie klasy i patrz, jak dwuwarstwowa sieć uczy się granicy od zera. Prawdziwa propagacja wsteczna, trzydzieści trzy wagi i obciążenia, bez bibliotek.",
   "lab.nn.hint": "Kliknij płótno, aby dodać punkt klasy A; Shift-klik dodaje klasę B. Sieć trenuje dalej na tym, co jest.",
   "lab.nn.pattern": "Wzór",
   "lab.nn.xor": "XOR",

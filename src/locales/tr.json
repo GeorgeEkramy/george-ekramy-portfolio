@@ -177,7 +177,7 @@
   "lab.start": "Başlat",
   "lab.reset": "Sıfırla",
   "lab.nn.title": "Sinir ağı oyun alanı",
-  "lab.nn.lede": "Noktalar yerleştirin, iki sınıf seçin ve iki katmanlı bir ağın sınırı sıfırdan öğrenmesini izleyin. Gerçek geri yayılım, yaklaşık iki yüz ağırlık, kütüphane yok.",
+  "lab.nn.lede": "Noktalar yerleştirin, iki sınıf seçin ve iki katmanlı bir ağın sınırı sıfırdan öğrenmesini izleyin. Gerçek geri yayılım, otuz üç ağırlık ve sapma, kütüphane yok.",
   "lab.nn.hint": "A sınıfı nokta eklemek için tuvale tıklayın; Shift-tık B sınıfını ekler. Ağ, elinde ne varsa onunla eğitimi sürdürür.",
   "lab.nn.pattern": "Desen",
   "lab.nn.xor": "XOR",

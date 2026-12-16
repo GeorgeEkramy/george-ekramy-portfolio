@@ -177,7 +177,7 @@
   "lab.start": "Starta",
   "lab.reset": "Återställ",
   "lab.nn.title": "Neural lekplats",
-  "lab.nn.lede": "Placera punkter, välj två klasser och se ett tvålagersnät lära sig en gräns från noll. Riktig backpropagation, ungefär tvåhundra vikter, inget bibliotek.",
+  "lab.nn.lede": "Placera punkter, välj två klasser och se ett tvålagersnät lära sig en gräns från noll. Riktig backpropagation, trettiotre vikter och bias, inget bibliotek.",
   "lab.nn.hint": "Klicka på duken för att lägga till en punkt i klass A; skift-klick lägger till klass B. Nätet fortsätter träna på det som finns.",
   "lab.nn.pattern": "Mönster",
   "lab.nn.xor": "XOR",

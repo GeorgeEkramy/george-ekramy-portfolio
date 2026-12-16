@@ -1,5 +1,17 @@
 # Changelog
 
+## Thirty-three parameters, not two hundred (16 Dec 2026)
+
+- **A number the page could not back up.** The neural playground lede said the 2–8–1 network has
+  "about two hundred weights". It has 33 parameters: 24 weights (16 on the input layer + 8 on the
+  output layer) and 9 biases (8 + 1). Every locale now names 33 in its own grammar, and
+  `tests/lab-ui.test.jsx` counts the arrays `makeNet()` returns, asserts 33 and requires the
+  English lede to say so, so changing the hidden width without updating the copy fails `npm test`.
+- **Corrected in the docs too.** README, HANDOVER and the earlier CHANGELOG entry described the
+  network with the same wrong figure; they now state 33 parameters (24 weights, 9 biases).
+- **Verified:** 191 tests across 12 files, `npm run build` clean, and a probe of the built page
+  confirming the panel lede in English, German, French, Japanese, Chinese and Arabic.
+
 ## The Lab lede says five tools (16 Dec 2026)
 
 - **A stale count on the page, fixed.** `lab.lede` still read "Three tools that run entirely in
@@ -77,7 +89,7 @@
   that supply the evidence, and the terms the page cannot claim. The term set is deduplicated, so
   repeating a keyword cannot move the score, and the text never leaves memory — the panel says both.
 - **A two-layer network with hand-written backpropagation.** `neural.js` is a 2–8–1 tanh network
-  (about two hundred weights, full-batch gradient descent) drawn on a canvas as a decision boundary.
+  (33 parameters, full-batch gradient descent) drawn on a canvas as a decision boundary.
   The XOR, ring and spiral presets come from a seeded generator, so a visitor, a screenshot and a
   test see the same thing; clicking adds a point and training continues on whatever is there.
 - **A detector that admits what it cannot know.** `signal.js` simulates a 240-sample sensor stream

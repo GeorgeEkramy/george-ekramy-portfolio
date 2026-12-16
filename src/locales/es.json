@@ -177,7 +177,7 @@
   "lab.start": "Iniciar",
   "lab.reset": "Reiniciar",
   "lab.nn.title": "Laboratorio neuronal",
-  "lab.nn.lede": "Coloca puntos, elige dos clases y observa a una red de dos capas aprender una frontera desde cero. Retropropagación real, unos doscientos pesos, sin librerías.",
+  "lab.nn.lede": "Coloca puntos, elige dos clases y observa a una red de dos capas aprender una frontera desde cero. Retropropagación real, treinta y tres pesos y sesgos, sin librerías.",
   "lab.nn.hint": "Haz clic en el lienzo para añadir un punto de clase A; con Mayús se añade clase B. La red sigue entrenando con lo que haya.",
   "lab.nn.pattern": "Patrón",
   "lab.nn.xor": "XOR",

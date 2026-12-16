@@ -177,7 +177,7 @@
   "lab.start": "Pornește",
   "lab.reset": "Resetează",
   "lab.nn.title": "Loc de joacă neuronal",
-  "lab.nn.lede": "Pune puncte, alege două clase și privește o rețea cu două straturi învățând o graniță de la zero. Backpropagare reală, circa două sute de ponderi, fără bibliotecă.",
+  "lab.nn.lede": "Pune puncte, alege două clase și privește o rețea cu două straturi învățând o graniță de la zero. Backpropagare reală, treizeci și trei de ponderi și biasuri, fără bibliotecă.",
   "lab.nn.hint": "Dă clic pe pânză pentru a adăuga un punct din clasa A; Shift-clic adaugă clasa B. Rețeaua continuă antrenamentul pe ce există.",
   "lab.nn.pattern": "Model",
   "lab.nn.xor": "XOR",
