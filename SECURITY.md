@@ -29,7 +29,7 @@ script. That removes whole classes of risk rather than mitigating them.
 | DDoS / resource exhaustion | Reduced | Vercel edge absorbs volume; per-IP throttle (5 / 10 min), 8 KB body cap checked before parsing, bounded in-memory limiter, no heavy compute in the function. |
 | API abuse / broken access control | Low | One public endpoint, no object ids, no user records, no enumeration surface, no CORS. |
 | Password / credential attacks, session hijacking | Not applicable | No accounts and no sessions on the site. Repository access uses 2FA and short-lived GitHub tokens. |
-| Supply chain | Monitored | Committed lockfile, `npm ci`, Dependabot, `npm audit --omit=dev` in CI, one Python dependency (FastAPI), pinned major ranges, no postinstall scripts in direct dependencies. |
+| Supply chain | Monitored | Committed lockfile, `npm ci`, Dependabot, `npm audit --omit=dev` in CI, one Python dependency (FastAPI), pinned major ranges, no postinstall scripts in direct dependencies, GitHub Actions pinned to full commit SHAs. |
 | Secrets | Prevented | Server-side env vars only; `.env*` ignored; nothing secret is referenced from `src/`; the API never echoes configuration. |
 | Phishing / BEC / deepfakes | Out of code scope | The site collects no credentials, sends no bulk mail, and the only outbound mail is the contact form with `reply_to` set to the sender. |
 | Malware / drive-by / cryptojacking | Low | No ads, no third-party embeds, no remote scripts, no miners; the only downloads are the CV PDF and the vCard. |

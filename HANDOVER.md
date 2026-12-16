@@ -4,7 +4,7 @@
 **Project root:** `D:\CV Website Instinct`
 **Live:** https://george-ekramy-portfolio.vercel.app
 **Entry point:** `src/main.jsx` → `src/Portfolio.jsx`
-**Status:** 193 web tests (12 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
+**Status:** 194 web tests (12 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
 
 This document is for whoever maintains the site next. `README.md` covers setup and usage; this file records the architecture, the decisions that are easy to undo by accident, and the operational details.
 
@@ -109,7 +109,7 @@ Calm mode (`html[data-fx='0']`) changes the presentation only: the playground ru
 - **CSP:** one hashed inline script (pre-paint theme). Any edit to it changes the hash; update `vercel.json` and `public/_headers`. `style-src 'unsafe-inline'` remains because React writes inline styles.
 - **Contact endpoint:** JSON-only (`415` otherwise), 8 KB body cap, Origin allowlist (`403` otherwise), per-IP throttle, field-name-only 422s, no user input echoed, optional Resend delivery. Without `RESEND_API_KEY`/`CONTACT_TO` it returns `503` and the page falls back to mailto. Secrets live in Vercel env vars, never in the repo.
 - **No HTML injection surface:** no `dangerouslySetInnerHTML`; the assistant renders text nodes.
-- **Dependencies:** `npm audit --omit=dev --audit-level=high` runs in CI and is currently clean. Fonts are packages, not remote requests.
+- **Dependencies:** `npm audit --omit=dev --audit-level=high` runs in CI and is currently clean. Fonts are packages, not remote requests. GitHub Actions are pinned to full commit SHAs with version comments, and `tests/content.test.js` fails on a mutable tag.
 - **Out of scope, documented in SECURITY.md:** phishing/BEC, malware on the visitor's device, DNS takeover, SIM swap, insider access, IoT, cryptojacking, and volumetric DDoS beyond the platform's own protection.
 - **Branch and repo hygiene:** feature branches + PRs, CI required, production deploys from `main`.
 
@@ -138,7 +138,7 @@ Calm mode (`html[data-fx='0']`) changes the presentation only: the playground ru
 
 ## 9. Verification
 
-- `npm test` — 193 tests across 12 files: locales/parity, content/CV parity and doc guards, metadata/sitemap, i18n, theme, motion, contact form, assistant (27), assistant coverage, design rules, lab logic (25), lab components (18).
+- `npm test` — 194 tests across 12 files: locales/parity, content/CV parity and doc/CI guards, metadata/sitemap, i18n, theme, motion, contact form, assistant (27), assistant coverage, design rules, lab logic (25), lab components (18).
 - `pytest tests/test_api.py` — 28 endpoint tests (CORS, content type, size cap, validation, delivery fallback, headers).
 - `npm run build` — Vite build; `dist/` is ignored by git and rebuilt by Vercel.
 - Browser harnesses (headless Chrome over CDP, kept outside the repo): `qa-chat` (40 checks), `qa-lab` (24, including 320 px and an Arabic run), `qa-lab2` (30, covering the classifier, the cart-pole, calm mode, Arabic and 390 px), `qa-design` (17), `qa-smoke` (17), `qa-forced` (6), `qa-axe` (axe-core WCAG 2.2 AA over eight views: 0 violations, incomplete contrast resolved analytically) and a print-emulation probe. They run against a static server of `dist/` with the production CSP.
