@@ -1,4 +1,5 @@
 ﻿import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import {
   CERTIFICATIONS,
@@ -12,6 +13,7 @@ import {
   SPOKEN,
 } from '../src/data.js'
 import { range } from '../src/lib/format.js'
+import { buildServiceWorker } from '../scripts/build-sw.mjs'
 import en from '../src/locales/en.json'
 
 const has = (key) => typeof en[key] === 'string' && en[key].trim().length > 0
@@ -234,5 +236,41 @@ describe('CV content coverage', () => {
       }
     }
     expect(uses).toBeGreaterThanOrEqual(4)
+  })
+
+  it('generates a service worker that precaches the built shell under a content version', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sw-build-'))
+    try {
+      fs.mkdirSync(path.join(tmp, 'assets'))
+      fs.writeFileSync(path.join(tmp, 'index.html'), '<!doctype html><title>v1</title>')
+      fs.writeFileSync(path.join(tmp, 'assets', 'app-abc123.js'), 'console.log(1)')
+      fs.writeFileSync(path.join(tmp, 'favicon.svg'), '<svg/>')
+      const first = buildServiceWorker(tmp)
+      const sw = fs.readFileSync(path.join(tmp, 'sw.js'), 'utf8')
+      expect(first.entries).toEqual(
+        expect.arrayContaining(['/index.html', '/favicon.svg', '/assets/app-abc123.js']),
+      )
+      expect(sw).toContain(`portfolio-${first.version}`)
+      expect(sw).toContain("url.pathname.startsWith('/api/')")
+      expect(sw).toContain("request.mode === 'navigate'")
+      expect(sw).not.toContain('skipWaiting')
+      const pkg = JSON.parse(fs.readFileSync(root('package.json'), 'utf8'))
+      expect(pkg.scripts.build).toContain('scripts/build-sw.mjs')
+      fs.writeFileSync(path.join(tmp, 'index.html'), '<!doctype html><title>v2</title>')
+      const second = buildServiceWorker(tmp)
+      expect(second.version).not.toBe(first.version)
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true })
+    }
+  })
+
+  it('serves the service worker with revalidation instead of immutable caching', () => {
+    const vercel = JSON.parse(fs.readFileSync(root('vercel.json'), 'utf8'))
+    const rule = vercel.headers.find((h) => h.source === '/sw.js')
+    expect(rule, 'vercel.json /sw.js rule').toBeTruthy()
+    const cache = rule.headers.find((h) => h.key === 'Cache-Control')
+    expect(cache.value).toBe('public, max-age=0, must-revalidate')
+    const netlify = fs.readFileSync(root('public/_headers'), 'utf8')
+    expect(netlify).toMatch(/\/sw\.js\r?\n\s+Cache-Control: public, max-age=0, must-revalidate/)
   })
 })

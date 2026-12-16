@@ -1,5 +1,26 @@
 # Changelog
 
+## The page actually works offline (16 Dec 2026)
+
+- **A claim without a service worker.** README said "the page works offline after the first
+  load", but no worker existed: in headless Chrome a production load followed by an offline
+  reload returned `net::ERR_INTERNET_DISCONNECTED`. Now `npm run build` ends with
+  `scripts/build-sw.mjs`, which writes `dist/sw.js` from a content hash of the precached shell
+  (`index.html`, icons, manifest, every `assets/*` file), and `src/main.jsx` registers it in
+  production only.
+- **Same-origin, current, and honest about `/api/`.** Navigations are network-first with a
+  cached `index.html` fallback, other same-origin GETs are cache-first and fill the cache on
+  demand, and `/api/` or cross-origin requests are never intercepted. Old `portfolio-*` caches
+  are deleted on activate, and `/sw.js` revalidates (`max-age=0, must-revalidate`) in both
+  `vercel.json` and `public/_headers`.
+- **Guards:** `tests/content.test.js` checks the generated worker (precache list, content-hash
+  version changes with content, no `/api/` interception, no `skipWaiting`) and the `/sw.js`
+  cache header. 196 web tests across 12 files.
+- **Verified:** built site served with the production CSP in headless Chrome registers the
+  worker, precaches 58 files, and after going offline renders the hero, 9 sections, five Lab
+  panels and the assistant from cache with 0 failed requests and 0 console errors; 28 API tests
+  pass and the new bundle is `index-kc_FuyyG.js`.
+
 ## GitHub Actions pinned to commit SHAs (16 Dec 2026)
 
 - **Mutable tags in CI.** `actions/checkout@v7`, `actions/setup-node@v7`, `actions/setup-python@v7`
