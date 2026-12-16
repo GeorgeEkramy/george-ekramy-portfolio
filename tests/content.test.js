@@ -1,4 +1,5 @@
-﻿import fs from 'node:fs'
+﻿import { createHash } from 'node:crypto'
+import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import {
@@ -136,6 +137,53 @@ describe('CV content coverage', () => {
     const asVercel = (source) => (source.endsWith('/*') ? `${source.slice(0, -1)}(.*)` : source)
     expect([...netlify.keys()].map(asVercel).sort()).toEqual([...vercel.keys()].sort())
     for (const [source, value] of netlify) expect(vercel.get(asVercel(source)), source).toBe(value)
+  })
+
+  it('pins the CSP hash and the security headers to the same values in both header files', () => {
+    // Browsers normalise CRLF to LF before hashing the inline script, so hash the same text they do.
+    const html = fs.readFileSync(root('index.html'), 'utf8').replace(/\r\n/g, '\n')
+    const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+    expect(inline, 'exactly one inline script').toHaveLength(1)
+    const hash = `sha256-${createHash('sha256').update(inline[0][1]).digest('base64')}`
+
+    const netlify = new Map()
+    let source = null
+    for (const line of fs.readFileSync(root('public/_headers'), 'utf8').split(/\r?\n/)) {
+      if (!line.trim() || line.trim().startsWith('#')) continue
+      if (!line.startsWith(' ')) {
+        source = line.trim()
+        netlify.set(source, new Map())
+        continue
+      }
+      const split = line.indexOf(':')
+      netlify.get(source).set(line.slice(0, split).trim().toLowerCase(), line.slice(split + 1).trim())
+    }
+    const netlifyAll = netlify.get('/*')
+    expect(netlifyAll, 'public/_headers /* block').toBeTruthy()
+
+    const vercelAll = JSON.parse(fs.readFileSync(root('vercel.json'), 'utf8')).headers.find(
+      (h) => h.source === '/(.*)',
+    )
+    expect(vercelAll, 'vercel.json /(.*) block').toBeTruthy()
+    const vercel = new Map(vercelAll.headers.map((h) => [h.key.toLowerCase(), h.value]))
+
+    const security = [
+      'content-security-policy',
+      'x-content-type-options',
+      'x-frame-options',
+      'referrer-policy',
+      'permissions-policy',
+      'cross-origin-opener-policy',
+      'strict-transport-security',
+    ]
+    for (const key of security) {
+      expect(netlifyAll.get(key), `public/_headers ${key}`).toBeTruthy()
+      expect(vercel.get(key), `vercel.json ${key}`).toBeTruthy()
+      expect(netlifyAll.get(key), key).toBe(vercel.get(key))
+    }
+    for (const csp of [netlifyAll.get('content-security-policy'), vercel.get('content-security-policy')]) {
+      expect(csp).toContain(`script-src 'self' '${hash}'`)
+    }
   })
 
   it('pins the API Python version to the one CI tests', () => {
