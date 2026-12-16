@@ -4,7 +4,7 @@
 **Project root:** `D:\CV Website Instinct`
 **Live:** https://george-ekramy-portfolio.vercel.app
 **Entry point:** `src/main.jsx` → `src/Portfolio.jsx`
-**Status:** 197 web tests (12 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
+**Status:** 201 web tests (13 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
 
 This document is for whoever maintains the site next. `README.md` covers setup and usage; this file records the architecture, the decisions that are easy to undo by accident, and the operational details.
 
@@ -27,9 +27,10 @@ index.html                 canonical/OG/Twitter, Person JSON-LD, hashed pre-pain
 site.config.json           the public origin/title/description (single source)
 scripts/set-url.mjs        rewrites canonical/OG/sitemap/robots from site.config.json, atomically
 scripts/make-og.mjs        captures the 1200 x 630 share card from the built page
-scripts/build-sw.mjs       writes dist/sw.js, precaching the built shell for offline use
+scripts/build-sw.mjs       writes dist/sw.js, precaching the built shell, CV PDF and vCard for offline use
 public/                    CV PDF, vCard, sitemap.xml, robots.txt, manifest, icons, og-image.png, _headers
 src/Portfolio.jsx          the page shell: header, rail, progress, sections, lazy assistant
+src/offline-downloads.js   offline <a download> clicks served from the worker cache as a blob
 src/components/*.jsx       one file per section, plus Header/Footer/ToTop/MotionToggle
 src/components/ui/*.jsx    SectionHead, Counter, Words, ProjectArt, Chips, ThemeGlyph, CopyButton
 src/lab/                   random.js, match.js, classify.js, neural.js, signal.js, rl.js
@@ -39,7 +40,7 @@ src/data.js                language-independent content
 src/i18n.jsx               t(), detection, switcher state, RTL
 src/locales/*.json         29 files × 221 keys
 src/index.css              tokens, themes, layout, motion, print, forced colours
-tests/                     Vitest suites (12 files) + tests/test_api.py
+tests/                     Vitest suites (13 files) + tests/test_api.py
 .github/workflows/ci.yml   web tests + build, API tests, production audit
 ```
 
@@ -120,8 +121,8 @@ Calm mode (`html[data-fx='0']`) changes the presentation only: the playground ru
 
 - **Vercel** builds the repo (Vite preset, `npm run build`, output `dist`, Node 24) and serves the FastAPI function through the `/api/(.*)` rewrite.
 - **Python runtime:** `.python-version` pins `3.12`, the version CI tests. Unpinned, Vercel falls back to its platform default, which it warns will change; `tests/content.test.js` fails if the pin and `ci.yml` disagree.
-- **Headers** exist twice: `vercel.json` for Vercel, `public/_headers` for Netlify/Cloudflare. `tests/content.test.js` fails if the Cache-Control rules drift.
-- **Offline shell:** `npm run build` ends with `scripts/build-sw.mjs`, which writes `dist/sw.js` with a content-hash cache name and the built shell (`index.html`, icons, manifest, every `assets/*` file). `src/main.jsx` registers it in production only. Navigations are network-first with a cached `index.html` fallback; other same-origin GETs are cache-first and fill the cache on demand; `/api/` and cross-origin requests are never intercepted. Old `portfolio-*` caches are deleted on activate, and `/sw.js` revalidates (`max-age=0, must-revalidate`) in both header files.
+- **Headers** exist twice: `vercel.json` for Vercel, `public/_headers` for Netlify/Cloudflare. `tests/content.test.js` fails if the Cache-Control rules, the CSP hash or any security header drifts.
+- **Offline shell:** `npm run build` ends with `scripts/build-sw.mjs`, which writes `dist/sw.js` with a content-hash cache name and the built shell (`index.html`, icons, manifest, every `assets/*` file, the CV PDF and the vCard: 60 files). `src/main.jsx` registers it in production only. Navigations are network-first, but only `/` and `/index.html` refresh the cached page; a `<a download>` click is also a navigation and no longer overwrites `index.html` with a PDF. Offline navigations fall back to the exact cached file or `index.html`; other same-origin GETs are cache-first and fill the cache on demand; `/api/` and cross-origin requests are never intercepted. Chrome's download manager does not route downloads through the worker, so `src/offline-downloads.js` intercepts same-origin `<a download>` clicks when `navigator.onLine` is false and saves the cached bytes as a blob with the original filename; online clicks keep the native download. Old `portfolio-*` caches are deleted on activate, and `/sw.js` revalidates (`max-age=0, must-revalidate`) in both header files.
 - **Changing the domain:** edit `site.config.json` (or run `npm run site:url -- https://new-origin`) and commit; the script updates canonical, OG, sitemap and robots atomically. Re-run the meta tests; they compare the four files and the share image's real dimensions.
 - **Environment variables:** `RESEND_API_KEY`, `CONTACT_TO` (optional), documented in `.env.example`.
 - **After deploy:** check `/api/health`, a cross-origin POST (403), `text/plain` (415), invalid JSON (422), the CSP console, and that the CV/vCard/icons all return 200.
@@ -140,10 +141,10 @@ Calm mode (`html[data-fx='0']`) changes the presentation only: the playground ru
 
 ## 9. Verification
 
-- `npm test` — 197 tests across 12 files: locales/parity, content/CV parity and doc/CI/offline-worker/CSP guards, metadata/sitemap, i18n, theme, motion, contact form, assistant (27), assistant coverage, design rules, lab logic (25), lab components (18).
+- `npm test` — 201 tests across 13 files: locales/parity, content/CV parity and doc/CI/offline-worker/CSP guards, metadata/sitemap, i18n, theme, motion, contact form, assistant (27), assistant coverage, design rules, offline downloads (3), lab logic (25), lab components (18).
 - `pytest tests/test_api.py` — 28 endpoint tests (CORS, content type, size cap, validation, delivery fallback, headers).
 - `npm run build` — Vite build followed by `scripts/build-sw.mjs` (writes `dist/sw.js`); `dist/` is ignored by git and rebuilt by Vercel.
-- Offline probe (headless Chrome over CDP with the production CSP): the page registers `/sw.js`, activates a controller and precaches 58 files; after emulating offline and reloading, the hero, 9 sections, five Lab panels and the assistant render from cache with 0 failed requests and 0 console errors; back online the reload is clean.
+- Offline probe (headless Chrome over CDP with the production CSP): the page registers `/sw.js`, activates a controller and precaches 60 files including the CV PDF and vCard; after going offline and reloading, the hero, 9 sections, five Lab panels and the assistant render from cache with 0 failed requests and 0 console errors; while offline, clicking Download CV saves the 126,610-byte PDF and clicking Save contact saves the 386-byte vCard intact, online downloads still use the native path, and back online the reload is clean.
 - Browser harnesses (headless Chrome over CDP, kept outside the repo): `qa-chat` (40 checks), `qa-lab` (24, including 320 px and an Arabic run), `qa-lab2` (30, covering the classifier, the cart-pole, calm mode, Arabic and 390 px), `qa-design` (17), `qa-smoke` (17), `qa-forced` (6), `qa-axe` (axe-core WCAG 2.2 AA over eight views: 0 violations, incomplete contrast resolved analytically) and a print-emulation probe. They run against a static server of `dist/` with the production CSP.
 - Manual spot checks that automation does not cover: real screen readers, native review of machine-written locales, and a link card debugger for the share image.
 
@@ -152,7 +153,7 @@ Calm mode (`html[data-fx='0']`) changes the presentation only: the playground ru
 ## 10. Open decisions already made (do not silently reverse)
 
 - No database and no CMS: content is code, reviewed in PRs.
-- The page is offline-capable on purpose: a generated, same-origin-only service worker precaches the built shell. It never intercepts `/api/`, so no API response is cached.
+- The page is offline-capable on purpose: a generated, same-origin-only service worker precaches the built shell, the CV PDF and the vCard, so the page, its assistant and its two downloads work offline. It never intercepts `/api/`, so no API response is cached.
 - No analytics, cookies or third-party scripts.
 - The assistant is on-device and offline; a hosted LLM was considered and rejected (privacy, cost, latency, and a CV does not need one).
 - The lab ships no model. An in-browser LLM, an ONNX/Transformers.js blob or a speech-to-text widget needs 25 MB to 1 GB, which would break the CSP (`connect-src 'self'`), the offline promise and the mobile budget, and could not be verified from this environment. The five tools do their arithmetic in front of the visitor instead; a canned transcript would be worse than no demo.

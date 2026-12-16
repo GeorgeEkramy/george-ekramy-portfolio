@@ -1,5 +1,29 @@
 # Changelog
 
+## CV and vCard downloads now work offline (16 Dec 2026)
+
+- **The worker skipped the two downloads.** `dist/sw.js` precached the page, icons, manifest and
+  `assets/*`, but not `George_Ekramy_CV.pdf` or `george-ekramy.vcf`, so Download CV and Save
+  contact failed offline. Both are now in the worker's core precache list (60 files).
+- **A download click no longer poisons the cached page.** A `<a download>` click arrives as a
+  navigation; the network-first handler was caching every successful navigation under
+  `/index.html`, so an online CV click replaced the offline page with the PDF. Only `/` and
+  `/index.html` refresh the cached shell now, and offline navigations fall back to the exact
+  cached file before the page fallback.
+- **Chrome's download manager bypasses service workers.** Even with the PDF cached, an
+  offline click never reached the worker (verified over CDP). `src/offline-downloads.js` now
+  intercepts same-origin `<a download>` clicks when `navigator.onLine` is false and saves the
+  cached bytes as a blob with the original filename; online clicks keep the native download.
+- **Guards:** the service-worker test now requires the CV and vCard in the precache list, a new
+  simulation test in `tests/content.test.js` drives the generated worker online and offline
+  (download navigation does not replace `index.html`; cached PDF/vCard served offline; `/api/`
+  untouched), and `tests/offline-downloads.test.js` covers the click handler. 201 web tests
+  across 13 files and 28 API tests pass.
+- **Verified:** built site with the production CSP in headless Chrome, real offline emulation:
+  reload renders from cache; offline Download CV saves the 126,610-byte PDF and Save contact
+  saves the 386-byte vCard intact; online clicks still complete natively; 0 failed requests and
+  0 console errors. Bundle `index-D5vaVTET.js`.
+
 ## The CSP hash cannot silently drift (16 Dec 2026)
 
 - **The documented hash command was wrong on Windows.** `README.md` and `public/_headers`

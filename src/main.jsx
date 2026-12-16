@@ -8,6 +8,7 @@ import '@fontsource/instrument-serif/latin-ext-400-italic.css'
 import './index.css'
 import { I18nProvider } from './i18n.jsx'
 import Portfolio from './Portfolio.jsx'
+import { installOfflineDownloads } from './offline-downloads.js'
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -17,7 +18,10 @@ createRoot(document.getElementById('root')).render(
   </React.StrictMode>,
 )
 
-// Production only: the worker precaches the built shell so the page opens offline.
+// Production only: the worker precaches the built shell so the page opens offline,
+// and offline download clicks are served from that cache because Chrome's download
+// manager does not route <a download> through the worker.
+if (import.meta.env.PROD) installOfflineDownloads()
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {})

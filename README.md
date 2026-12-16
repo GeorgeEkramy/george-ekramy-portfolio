@@ -6,7 +6,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 **[george-ekramy-portfolio.vercel.app](https://george-ekramy-portfolio.vercel.app)**
 
 [![CI](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-197%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
+[![tests](https://img.shields.io/badge/tests-201%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
@@ -21,7 +21,7 @@ Python function for the only thing a static site cannot do.
 
 - **Static by default.** Vite 6 + React 19, plain CSS, self-hosted fonts, `lucide-react` icons.
   The deployed site is `dist/` plus one FastAPI function. A generated service worker precaches
-  the shell, so the page opens offline after a first visit. No database.
+  the shell and the CV PDF/vCard, so the page and its downloads work offline after a first visit. No database.
 - **Three spoken languages, 29 interface languages.** The CV itself is Arabic (native), English
   (full professional) and German (A1), matching the PDF, the page and the JSON-LD. The interface
   adds 26 more locales, including four right-to-left ones.
@@ -50,7 +50,7 @@ cd george-ekramy-portfolio
 npm ci
 
 npm run dev        # http://localhost:5173
-npm test           # 197 web tests (Vitest + jsdom)
+npm test           # 201 web tests (Vitest + jsdom)
 npm run build      # dist/
 npm run preview    # serve dist/ at http://localhost:4173
 
@@ -66,7 +66,7 @@ python -m pytest tests/test_api.py -q          # 28 API tests
 | `npm run dev` | Vite dev server with HMR on port 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` on port 4173 |
-| `npm test` | Vitest + jsdom, 197 tests across 12 files |
+| `npm test` | Vitest + jsdom, 201 tests across 13 files |
 | `npm run model:ar` | Rebuild `src/assistant/ar-model.json` (the Arabic repair table) |
 | `npm run site:url -- https://example.com` | Rewrite canonical, OG, sitemap and robots from one origin |
 
@@ -84,9 +84,10 @@ site.config.json             the public origin, title and description, in one pl
 scripts/set-url.mjs          rewrites canonical/OG/sitemap/robots from site.config.json (atomic, https only)
 scripts/build-ar-model.mjs   regenerates the Arabic one-edit repair table
 scripts/make-og.mjs          captures public/og-image.png from the built page (2x, downsampled to 1200 x 630)
-scripts/build-sw.mjs         writes dist/sw.js: a content-hashed precache of the built shell for offline use
+scripts/build-sw.mjs         writes dist/sw.js: a content-hashed precache of the shell, CV PDF and vCard for offline use
 public/                      public CV pdf, vCard, sitemap, robots, web manifest, icons, og-image, _headers
-src/main.jsx                 fonts + providers
+src/main.jsx                 fonts + providers; registers the worker and offline download fallback in production
+src/offline-downloads.js      saves CV/vCard clicks from the worker cache as a blob when the browser is offline
 src/Portfolio.jsx            page shell: header, section rail, sections, assistant mount
 src/components/              Header, Hero, Experience, Education, Projects, Lab, Skills, Credentials, Contact, Footer
 src/components/ui/           SectionHead, Counter, Words, ProjectArt, Chips, ThemeGlyph, CopyButton, SkipLabel
@@ -215,7 +216,7 @@ episode with learning switched off leaves the table byte-for-byte untouched.
 **What is deliberately not here.** The usual AI-portfolio demos — an in-browser LLM, a
 Transformers.js or ONNX model, a speech-to-text widget — need a weight blob of 25 MB to 1 GB.
 Shipping one would break every promise this site makes: the CSP allows no third-party connection,
-the page and its assistant work offline after the first visit (a service worker precaches the
+the page, its assistant and its CV/vCard downloads work offline after the first visit (a service worker precaches the
 same-origin shell and never caches `/api/`), mobile visits are common, and no visitor should
 download a model they did not ask for. Faking it with a canned transcript would be worse. So the lab
 does its arithmetic in front of you, with a few hundred weights and a seeded generator.
@@ -313,9 +314,9 @@ Python 3.12). Both must pass before a merge.
 ## Testing and QA
 
 ```text
-npm test                    197 tests / 12 files   locales, i18n, theme, motion, contact, content,
-                                                   assistant, assistant coverage, design, metadata,
-                                                   lab logic, lab components
+npm test                    201 tests / 13 files   locales, i18n, theme, motion, contact, content,
+                                                   assistant, assistant coverage, design, offline downloads,
+                                                   metadata, lab logic, lab components
 pytest tests/test_api.py     28 tests              CORS, content type, size cap, validation,
                                                    delivery fallback, headers
 npm audit --omit=dev --audit-level=high            0 vulnerabilities
