@@ -4,7 +4,7 @@
 **Project root:** `D:\CV Website Instinct`
 **Live:** https://george-ekramy-portfolio.vercel.app
 **Entry point:** `src/main.jsx` → `src/Portfolio.jsx`
-**Status:** 209 web tests (13 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
+**Status:** 212 web tests (14 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
 
 This document is for whoever maintains the site next. `README.md` covers setup and usage; this file records the architecture, the decisions that are easy to undo by accident, and the operational details.
 
@@ -42,7 +42,7 @@ src/data.js                language-independent content
 src/i18n.jsx               t(), detection, switcher state, RTL
 src/locales/*.json         29 files × 221 keys
 src/index.css              tokens, themes, layout, motion, print, forced colours
-tests/                     Vitest suites (13 files) + tests/test_api.py
+tests/                     Vitest suites (14 files) + tests/test_api.py
 .github/workflows/ci.yml   web tests + build, API tests, production audit
 ```
 
@@ -78,6 +78,7 @@ Decisions worth keeping:
 - **Tags are index-only.** `cv.js` gives each passage tags ("security", "KPI", "perlin") so a topic finds it without altering the quoted words. Tests assert the signature numbers and findings are still in the corpus.
 - **A named entity wins over a competing generic word.** "Live In Mars" also contains "live"; the name is the subject. See `restContent()` in `chat.js`.
 - **No network in `src/assistant/`.** A test fails on `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` or `sendBeacon` in that folder. The transcript is memory-only and resets on a language change.
+- **A language change cancels a pending answer.** `ChatPanel` schedules answers on a 320 ms timer whose closure holds the old `t` and assistant; the language-change effect must clear that timer before resetting the greeting and busy state, or the old answer lands in the new transcript. `tests/chat-ui.test.jsx` covers opening, the delayed answer, Escape focus restore, Start over and this cancellation.
 
 ---
 
@@ -144,7 +145,7 @@ Calm mode (`html[data-fx='0']`) changes the presentation only: the playground ru
 
 ## 9. Verification
 
-- `npm test` — 209 tests across 13 files: locales/parity, content/CV parity and doc/CI/offline-worker/CSP guards, metadata/sitemap, i18n (15), theme, motion, contact form, assistant (27), assistant coverage, design rules, offline downloads (3), lab logic (25), lab components (18).
+- `npm test` — 212 tests across 14 files: locales/parity, content/CV parity and doc/CI/offline-worker/CSP guards, metadata/sitemap, i18n (15), theme, motion, contact form, assistant (27), assistant panel (3), assistant coverage, design rules, offline downloads (3), lab logic (25), lab components (18).
 - `pytest tests/test_api.py` — 28 endpoint tests (CORS, content type, size cap, validation, delivery fallback, headers).
 - `npm run build` — Vite build followed by `scripts/build-sw.mjs` (writes `dist/sw.js`); `dist/` is ignored by git and rebuilt by Vercel. `scripts/preload-fonts.mjs` sorts the two preload links, so two builds produce identical `dist/index.html`, `dist/sw.js` and worker cache name.
 - Offline probe (headless Chrome over CDP with the production CSP): the page registers `/sw.js`, activates a controller and precaches 60 files including the CV PDF and vCard; after going offline and reloading, the hero, 9 sections, five Lab panels and the assistant render from cache with 0 failed requests and 0 console errors; while offline, clicking Download CV saves the 126,610-byte PDF and clicking Save contact saves the 374-byte LF vCard intact, online downloads still use the native path, and back online the reload is clean.

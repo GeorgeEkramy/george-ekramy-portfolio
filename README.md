@@ -6,7 +6,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 **[george-ekramy-portfolio.vercel.app](https://george-ekramy-portfolio.vercel.app)**
 
 [![CI](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-209%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
+[![tests](https://img.shields.io/badge/tests-212%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
@@ -50,7 +50,7 @@ cd george-ekramy-portfolio
 npm ci
 
 npm run dev        # http://localhost:5173
-npm test           # 209 web tests (Vitest + jsdom)
+npm test           # 212 web tests (Vitest + jsdom)
 npm run build      # dist/
 npm run preview    # serve dist/ at http://localhost:4173
 
@@ -66,7 +66,7 @@ python -m pytest tests/test_api.py -q          # 28 API tests
 | `npm run dev` | Vite dev server with HMR on port 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` on port 4173 |
-| `npm test` | Vitest + jsdom, 209 tests across 13 files |
+| `npm test` | Vitest + jsdom, 212 tests across 14 files |
 | `npm run model:ar` | Rebuild `src/assistant/ar-model.json` (the Arabic repair table) |
 | `npm run site:url -- https://example.com` | Rewrite canonical, OG, sitemap and robots from one origin |
 
@@ -164,9 +164,11 @@ content words **and** those words must carry at least half of the question's inf
 happens to say "school". English words are lightly stemmed ("read" finds "reading") and Arabic
 words are folded to a family ("اهتماماتك" finds "الاهتمامات").
 
-The panel is lazy-loaded (`React.lazy`), keeps the transcript in memory only, and
+The panel is lazy-loaded (`React.lazy`), keeps the transcript in memory only, cancels a pending
+answer when the language changes (the timeout closure holds the old strings), and
 `tests/chat.test.js` fails if any file in `src/assistant/` calls `fetch`, `XMLHttpRequest`,
-`WebSocket`, `EventSource` or `sendBeacon`. `tests/coverage.test.js` proves the rest: every passage
+`WebSocket`, `EventSource` or `sendBeacon`. `tests/chat-ui.test.jsx` covers the panel itself:
+greeting, delayed answer, Escape restore, Start over, and a language switch mid-question. `tests/coverage.test.js` proves the rest: every passage
 is reachable from its own words, every alias resolves, all 29 locales answer, and no private claim
 (address, date of birth, registration numbers, IELTS, French, scholarship) is in the corpus.
 
@@ -317,9 +319,9 @@ Python 3.12). Both must pass before a merge.
 ## Testing and QA
 
 ```text
-npm test                    209 tests / 13 files   locales, i18n, theme, motion, contact, content,
-                                                   assistant, assistant coverage, design, offline downloads,
-                                                   metadata, lab logic, lab components
+npm test                    212 tests / 14 files   locales, i18n, theme, motion, contact, content,
+                                                   assistant, assistant panel, assistant coverage, design,
+                                                   offline downloads, metadata, lab logic, lab components
 pytest tests/test_api.py     28 tests              CORS, content type, size cap, validation,
                                                    delivery fallback, headers
 npm audit --omit=dev --audit-level=high            0 vulnerabilities
