@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import en from './locales/en.json'
 import { syncSend } from './motion.js'
 
@@ -68,31 +68,65 @@ export function detectLanguage() {
 }
 
 const I18nContext = createContext(null)
-const cache = { en }
 
-async function loadMessages(code) {
-  if (cache[code]) return cache[code]
-  const loader = loaders[`./locales/${code}.json`]
-  if (!loader) return en
-  try {
-    cache[code] = await loader()
-    return cache[code]
-  } catch {
-    return en // not cached, so a later attempt can retry (e.g. a flaky network)
+/**
+ * Lazily loaded locale messages. A failed chunk resolves to null instead of English so the
+ * provider can keep the visible language and the document metadata truthful, and a later call
+ * retries (the failure is not cached). Concurrent requests for the same locale share one import.
+ */
+export function createLocaleStore(enMessages, loaders) {
+  const cache = { en: enMessages }
+  const pending = new Map()
+  const load = (code) => {
+    if (cache[code]) return Promise.resolve(cache[code])
+    const loader = loaders[`./locales/${code}.json`]
+    if (!loader) return Promise.resolve(null)
+    if (!pending.has(code)) {
+      const request = Promise.resolve()
+        .then(loader)
+        .then((messages) => {
+          if (!messages || typeof messages !== 'object') throw new Error('invalid locale')
+          cache[code] = messages
+          return messages
+        })
+        .catch(() => null)
+        .finally(() => pending.delete(code))
+      pending.set(code, request)
+    }
+    return pending.get(code)
   }
+  return { cache, load }
 }
 
-export function I18nProvider({ children }) {
+const defaultStore = createLocaleStore(en, loaders)
+
+export function I18nProvider({ children, store = defaultStore }) {
   const [lang, setLangState] = useState(detectLanguage)
-  const [messages, setMessages] = useState(cache[lang] || en)
+  const [messages, setMessages] = useState(() => store.cache[lang] ?? en)
+  const requestId = useRef(0)
 
   useEffect(() => {
+    if (store.cache[lang]) {
+      setMessages(store.cache[lang])
+      return undefined
+    }
     let alive = true
-    loadMessages(lang).then((m) => alive && setMessages(m))
+    const id = ++requestId.current
+    store.load(lang).then((loaded) => {
+      if (!alive || id !== requestId.current) return
+      if (loaded) {
+        setMessages(loaded)
+      } else {
+        // The stored/detected chunk could not load: show English and say so in <html lang>.
+        // The stored preference is left alone so a later visit can retry.
+        setLangState('en')
+        setMessages(store.cache.en ?? en)
+      }
+    })
     return () => {
       alive = false
     }
-  }, [lang])
+  }, [lang, store])
 
   const meta = LANGUAGES.find((l) => l.code === lang) || LANGUAGES[0]
 
@@ -105,24 +139,45 @@ export function I18nProvider({ children }) {
     if (d) d.setAttribute('content', messages['meta.description'] || en['meta.description'])
   }, [lang, meta.dir, messages])
 
-  const setLang = useCallback((code) => {
-    if (!CODES.includes(code)) return
-    try {
-      localStorage.setItem(STORAGE_KEY, code)
-    } catch {
-      /* storage blocked: the choice still applies for this visit */
-    }
-    loadMessages(code).then(() => setLangState(code))
-    syncSend({ t: 'lang', v: code }) // other open tabs follow (BroadcastChannel, no network)
-  }, [])
+  const setLang = useCallback(
+    (code) => {
+      if (!CODES.includes(code)) return
+      const id = ++requestId.current
+      store.load(code).then((loaded) => {
+        if (!loaded || id !== requestId.current) return
+        try {
+          localStorage.setItem(STORAGE_KEY, code)
+        } catch {
+          /* storage blocked: the choice still applies for this visit */
+        }
+        setLangState(code)
+        setMessages(loaded)
+        syncSend({ t: 'lang', v: code }) // other open tabs follow (BroadcastChannel, no network)
+      })
+    },
+    [store],
+  )
 
   useEffect(() => {
     const onSync = (e) => {
-      if (e.detail.t === 'lang' && CODES.includes(e.detail.v)) loadMessages(e.detail.v).then(() => setLangState(e.detail.v))
+      if (e.detail.t !== 'lang' || !CODES.includes(e.detail.v)) return
+      const code = e.detail.v
+      if (store.cache[code]) {
+        requestId.current += 1
+        setLangState(code)
+        setMessages(store.cache[code])
+        return
+      }
+      const id = ++requestId.current
+      store.load(code).then((loaded) => {
+        if (!loaded || id !== requestId.current) return
+        setLangState(code)
+        setMessages(loaded)
+      })
     }
     window.addEventListener('ge:sync', onSync)
     return () => window.removeEventListener('ge:sync', onSync)
-  }, [])
+  }, [store])
 
   const t = useCallback(
     (key, vars) => {

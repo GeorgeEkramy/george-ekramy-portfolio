@@ -1,10 +1,10 @@
 # Handover — George Ekramy Portfolio
 
-**Prepared:** 15 December 2026 · **Updated:** 16 December 2026 (v1.0.1)
+**Prepared:** 15 December 2026 · **Updated:** 17 December 2026 (v1.0.1)
 **Project root:** `D:\CV Website Instinct`
 **Live:** https://george-ekramy-portfolio.vercel.app
 **Entry point:** `src/main.jsx` → `src/Portfolio.jsx`
-**Status:** 203 web tests (13 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
+**Status:** 209 web tests (13 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
 
 This document is for whoever maintains the site next. `README.md` covers setup and usage; this file records the architecture, the decisions that are easy to undo by accident, and the operational details.
 
@@ -53,7 +53,8 @@ tests/                     Vitest suites (13 files) + tests/test_api.py
 - **Sentences** are locale keys, one file per language. Nothing user-visible is built in English inside a component.
 - **Facts** (dates, organisations, project names, stacks, links) live in `src/data.js` and are not translated. Project titles, employer names, certificate names, universities and course titles stay in English on every locale on purpose; English blocks carry `lang="en"` so a screen reader switches voice.
 - **The CV is the source of truth.** `public/George_Ekramy_CV.pdf` and `docs/CV*.docx` must agree with `src/data.js` and `en.json`. The page shows Arabic (native), English (full professional) and German (A1) — the same three the PDF lists.
-- **Adding a locale:** copy `en.json`, translate all 221 keys, add the code to `LANGUAGES` in `src/i18n.jsx` (and to the RTL list if it is Arabic-script or Hebrew). `tests/locales.test.js` enforces parity, placeholders, non-empty values and the RTL list.
+- **Adding a locale:** copy `en.json`, translate all 221 keys, add the entry with its `dir` to `LANGUAGES` in `src/i18n.jsx`. `tests/locales.test.js` enforces parity, placeholders, non-empty values and that only `ar`, `ur`, `he` and `fa` are rtl.
+- **Language switches are truthful.** Locale chunks load through `createLocaleStore()` in `src/i18n.jsx`: successful chunks are cached, concurrent loads share one import, and a failed chunk resolves to `null` without caching so a later visit can retry. `I18nProvider` commits the strings, `<html lang>/<dir>`, `localStorage` and cross-tab sync only for the latest request that actually loaded; a failed stored language falls back to English as the effective language while keeping the stored preference, and a failed manual switch or sync keeps the current language. `tests/i18n.test.jsx` covers it.
 - **Adding a project:** add the object to `PROJECTS` in `src/data.js`, add `proj.<id>.blurb` and numbered bullets to every locale, and add an alias in `src/assistant/entities.js`. The assistant corpus (`cv.js`) only needs a passage if the CV says something the page does not; a topic the page never prints belongs in `CV_TOPICS` in `entities.js`, not in `data.js`.
 
 ---
@@ -143,7 +144,7 @@ Calm mode (`html[data-fx='0']`) changes the presentation only: the playground ru
 
 ## 9. Verification
 
-- `npm test` — 203 tests across 13 files: locales/parity, content/CV parity and doc/CI/offline-worker/CSP guards, metadata/sitemap, i18n, theme, motion, contact form, assistant (27), assistant coverage, design rules, offline downloads (3), lab logic (25), lab components (18).
+- `npm test` — 209 tests across 13 files: locales/parity, content/CV parity and doc/CI/offline-worker/CSP guards, metadata/sitemap, i18n (15), theme, motion, contact form, assistant (27), assistant coverage, design rules, offline downloads (3), lab logic (25), lab components (18).
 - `pytest tests/test_api.py` — 28 endpoint tests (CORS, content type, size cap, validation, delivery fallback, headers).
 - `npm run build` — Vite build followed by `scripts/build-sw.mjs` (writes `dist/sw.js`); `dist/` is ignored by git and rebuilt by Vercel. `scripts/preload-fonts.mjs` sorts the two preload links, so two builds produce identical `dist/index.html`, `dist/sw.js` and worker cache name.
 - Offline probe (headless Chrome over CDP with the production CSP): the page registers `/sw.js`, activates a controller and precaches 60 files including the CV PDF and vCard; after going offline and reloading, the hero, 9 sections, five Lab panels and the assistant render from cache with 0 failed requests and 0 console errors; while offline, clicking Download CV saves the 126,610-byte PDF and clicking Save contact saves the 374-byte LF vCard intact, online downloads still use the native path, and back online the reload is clean.
@@ -182,6 +183,6 @@ Calm mode (`html[data-fx='0']`) changes the presentation only: the playground ru
 - **Add a certificate:** `CERTIFICATIONS` in `data.js`, a locale key for any prose, an alias in `entities.js`, and a JSON-LD `hasCredential` entry in `index.html`.
 - **Change the topic vocabulary:** edit `INTENTS` in `chat.js`. Content intents are ordered before small talk so a one-word tie never resolves to "hello".
 - **Regenerate the Arabic model:** `npm run model:ar` after editing the franco/Arabic vocabulary in `nlp.js`.
-- **New section:** add the id to `ALL_SECTIONS` in `data.js` in DOM order, the component, the locale keys, the `SectionHead` index, and the nav test will pick it up.
+- **New section:** add the id to `SECTIONS` in `data.js` in DOM order, the component, the locale keys, the `SectionHead` index, and the fixed section-order assertion in `tests/content.test.js`.
 - **Add a lab tool:** put the arithmetic in its own module under `src/lab/` with no DOM and no network, seed any randomness, add the keys to `en.json` and the 28 siblings (`tests/locales.test.js` enforces parity and placeholders), then a unit test beside `tests/lab.test.js` and a component smoke test beside `tests/lab-ui.test.jsx`. Every visible string must be a locale key; canvas-only output needs an `aria-hidden` canvas plus a text summary.
 - **Regenerate the share card:** `npm run build && npm run preview`, then `node scripts/make-og.mjs http://127.0.0.1:4173/` (an optional second argument picks the theme). It needs a local Chrome; set `CHROME_PATH` if it is not in the usual place. The script refuses a crop that would cut the hero lede, writes exactly 1200 x 630, and `tests/meta.test.js` re-reads the PNG header afterwards - so commit the PNG, not the harness output.
