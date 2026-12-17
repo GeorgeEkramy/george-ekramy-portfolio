@@ -16,9 +16,9 @@ Closes #
 
 <!-- Tick what you ran and paste anything that failed. -->
 
-- [ ] `npm test` (227 web tests)
+- [ ] `npm test` (229 web tests)
 - [ ] `npm run build` (clean, `dist/` matches `src/`)
-- [ ] `python -m pytest tests/test_api.py -q` (31 API tests)
+- [ ] `python -m pytest tests/test_api.py -q` (32 API tests)
 - [ ] `npm audit --omit=dev --audit-level=high` (0 vulnerabilities)
 - [ ] Browser check at 320, 390, 768 and 1440 px in both themes, plus one RTL locale
 - [ ] Assistant still makes no network request (DevTools network panel)

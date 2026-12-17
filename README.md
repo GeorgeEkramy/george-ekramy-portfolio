@@ -6,7 +6,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 **[george-ekramy-portfolio.vercel.app](https://george-ekramy-portfolio.vercel.app)**
 
 [![CI](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-227%20web%20%C2%B7%2031%20API-brightgreen)](#testing-and-qa)
+[![tests](https://img.shields.io/badge/tests-229%20web%20%C2%B7%2032%20API-brightgreen)](#testing-and-qa)
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
@@ -50,13 +50,13 @@ cd george-ekramy-portfolio
 npm ci
 
 npm run dev        # http://localhost:5173
-npm test           # 227 web tests (Vitest + jsdom)
+npm test           # 229 web tests (Vitest + jsdom)
 npm run build      # dist/
 npm run preview    # serve dist/ at http://localhost:4173
 
 python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
-python -m pytest tests/test_api.py -q          # 31 API tests
+python -m pytest tests/test_api.py -q          # 32 API tests
 ```
 
 ## Scripts
@@ -66,7 +66,7 @@ python -m pytest tests/test_api.py -q          # 31 API tests
 | `npm run dev` | Vite dev server with HMR on port 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` on port 4173 |
-| `npm test` | Vitest + jsdom, 227 tests across 14 files |
+| `npm test` | Vitest + jsdom, 229 tests across 14 files |
 | `npm run model:ar` | Rebuild `src/assistant/ar-model.json` (the Arabic repair table) |
 | `npm run site:url -- https://example.com` | Rewrite canonical, OG, sitemap and robots from one origin |
 
@@ -267,7 +267,7 @@ pretends to have sent something it did not. The form note and button state both 
 languages: direct delivery when the mail service is available, a draft in the visitor's own app
 otherwise, with no message content stored on the site. The browser mirrors the endpoint's length,
 email-shape and control-character rules before posting, maps a 422 back to its field errors (and a
-413 to the message limit) instead of opening a draft, and sends CRLF messages as LF. The browser guard and the endpoint share the same 5-per-10-minute throttle (`CONTACT_RATE_LIMIT` defaults to 5, `RATE_WINDOW` is 600 s), so a server 429 and the form copy agree on the window. Field errors are stored as keys and rendered through the active locale, so they re-translate when the visitor switches language, and the error summary clears once editing fixes the last invalid field. `.env.example` documents every variable, including
+413 to the message limit) instead of opening a draft, and sends CRLF messages as LF. The browser guard and the endpoint share the same 5-per-10-minute throttle (`CONTACT_RATE_LIMIT` defaults to 5, `RATE_WINDOW` is 600 s), so a server 429 and the form copy agree on the window. Field errors are stored as keys and rendered through the active locale, so they re-translate when the visitor switches language, and the error summary clears once editing fixes the last invalid field. Length and email-shape checks count Unicode code points, matching the API for emoji and other astral characters. `.env.example` documents every variable, including
 `CONTACT_FROM`, `ALLOWED_ORIGINS` and `CONTACT_RATE_LIMIT`; all are server-side only and must not
 carry a `VITE_` prefix.
 
@@ -325,10 +325,10 @@ Python 3.12). Both must pass before a merge.
 ## Testing and QA
 
 ```text
-npm test                    227 tests / 14 files   locales, i18n, theme, motion, contact, content,
+npm test                    229 tests / 14 files   locales, i18n, theme, motion, contact, content,
                                                    assistant, assistant panel, assistant coverage, design,
                                                    offline downloads, metadata, lab logic, lab components
-pytest tests/test_api.py     31 tests              CORS, content type, size cap, validation,
+pytest tests/test_api.py     32 tests              CORS, content type, size cap, validation,
                                                    delivery fallback, headers
 npm audit --omit=dev --audit-level=high            0 vulnerabilities
 ```
