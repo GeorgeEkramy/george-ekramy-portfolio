@@ -1,17 +1,37 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { render } from '@testing-library/react'
+import { render, fireEvent } from '@testing-library/react'
 import { I18nProvider } from '../src/i18n.jsx'
 import { Hero } from '../src/components/Hero.jsx'
-import { PROJECTS, SKILL_GROUPS } from '../src/data.js'
+import { MotionToggle } from '../src/components/MotionToggle.jsx'
+import { CERTIFICATIONS, PROJECTS, SKILL_GROUPS, SPOKEN } from '../src/data.js'
+import { setMotionOff } from '../src/motion.js'
 
 const css = fs.readFileSync(path.resolve(__dirname, '../src/index.css'), 'utf8')
 const main = fs.readFileSync(path.resolve(__dirname, '../src/main.jsx'), 'utf8')
 const hero = fs.readFileSync(path.resolve(__dirname, '../src/components/Hero.jsx'), 'utf8')
 
+const finalCounters = () =>
+  [PROJECTS.length, CERTIFICATIONS.length, SPOKEN.length].map((n) => n.toLocaleString('en'))
+
+const deferIntersection = () => {
+  const had = 'IntersectionObserver' in window
+  const previous = window.IntersectionObserver
+  window.IntersectionObserver = class Deferred {
+    observe() {}
+    disconnect() {}
+  }
+  return () => {
+    if (had) window.IntersectionObserver = previous
+    else delete window.IntersectionObserver
+  }
+}
+
 beforeEach(() => {
   localStorage.clear()
   document.documentElement.lang = 'en'
+  setMotionOff(false)
+  delete document.documentElement.dataset.fx
 })
 
 describe('editorial ticker', () => {
@@ -65,5 +85,55 @@ describe('type refresh', () => {
     expect(css).toMatch(/html\[data-fx='0'\] \.ticker-track/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.ticker-track/)
     expect(css).toMatch(/@media print \{[\s\S]*?\.ticker \{\s*display: none/)
+  })
+})
+
+describe('calm counters', () => {
+  const values = (container) => [...container.querySelectorAll('.counter b')].map((b) => b.textContent)
+
+  it('snap when the Reduce motion control is switched on and do not replay on resume', () => {
+    const restore = deferIntersection()
+    try {
+      const { container } = render(
+        <I18nProvider>
+          <MotionToggle />
+          <Hero />
+        </I18nProvider>,
+      )
+      expect(values(container)).toEqual(['0', '0', '0'])
+      const toggle = container.querySelector('.motion-toggle')
+      fireEvent.click(toggle)
+      expect(toggle.getAttribute('aria-pressed')).toBe('true')
+      expect(values(container)).toEqual(finalCounters())
+      fireEvent.click(toggle)
+      expect(toggle.getAttribute('aria-pressed')).toBe('false')
+      expect(values(container)).toEqual(finalCounters())
+    } finally {
+      restore()
+    }
+  })
+
+  it('show their final values at mount when the OS prefers reduced motion', () => {
+    const restore = deferIntersection()
+    const hadMatch = 'matchMedia' in window
+    const previousMatch = window.matchMedia
+    window.matchMedia = (query) => ({
+      matches: query.includes('prefers-reduced-motion'),
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+    })
+    try {
+      const { container } = render(
+        <I18nProvider>
+          <Hero />
+        </I18nProvider>,
+      )
+      expect(values(container)).toEqual(finalCounters())
+    } finally {
+      if (hadMatch) window.matchMedia = previousMatch
+      else delete window.matchMedia
+      restore()
+    }
   })
 })
