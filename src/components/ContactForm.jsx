@@ -10,9 +10,28 @@ export const CONTACT_LIMITS = Object.freeze({ name: 80, email: 254, message: 200
 export const CONTACT_WINDOW = 10 * 60 * 1000
 const API_TIMEOUT = 8000
 // Mirrors api/index.py so the browser rejects anything the endpoint would 422.
-const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/
+// Python's len() counts code points; Array.from() does the same, unlike String#length (UTF-16 units).
+const charLength = (value) => Array.from(value).length
+const EMAIL_BAD_RE = /[\s@]/
 const SINGLE_LINE_RE = /[\x00-\x1f\x7f]/
 const MULTI_LINE_RE = /[\x00-\x08\x0b-\x0d\x0e-\x1f\x7f]/
+
+/** Code-point equivalent of the API's `^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$`. */
+function validEmailShape(value) {
+  const chars = Array.from(value)
+  const at = chars.indexOf('@')
+  if (at < 1 || at > 64 || chars.lastIndexOf('@') !== at) return false
+  if (chars.slice(0, at).some((c) => EMAIL_BAD_RE.test(c))) return false
+  const domain = chars.slice(at + 1)
+  if (domain.some((c) => EMAIL_BAD_RE.test(c))) return false
+  const lastDot = Math.min(190, domain.length - 3)
+  for (let dot = 1; dot <= lastDot; dot++) {
+    if (domain[dot] !== '.') continue
+    const suffix = domain.length - dot - 1
+    if (suffix >= 2 && suffix <= 24) return true
+  }
+  return false
+}
 
 export function readAttempts() {
   try {
@@ -66,20 +85,23 @@ export function ContactForm() {
    */
   const fieldError = (field, value) => {
     if (field === 'name') {
-      if (value.length < 2) return { key: 'form.err.name' }
+      const length = charLength(value)
+      if (length < 2) return { key: 'form.err.name' }
       if (SINGLE_LINE_RE.test(value)) return { key: 'form.err.control' }
-      if (value.length > CONTACT_LIMITS.name) return { key: 'form.err.long', vars: { max: CONTACT_LIMITS.name } }
+      if (length > CONTACT_LIMITS.name) return { key: 'form.err.long', vars: { max: CONTACT_LIMITS.name } }
       return null
     }
     if (field === 'email') {
+      const length = charLength(value)
       if (SINGLE_LINE_RE.test(value)) return { key: 'form.err.control' }
-      if (value.length > CONTACT_LIMITS.email) return { key: 'form.err.long', vars: { max: CONTACT_LIMITS.email } }
-      if (value.length < 5 || !EMAIL_RE.test(value)) return { key: 'form.err.email' }
+      if (length > CONTACT_LIMITS.email) return { key: 'form.err.long', vars: { max: CONTACT_LIMITS.email } }
+      if (length < 5 || !validEmailShape(value)) return { key: 'form.err.email' }
       return null
     }
-    if (value.length < 20) return { key: 'form.err.message' }
+    const length = charLength(value)
+    if (length < 20) return { key: 'form.err.message' }
     if (MULTI_LINE_RE.test(value)) return { key: 'form.err.control' }
-    if (value.length > CONTACT_LIMITS.message) return { key: 'form.err.long', vars: { max: CONTACT_LIMITS.message } }
+    if (length > CONTACT_LIMITS.message) return { key: 'form.err.long', vars: { max: CONTACT_LIMITS.message } }
     return null
   }
 
