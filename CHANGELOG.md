@@ -1,5 +1,25 @@
 # Changelog
 
+## Contact throttle matches the API and the copy (17 Dec 2026)
+
+- **The client and server disagreed on the contact throttle.** `ContactForm` allowed 3 attempts
+  per 15 minutes while `api/index.py` defaults to 5 per 10 minutes (`Retry-After` up to 600 s).
+  The local guard blocked the fourth message for 15 minutes even though the endpoint would have
+  accepted it, and a server 429 told the visitor to wait 15 minutes when the API window was 10.
+- **Fixed:** aligned the client guard with the API (`CONTACT_LIMIT = 5`, `CONTACT_WINDOW = 10 * 60 *
+  1000`), rewrote `form.rate` in all 29 locales from 15 to 10 minutes (including native numerals,
+  223 keys each), and updated the README, HANDOVER, ACCESSIBILITY and TESTING throttle notes.
+- **Tests:** `tests/contact.test.jsx` now asserts the 5-per-10-minute client guard, the 10-minute
+  expiry and the updated copy; `tests/test_api.py` adds a test locking the default 5-per-10-minute
+  contract and `Retry-After <= 600`; `tests/content.test.js` guards the client constants, API
+  default/window, `.env.example` and all 29 `form.rate` values against drift. The suite is now 225
+  web tests across 14 files and 31 API tests.
+- **Verified:** 225 web tests across 14 files and 31 API tests pass; two consecutive builds are
+  byte-identical (`portfolio-9bb165323575271d`, bundle `index-Bq1-19g9.js`, `index.html` 8,550
+  bytes, vCard 374 bytes); local Chrome probe verified five accepted submissions, a blocked sixth
+  with the English 10-minute copy and no sixth request, and the Arabic 429 copy in RTL with zero
+  overflow and zero runtime/CSP errors; production deployed and smoke-checked.
+
 ## Contact form validation matches the API (17 Dec 2026)
 
 - **The browser and the endpoint disagreed about valid input.** The form checked only minimum
