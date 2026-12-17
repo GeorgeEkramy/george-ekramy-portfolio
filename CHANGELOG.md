@@ -1,5 +1,26 @@
 # Changelog
 
+## Contact form copy matches direct delivery and fallback (17 Dec 2026)
+
+- **The form still described the mailto-only prototype.** `ContactForm` posts to
+  `/api/contact` and shows "Message sent" when delivery is configured, falling back to a
+  mailto draft otherwise, but `form.note` in all 29 locales said nothing was sent from the
+  site, the submit button said "Compose email" and `form.rate` talked about drafts. The
+  corresponding `ACCESSIBILITY.md` rows repeated the same draft-only claim.
+- **Fixed:** rewrote `form.note`, `form.send` ("Send message") and `form.rate` in all 29
+  locale files so they describe direct delivery when the mail service is available, the
+  draft fallback otherwise, and that message content is not stored on the site. Keys and
+  placeholders are unchanged (221 keys per locale). Updated `ACCESSIBILITY.md` rows 2.2.1,
+  3.3.2, 3.3.4 and 3.3.6, and the contact notes in README and HANDOVER.
+- **Tests:** `tests/contact.test.jsx` adds a copy guard asserting the rendered note names
+  both paths, the button is "Send message" and the rate copy no longer mentions drafts. The
+  suite is now 219 tests across 14 files; the docs and doc guard agree on the new counts.
+- **Verified:** 219 web tests across 14 files and 28 API tests pass; two consecutive builds
+  are byte-identical (`portfolio-d91ad0b6489963fe`, bundle `index-DkijR02m.js`, `index.html`
+  8,550 bytes, vCard 374 bytes); local Chrome probe verified the English and Arabic RTL
+  copy, rate status, zero overflow and zero runtime/CSP errors; production deployed and
+  smoke-checked.
+
 ## Calm mode takes effect immediately (17 Dec 2026)
 
 - **The Reduce motion control only stopped CSS animations.** The hero `Counter`s read
