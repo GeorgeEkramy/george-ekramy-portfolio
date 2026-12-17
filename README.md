@@ -6,7 +6,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 **[george-ekramy-portfolio.vercel.app](https://george-ekramy-portfolio.vercel.app)**
 
 [![CI](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-202%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
+[![tests](https://img.shields.io/badge/tests-203%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
@@ -50,7 +50,7 @@ cd george-ekramy-portfolio
 npm ci
 
 npm run dev        # http://localhost:5173
-npm test           # 202 web tests (Vitest + jsdom)
+npm test           # 203 web tests (Vitest + jsdom)
 npm run build      # dist/
 npm run preview    # serve dist/ at http://localhost:4173
 
@@ -66,7 +66,7 @@ python -m pytest tests/test_api.py -q          # 28 API tests
 | `npm run dev` | Vite dev server with HMR on port 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` on port 4173 |
-| `npm test` | Vitest + jsdom, 202 tests across 13 files |
+| `npm test` | Vitest + jsdom, 203 tests across 13 files |
 | `npm run model:ar` | Rebuild `src/assistant/ar-model.json` (the Arabic repair table) |
 | `npm run site:url -- https://example.com` | Rewrite canonical, OG, sitemap and robots from one origin |
 
@@ -77,6 +77,7 @@ api/index.py                 FastAPI contact endpoint: JSON only, 8 KB cap, Orig
 requirements.txt             FastAPI runtime for that function
 requirements-dev.txt         pytest and httpx for tests/test_api.py
 .python-version              the API runtime, pinned to the version CI tests
+.gitattributes               LF line endings for text, binary marking for pdf/docx/images/fonts
 .env.example                 the server-side contact variables, empty and documented
 vercel.json                  framework, /api rewrite, CSP and security headers, asset caching
 index.html                   meta/OG/canonical, Person JSON-LD, CSP-hashed pre-paint theme script, noscript
@@ -315,7 +316,7 @@ Python 3.12). Both must pass before a merge.
 ## Testing and QA
 
 ```text
-npm test                    202 tests / 13 files   locales, i18n, theme, motion, contact, content,
+npm test                    203 tests / 13 files   locales, i18n, theme, motion, contact, content,
                                                    assistant, assistant coverage, design, offline downloads,
                                                    metadata, lab logic, lab components
 pytest tests/test_api.py     28 tests              CORS, content type, size cap, validation,

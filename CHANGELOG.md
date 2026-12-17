@@ -1,5 +1,24 @@
 # Changelog
 
+## Line endings are pinned now (17 Dec 2026)
+
+- **Windows checkouts built different bytes from production.** There was no `.gitattributes`,
+  so a Windows checkout was CRLF while the repo blobs and Linux CI/Vercel were LF.
+  `public/george-ekramy.vcf` was 386 bytes locally and 374 bytes in production, and a local
+  build of `9337094` produced worker cache `portfolio-0f9415f3e1674f45` (`index.html` 8,678
+  bytes) while production built the same commit as `portfolio-3c186d61b81d0a3f`
+  (`index.html` 8,550 bytes).
+- **Fixed:** `.gitattributes` now checks out every text file with LF (`* text=auto eol=lf`) and
+  marks pdf, docx, png, ico, jpg/jpeg, webp, gif and woff/woff2 as `binary` so Git never
+  converts them. The tracked working tree was re-checked out as LF. The earlier CRLF-safe CSP
+  hash snippet and doc guards stay as belt and braces.
+- **Guard:** `tests/content.test.js` (now 19 tests) requires the `.gitattributes` LF and binary
+  rules and asserts the served vCard is LF.
+- **Verified:** on the LF checkout, two consecutive `npm run build` runs produce byte-identical
+  `dist/index.html` and `dist/sw.js` with cache `portfolio-3c186d61b81d0a3f` and a 374-byte
+  vCard, matching production for the same commit; 203 web tests across 13 files and 28 API
+  tests pass.
+
 ## Builds are byte-identical now (16 Dec 2026)
 
 - **Font preload links swapped order between builds.** `preloadFonts` in `vite.config.js`
