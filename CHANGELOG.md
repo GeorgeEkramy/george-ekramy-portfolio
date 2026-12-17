@@ -1,5 +1,25 @@
 # Changelog
 
+## Contact form errors follow language switches and clear when fixed (17 Dec 2026)
+
+- **Two stale contact form states.** Field errors were stored as already-translated strings in
+  `ContactForm`, so after a language switch the summary followed the new language while name, email
+  and message errors stayed in the old one until the visitor edited or resubmitted. Typing cleared a
+  field error, but the "Please fix the highlighted fields" summary stayed even after the last
+  invalid field was corrected.
+- **Fixed:** field validation now returns descriptors (`{ key, vars }`, including the 422/413
+  server-error mapping) rendered through `t()` at render time. Editing away the last field error
+  clears the error summary; other statuses are untouched.
+- **Tests:** `tests/contact.test.jsx` adds two tests: errors and summary re-translate from `ar.json`
+  after a language switch, and the summary disappears once all invalid fields are fixed (35 contact
+  tests). The suite is now 227 web tests across 14 files and 31 API tests.
+- **Verified:** 227 web tests across 14 files and 31 API tests pass; two consecutive builds are
+  byte-identical (`portfolio-9d18c5223ed2a776`, bundle `index-DVrv7z-R.js`, `index.html` 8,550
+  bytes, vCard 374 bytes); local Chrome probe verified English errors re-render from Arabic in RTL
+  with zero overflow, fixing all fields clears the summary with zero API calls, and a mocked 422
+  email error re-translates after a language switch with zero runtime/CSP errors; production
+  deployed and smoke-checked.
+
 ## Contact throttle matches the API and the copy (17 Dec 2026)
 
 - **The client and server disagreed on the contact throttle.** `ContactForm` allowed 3 attempts
