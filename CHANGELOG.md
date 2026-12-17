@@ -1,5 +1,25 @@
 # Changelog
 
+## Contact form counts Unicode code points like the API (17 Dec 2026)
+
+- **The browser and the API disagreed on emoji and other astral characters.** `ContactForm` used
+  `String#length` (UTF-16 code units) while Python `len()` counts code points, and the client email
+  regex quantifiers counted UTF-16 units too. A 1-emoji name or 10-emoji message passed the browser
+  minimums and was then rejected with 422; a 41-emoji name or 1001-emoji message was rejected in
+  the browser though the API accepts it; a 33-emoji email local part was rejected only in the
+  browser.
+- **Fixed:** contact length checks use `Array.from(value).length`, and the email shape is checked
+  over code points with the same local 1–64, domain-dot 1–190 + suffix 2–24, total 5–254 rules.
+- **Tests:** `tests/contact.test.jsx` adds short astral minimum cases and an accepted 41-emoji name,
+  33-emoji local part and 1001-emoji message (37 contact tests); `tests/test_api.py` locks the
+  corresponding code-point contract and its helper now sends raw UTF-8 JSON like the browser (32
+  API tests). The suite is now 229 web tests across 14 files and 32 API tests.
+- **Verified:** 229 web tests across 14 files and 32 API tests pass; two consecutive builds are
+  byte-identical (`portfolio-14c003b3d253dc23`, bundle `index-B5jUv70V.js`, `index.html` 8,550
+  bytes, vCard 374 bytes); local Chrome probe verified astral minimums blocked with 0 requests,
+  astral inputs at the API limits posted intact, Arabic RTL errors with zero overflow, and zero
+  runtime/CSP errors; production deployed and smoke-checked.
+
 ## Contact form errors follow language switches and clear when fixed (17 Dec 2026)
 
 - **Two stale contact form states.** Field errors were stored as already-translated strings in
