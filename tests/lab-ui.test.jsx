@@ -1,5 +1,5 @@
-import { render, fireEvent, act } from '@testing-library/react'
-import { I18nProvider } from '../src/i18n.jsx'
+import { render, fireEvent, act, waitFor } from '@testing-library/react'
+import { I18nProvider, useI18n } from '../src/i18n.jsx'
 import { FitCheck } from '../src/lab/FitCheck.jsx'
 import { ClassifierSandbox } from '../src/lab/ClassifierSandbox.jsx'
 import { CartPole } from '../src/lab/CartPole.jsx'
@@ -9,13 +9,20 @@ import { Lab } from '../src/components/Lab.jsx'
 import { makeNet } from '../src/lab/neural.js'
 import { setMotionOff } from '../src/motion.js'
 import en from '../src/locales/en.json'
+import ar from '../src/locales/ar.json'
 
 const wrap = (ui) => render(<I18nProvider>{ui}</I18nProvider>)
 const button = (container, label) => [...container.querySelectorAll('button')].find((b) => b.textContent.trim() === label)
 
+function ToArabic() {
+  const { setLang } = useI18n()
+  return <button type="button" onClick={() => setLang('ar')}>to-ar</button>
+}
+
 beforeEach(() => {
   localStorage.clear()
   document.documentElement.lang = 'en'
+  document.documentElement.dir = 'ltr'
   setMotionOff(false)
   delete document.documentElement.dataset.fx
   // jsdom has no 2D context; the tools must survive that instead of throwing.
@@ -50,6 +57,29 @@ describe('role fit check', () => {
     fireEvent.click(button(container, en['lab.clear']))
     expect(container.querySelector('#fit-jd').value).toBe('')
     expect(container.querySelector('.lab-result').textContent).toBe('')
+  })
+
+  it('recomputes a checked result in the new language without losing the description', async () => {
+    const { container } = wrap(
+      <>
+        <FitCheck />
+        <ToArabic />
+      </>,
+    )
+    fireEvent.click(button(container, en['lab.sample']))
+    fireEvent.submit(container.querySelector('form'))
+    expect(container.querySelector('.fit-score strong').textContent).toBe('55%')
+    expect(container.querySelector('.fit-list a').textContent).toBe('AI & machine learning')
+
+    await act(async () => {
+      fireEvent.click(button(container, 'to-ar'))
+    })
+    await waitFor(() => expect(container.querySelector('.fit-score strong').textContent).toBe('30%'))
+    expect(container.querySelector('#fit-jd').value.length).toBeGreaterThan(100)
+    expect(container.querySelector('.fit-list a').textContent).toBe(ar['skills.ai'])
+    const gaps = [...container.querySelectorAll('.fit-gaps .chip')].map((chip) => chip.textContent)
+    expect(gaps).toContain('engineering')
+    expect(gaps).not.toContain('vision')
   })
 })
 

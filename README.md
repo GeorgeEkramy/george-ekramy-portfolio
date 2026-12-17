@@ -6,7 +6,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 **[george-ekramy-portfolio.vercel.app](https://george-ekramy-portfolio.vercel.app)**
 
 [![CI](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-245%20web%20%C2%B7%2051%20API-brightgreen)](#testing-and-qa)
+[![tests](https://img.shields.io/badge/tests-246%20web%20%C2%B7%2051%20API-brightgreen)](#testing-and-qa)
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
@@ -50,7 +50,7 @@ cd george-ekramy-portfolio
 npm ci
 
 npm run dev        # http://localhost:5173
-npm test           # 245 web tests (Vitest + jsdom)
+npm test           # 246 web tests (Vitest + jsdom)
 npm run build      # dist/
 npm run preview    # serve dist/ at http://localhost:4173
 
@@ -66,7 +66,7 @@ python -m pytest tests/test_api.py -q          # 51 API tests
 | `npm run dev` | Vite dev server with HMR on port 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` on port 4173 |
-| `npm test` | Vitest + jsdom, 245 tests across 14 files |
+| `npm test` | Vitest + jsdom, 246 tests across 14 files |
 | `npm run model:ar` | Rebuild `src/assistant/ar-model.json` (the Arabic repair table) |
 | `npm run site:url -- https://example.com` | Rewrite canonical, OG, sitemap and robots from one origin |
 
@@ -186,7 +186,9 @@ in `src/lab/`, and all of it is covered by `tests/lab.test.js` and `tests/lab-ui
   certificate; advert filler ("team player", "3 years") is dropped; every remaining term is weighted
   by inverse document frequency. The score is how much of the advert's *information* the page
   covers, followed by the documents that back it and the terms it cannot claim. Repeating a keyword
-  cannot move the score, the text never leaves memory, and the section says so.
+  cannot move the score, the text never leaves memory, and the section says so. A checked result is
+  derived from the current page corpus, so switching language re-scores the pasted description and
+  refreshes the evidence labels and gaps.
 - **Classifier** (`classify.js`). Six hundred synthetic motor readings are labelled by a known rule
   plus noise, split 480/120, and fitted with full-batch logistic regression on standardised inputs,
   in four hundred epochs, while the page loads. The three sliders are the model's inputs; the
@@ -325,7 +327,7 @@ Python 3.12). Both must pass before a merge.
 ## Testing and QA
 
 ```text
-npm test                    245 tests / 14 files   locales, i18n, theme, motion, contact, content,
+npm test                    246 tests / 14 files   locales, i18n, theme, motion, contact, content,
                                                    assistant, assistant panel, assistant coverage, design,
                                                    offline downloads, metadata, lab logic, lab components
 pytest tests/test_api.py     51 tests              CORS, content type, size cap, validation,
