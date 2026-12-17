@@ -6,7 +6,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 **[george-ekramy-portfolio.vercel.app](https://george-ekramy-portfolio.vercel.app)**
 
 [![CI](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-212%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
+[![tests](https://img.shields.io/badge/tests-218%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
@@ -50,7 +50,7 @@ cd george-ekramy-portfolio
 npm ci
 
 npm run dev        # http://localhost:5173
-npm test           # 212 web tests (Vitest + jsdom)
+npm test           # 218 web tests (Vitest + jsdom)
 npm run build      # dist/
 npm run preview    # serve dist/ at http://localhost:4173
 
@@ -66,7 +66,7 @@ python -m pytest tests/test_api.py -q          # 28 API tests
 | `npm run dev` | Vite dev server with HMR on port 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` on port 4173 |
-| `npm test` | Vitest + jsdom, 212 tests across 14 files |
+| `npm test` | Vitest + jsdom, 218 tests across 14 files |
 | `npm run model:ar` | Rebuild `src/assistant/ar-model.json` (the Arabic repair table) |
 | `npm run site:url -- https://example.com` | Rewrite canonical, OG, sitemap and robots from one origin |
 
@@ -236,12 +236,14 @@ and each canvas carries a text summary for screen readers instead of relying on 
 - Semantic landmarks, a skip link, labelled controls, visible focus, interactive targets at least
   44 px tall, and no colour-only meaning. Axe reports no WCAG A/AA violations in both themes, with
   the assistant open in the dark run; `tests/design.test.jsx` covers the design rules (ticker,
-  type, RTL) and the manual pass is recorded in [ACCESSIBILITY.md](ACCESSIBILITY.md).
+  type, RTL, calm counters) and the manual pass is recorded in [ACCESSIBILITY.md](ACCESSIBILITY.md).
 - 72-character measure, 1.6 line height, one scannable summary line per entry, numbered bullets
   and labelled chips.
-- Full motion by default; it stops with the footer's **Reduce motion** control, the OS
-  `prefers-reduced-motion` setting, or when the decoration leaves the viewport or the tab is
-  hidden. Calm mode removes movement only — the ticker stops at its start, nothing is removed.
+- Full motion by default; it stops with the footer's **Reduce motion** control (remembered
+  across visits) or the OS `prefers-reduced-motion` setting, and pauses when the decoration
+  leaves the viewport or the tab is hidden. Calm mode takes effect immediately: the ticker
+  stops at its start, the hero counters snap to their final numbers, and a running Lab loop
+  stops. Nothing is removed.
 - On paper the hero carries email, phone, LinkedIn and location, each credential's profile URL is
   printed once in Contact, and the assistant, ticker and navigator are hidden.
 
@@ -319,7 +321,7 @@ Python 3.12). Both must pass before a merge.
 ## Testing and QA
 
 ```text
-npm test                    212 tests / 14 files   locales, i18n, theme, motion, contact, content,
+npm test                    218 tests / 14 files   locales, i18n, theme, motion, contact, content,
                                                    assistant, assistant panel, assistant coverage, design,
                                                    offline downloads, metadata, lab logic, lab components
 pytest tests/test_api.py     28 tests              CORS, content type, size cap, validation,

@@ -1,22 +1,28 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n.jsx'
+import { useCalm } from '../../hooks/useMotion.js'
 
-/** Counts up to `to` once it scrolls into view (instant when motion is reduced). */
+/** Counts up to `to` once it scrolls into view (instant in calm mode, including live toggles). */
 export function Counter({ to, label }) {
   const { lang } = useI18n()
+  const calm = useCalm()
   const ref = useRef(null)
-  const [n, setN] = useState(0)
+  const [n, setN] = useState(calm ? to : 0)
+  const settled = useRef(calm)
   useEffect(() => {
     const el = ref.current
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (!el || reduce || !('IntersectionObserver' in window)) {
+    if (!el) return undefined
+    if (calm || !('IntersectionObserver' in window)) {
+      settled.current = true
       setN(to)
       return undefined
     }
+    if (settled.current) return undefined
     let raf = 0
     const io = new IntersectionObserver(([en]) => {
       if (!en.isIntersecting) return
       io.disconnect()
+      settled.current = true
       const t0 = performance.now()
       const tick = (now) => {
         // rAF's timestamp can predate the effect's t0 by a fraction of a frame; without
@@ -32,7 +38,7 @@ export function Counter({ to, label }) {
       io.disconnect()
       cancelAnimationFrame(raf)
     }
-  }, [to])
+  }, [to, calm])
   return (
     <li className="counter" ref={ref}>
       <b>{n.toLocaleString(lang)}</b>

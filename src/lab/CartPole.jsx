@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n.jsx'
+import { useCalm } from '../hooks/useMotion.js'
 import { mulberry32 } from '../lab/random.js'
 import { act, episode, makeEnv, makeQ, MAX_STEPS, step, train } from '../lab/rl.js'
 
 const BATCH = 300
 const VALIDATION = 8
 const VALIDATION_SEED = 1234
-
-/** True when the site is in calm mode, so an animation should play itself out instead. */
-const calm = () => typeof document !== 'undefined' && document.documentElement.dataset.fx === '0'
 
 /** Mean survival of the greedy policy over a fixed set of episodes, used to keep the best table. */
 function evaluate(q) {
@@ -35,6 +33,7 @@ function playOut(q, seed) {
  */
 export function CartPole() {
   const { t } = useI18n()
+  const calm = useCalm()
   const canvasRef = useRef(null)
   const wrapRef = useRef(null)
   const qRef = useRef(makeQ())
@@ -151,10 +150,14 @@ export function CartPole() {
     setRunning(false)
   }, [])
 
+  useEffect(() => {
+    if (calm && running) stop()
+  }, [calm, running, stop])
+
   const run = () => {
     cancelAnimationFrame(rafRef.current)
     const table = policy()
-    if (calm()) {
+    if (calm) {
       // No animation: play the episode out, leave the final frame and the number on screen.
       const env = playOut(table, runSeedRef.current++)
       envRef.current = env

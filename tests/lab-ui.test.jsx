@@ -7,6 +7,7 @@ import { NeuralPlayground } from '../src/lab/NeuralPlayground.jsx'
 import { DriftWatch } from '../src/lab/DriftWatch.jsx'
 import { Lab } from '../src/components/Lab.jsx'
 import { makeNet } from '../src/lab/neural.js'
+import { setMotionOff } from '../src/motion.js'
 import en from '../src/locales/en.json'
 
 const wrap = (ui) => render(<I18nProvider>{ui}</I18nProvider>)
@@ -15,6 +16,7 @@ const button = (container, label) => [...container.querySelectorAll('button')].f
 beforeEach(() => {
   localStorage.clear()
   document.documentElement.lang = 'en'
+  setMotionOff(false)
   delete document.documentElement.dataset.fx
   // jsdom has no 2D context; the tools must survive that instead of throwing.
   HTMLCanvasElement.prototype.getContext = () => null
@@ -90,6 +92,14 @@ describe('neural playground', () => {
     expect(button(container, en['lab.train'])).toBeTruthy()
     expect(container.querySelector('.lab-sr').getAttribute('aria-live')).toBe('polite')
   })
+
+  it('stops a running training loop when Reduce motion is switched on', () => {
+    const { container } = wrap(<NeuralPlayground />)
+    fireEvent.click(button(container, en['lab.train']))
+    expect(button(container, en['lab.pause'])).toBeTruthy()
+    act(() => setMotionOff(true))
+    expect(button(container, en['lab.train'])).toBeTruthy()
+  })
 })
 
 describe('drift watch', () => {
@@ -128,6 +138,36 @@ describe('drift watch', () => {
     expect(container.querySelector('.lab-state').textContent).toBe(en['lab.anom.alert'])
     expect(container.querySelectorAll('.lab-alarm').length).toBeGreaterThan(0)
     expect(button(container, en['lab.start'])).toBeTruthy()
+  })
+
+  it('jumps to the last sample when Start is pressed in calm mode', () => {
+    document.documentElement.dataset.fx = '0'
+    const { container } = wrap(<DriftWatch />)
+    fireEvent.click(button(container, en['lab.start']))
+    expect(container.querySelector('.lab-svg').getAttribute('aria-label')).toContain('240 samples')
+    expect(button(container, en['lab.start']).disabled).toBe(true)
+  })
+
+  it('stops a running stream when Reduce motion is switched on', async () => {
+    vi.useFakeTimers()
+    try {
+      const { container } = wrap(<DriftWatch />)
+      fireEvent.click(button(container, en['lab.start']))
+      expect(button(container, en['lab.pause'])).toBeTruthy()
+      await act(async () => {
+        vi.advanceTimersByTime(240)
+      })
+      const label = () => container.querySelector('.lab-svg').getAttribute('aria-label')
+      const before = label()
+      act(() => setMotionOff(true))
+      expect(button(container, en['lab.start'])).toBeTruthy()
+      await act(async () => {
+        vi.advanceTimersByTime(1200)
+      })
+      expect(label()).toBe(before)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 
@@ -204,6 +244,15 @@ describe('cart-pole demo', () => {
     expect(stat(container, en['lab.rl.episodes'])).toBe('0')
     expect(stat(container, en['lab.rl.best'])).toBe('–')
     expect(button(container, en['lab.reset']).disabled).toBe(true)
+  })
+
+  it('stops an animated run when Reduce motion is switched on', () => {
+    const { container } = wrap(<CartPole />)
+    fireEvent.click(button(container, en['lab.rl.train']))
+    fireEvent.click(button(container, en['lab.rl.run']))
+    expect(button(container, en['lab.pause'])).toBeTruthy()
+    act(() => setMotionOff(true))
+    expect(button(container, en['lab.rl.run'])).toBeTruthy()
   })
 })
 

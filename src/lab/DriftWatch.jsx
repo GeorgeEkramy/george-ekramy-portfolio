@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useI18n } from '../i18n.jsx'
+import { useCalm } from '../hooks/useMotion.js'
 import { detect, makeSeries, moments } from '../lab/signal.js'
 
 const N = 240
@@ -19,6 +20,7 @@ const TICK = 120
  */
 export function DriftWatch() {
   const { t } = useI18n()
+  const calm = useCalm()
   const [faultAt, setFaultAt] = useState(null)
   const series = useMemo(() => makeSeries({ n: N, seed: 5, faultAt }), [faultAt])
   const [head, setHead] = useState(60)
@@ -42,14 +44,18 @@ export function DriftWatch() {
   }, [series])
 
   useEffect(() => {
-    if (!running) return
+    if (!running || calm) return
     const id = setInterval(() => setHead((h) => (h < N ? h + 1 : h)), TICK)
     return () => clearInterval(id)
-  }, [running])
+  }, [running, calm])
 
   useEffect(() => {
     if (head >= N && running) setRunning(false)
   }, [head, running])
+
+  useEffect(() => {
+    if (calm && running) setRunning(false)
+  }, [calm, running])
 
   const last = head - 1
   const seen = alarms.filter((i) => i < head)
@@ -75,9 +81,21 @@ export function DriftWatch() {
     setFaultAt(at)
     // Calm mode: no animation. Jump straight to the window after the fault; the alarm, the reading
     // and the z-score are all still there, only the waiting is gone.
-    if (document.documentElement.dataset.fx === '0') {
+    if (calm) {
       setHead(Math.min(N, at + Math.floor(WINDOW / 2)))
       setRunning(false)
+      return
+    }
+    setRunning(true)
+  }
+
+  const toggle = () => {
+    if (running) {
+      setRunning(false)
+      return
+    }
+    if (calm) {
+      setHead(N)
       return
     }
     setRunning(true)
@@ -117,7 +135,7 @@ export function DriftWatch() {
       </div>
 
       <div className="lab-actions">
-        <button type="button" className="btn btn-primary" onClick={() => setRunning((v) => !v)} disabled={head >= N}>
+        <button type="button" className="btn btn-primary" onClick={toggle} disabled={head >= N}>
           {running ? t('lab.pause') : t('lab.start')}
         </button>
         <button type="button" className="btn btn-ghost" onClick={inject}>

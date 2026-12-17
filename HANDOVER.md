@@ -4,7 +4,7 @@
 **Project root:** `D:\CV Website Instinct`
 **Live:** https://george-ekramy-portfolio.vercel.app
 **Entry point:** `src/main.jsx` → `src/Portfolio.jsx`
-**Status:** 212 web tests (14 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
+**Status:** 218 web tests (14 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
 
 This document is for whoever maintains the site next. `README.md` covers setup and usage; this file records the architecture, the decisions that are easy to undo by accident, and the operational details.
 
@@ -93,7 +93,7 @@ Five tools in the Lab section (`src/components/Lab.jsx`), each with its logic in
 - **`rl.js`** — the standard cart-pole physics and tabular Q-learning over 120 states (8 angle buckets, 5 pole-speed buckets, 3 cart-speed buckets, 240 numbers). `train()` trains and decays exploration, `episode({ learn: false })` evaluates without touching the table. The bucket edges were chosen by training candidates offline and comparing held-out survival; the showpiece table is kept only when it measures better on eight fixed validation runs.
 - **`signal.js`** — a simulated stream plus a causal rolling z-score detector. Window statistics come only from samples before the current one, so a fault alarms on its first sample and a sustained step re-centres after one window. That is intended behaviour, not a bug; `detect()` is tested against a tampered future.
 
-Calm mode (`html[data-fx='0']`) changes the presentation only: the playground runs 120 steps per click instead of animating, injecting a fault jumps the chart to the window after the fault instead of streaming towards it, and a cart-pole run is played out in one frame and left on its last position. No number is hidden in any mode. Both canvases are `aria-hidden` with a visually hidden `role="status"` summary, so the tools are usable without the picture; the classifier is pure text and labelled ranges.
+Calm mode (`html[data-fx='0']`) changes the presentation only and takes effect immediately through `useCalm()` in `src/hooks/useMotion.js`, which subscribes to the shared motion store: `NeuralPlayground` runs 120 steps per click instead of animating, `DriftWatch` jumps the chart to the window after an injected fault and to the last sample when Start is pressed, and `CartPole` plays a run out in one frame and leaves it on its last position. Turning calm mode on mid-run stops the training loop, the drift interval or the physics animation; the hero `Counter`s snap to their final numbers and never replay when motion is switched back on. No number is hidden in any mode. Both canvases are `aria-hidden` with a visually hidden `role="status"` summary, so the tools are usable without the picture; the classifier is pure text and labelled ranges.
 
 ---
 
@@ -145,7 +145,7 @@ Calm mode (`html[data-fx='0']`) changes the presentation only: the playground ru
 
 ## 9. Verification
 
-- `npm test` — 212 tests across 14 files: locales/parity, content/CV parity and doc/CI/offline-worker/CSP guards, metadata/sitemap, i18n (15), theme, motion, contact form, assistant (27), assistant panel (3), assistant coverage, design rules, offline downloads (3), lab logic (25), lab components (18).
+- `npm test` — 218 tests across 14 files: locales/parity, content/CV parity and doc/CI/offline-worker/CSP guards, metadata/sitemap, i18n (15), theme, motion, contact form, assistant (27), assistant panel (3), assistant coverage, design rules and calm counters (8), offline downloads (3), lab logic (25), lab components (22).
 - `pytest tests/test_api.py` — 28 endpoint tests (CORS, content type, size cap, validation, delivery fallback, headers).
 - `npm run build` — Vite build followed by `scripts/build-sw.mjs` (writes `dist/sw.js`); `dist/` is ignored by git and rebuilt by Vercel. `scripts/preload-fonts.mjs` sorts the two preload links, so two builds produce identical `dist/index.html`, `dist/sw.js` and worker cache name.
 - Offline probe (headless Chrome over CDP with the production CSP): the page registers `/sw.js`, activates a controller and precaches 60 files including the CV PDF and vCard; after going offline and reloading, the hero, 9 sections, five Lab panels and the assistant render from cache with 0 failed requests and 0 console errors; while offline, clicking Download CV saves the 126,610-byte PDF and clicking Save contact saves the 374-byte LF vCard intact, online downloads still use the native path, and back online the reload is clean.

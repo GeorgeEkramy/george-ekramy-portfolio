@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../i18n.jsx'
+import { useCalm } from '../hooks/useMotion.js'
 import { accuracy, loss, makeNet, PRESETS, presetPoints, predict, trainStep } from '../lab/neural.js'
 
 const STEPS_PER_FRAME = 3
 const STATS_EVERY = 120
-
-/** True when the site is in calm mode, so a continuous loop should wait for an explicit start. */
-const calm = () => typeof document !== 'undefined' && document.documentElement.dataset.fx === '0'
 
 /**
  * A canvas for placing points and drawing the boundary, plus the numbers that make the training
@@ -15,6 +13,7 @@ const calm = () => typeof document !== 'undefined' && document.documentElement.d
  */
 export function NeuralPlayground() {
   const { t } = useI18n()
+  const calm = useCalm()
   const canvasRef = useRef(null)
   const wrapRef = useRef(null)
   const netRef = useRef(makeNet({ seed: 7 }))
@@ -94,7 +93,7 @@ export function NeuralPlayground() {
   }, [points, running, paint])
 
   useEffect(() => {
-    if (!running) return
+    if (!running || calm) return
     let last = 0
     let handle = 0
     const tick = (time) => {
@@ -114,7 +113,11 @@ export function NeuralPlayground() {
     }
     handle = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(handle)
-  }, [running, paint])
+  }, [running, calm, paint])
+
+  useEffect(() => {
+    if (calm && running) setRunning(false)
+  }, [calm, running])
 
   const reset = useCallback((next = preset, nextPoints = null) => {
     netRef.current = makeNet({ seed: 7 })
@@ -128,7 +131,7 @@ export function NeuralPlayground() {
   }, [preset, paint])
 
   const start = () => {
-    if (!running && calm()) {
+    if (!running && calm) {
       // Calm mode: no continuous animation, so train a visible batch in one go instead.
       const net = netRef.current
       for (let i = 0; i < 120; i++) trainStep(net, pointsRef.current, 0.5)
