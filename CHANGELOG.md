@@ -1,5 +1,21 @@
 # Changelog
 
+## Assistant answers stay in the language on screen (17 Dec 2026)
+
+- **A language switch could let an old answer leak into the new transcript.** `ChatPanel`
+  answers on a 320 ms timer whose closure holds the old `t` and assistant. Changing the language
+  reset the transcript and busy state but left that timer running, so the old answer could be
+  appended after the fresh greeting in the new language.
+- **Fixed:** the language-change effect now clears the pending timer before resetting the
+  greeting and busy state.
+- **Tests:** new `tests/chat-ui.test.jsx` (3 tests) covers opening from the launcher, the
+  greeting and delayed answer, Escape returning focus to the launcher, Start over clearing the
+  transcript and draft, and a language switch cancelling a pending answer. The suite is now
+  212 tests across 14 files; the docs and doc guard agree on the new counts.
+- **Verified:** 212 web tests across 14 files and 28 API tests pass; two consecutive builds
+  are byte-identical (`portfolio-81c63700b1f9fe06`, bundle `index-DtN-b6oz.js`, `index.html`
+  8,550 bytes, vCard 374 bytes); production deployed and smoke-checked.
+
 ## Language switches are truthful now (17 Dec 2026)
 
 - **A failed locale chunk made the page claim a language it was not showing.**

@@ -240,7 +240,7 @@ describe('CV content coverage', () => {
 
     // Every current document agrees on the web test count and the file count.
     const testFiles = fs.readdirSync(root('tests')).filter((f) => /\.test\.jsx?$/.test(f)).length
-    expect(testFiles).toBe(13)
+    expect(testFiles).toBe(14)
     const claims = []
     const grab = (doc, re, fileGroup = null) => {
       // TESTING.md keeps older passes as history; only its "Current build" section counts.

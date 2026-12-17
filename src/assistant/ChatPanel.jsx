@@ -91,8 +91,10 @@ export default function ChatPanel() {
   const ids = useId()
   const panelId = `${ids}-panel`
 
-  // A language change rebuilds the assistant; a fresh greeting avoids a mixed-language transcript.
+  // A language change rebuilds the assistant; cancel any pending answer (its timeout closure holds
+  // the old assistant and strings) and start a fresh greeting so the transcript never mixes languages.
   useEffect(() => {
+    window.clearTimeout(timer.current)
     setMessages([greetingMessage(t)])
     setBusy(false)
   }, [assistant, t])
