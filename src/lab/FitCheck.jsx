@@ -11,25 +11,28 @@ const MAX = 12000
 export function FitCheck() {
   const { t, lang } = useI18n()
   const [text, setText] = useState('')
-  const [result, setResult] = useState(null)
+  const [checked, setChecked] = useState(null)
   const input = useRef(null)
   // Rebuild when the language changes, so skill labels and translated bullets keep up.
   const docs = useMemo(() => buildCorpus(t), [t, lang])
+  // Derive the result from the current corpus: a language switch re-scores the checked text
+  // against the visible page instead of leaving the old language's score and evidence on screen.
+  const result = useMemo(() => (checked === null ? null : analyze(checked, docs)), [checked, docs])
 
   const check = (event) => {
     event.preventDefault()
-    setResult(analyze(text.slice(0, MAX), docs))
+    setChecked(text.slice(0, MAX))
   }
 
   const sample = () => {
     setText(SAMPLE_JD)
-    setResult(null)
+    setChecked(null)
     input.current?.focus()
   }
 
   const clear = () => {
     setText('')
-    setResult(null)
+    setChecked(null)
     input.current?.focus()
   }
 
@@ -54,7 +57,7 @@ export function FitCheck() {
           aria-describedby="fit-private"
           onChange={(event) => {
             setText(event.target.value)
-            if (result) setResult(null)
+            if (checked !== null) setChecked(null)
           }}
         />
         <div className="lab-actions">
