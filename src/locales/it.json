@@ -121,7 +121,7 @@
   "form.err.long": "È troppo lungo. Limitalo a {max} caratteri o meno.",
   "form.err.control": "Rimuovi i caratteri di controllo da questo campo.",
   "form.err.summary": "Correggi i campi evidenziati.",
-  "form.rate": "Troppi messaggi per ora. Usa l’indirizzo qui sotto e riprova tra 15 minuti.",
+  "form.rate": "Troppi messaggi per ora. Usa l’indirizzo qui sotto e riprova tra 10 minuti.",
   "form.opening": "Apro la tua app di posta. Controlla la bozza e inviala da lì.",
   "form.opened": "Bozza aperta nella tua app di posta. Non viene inviato nulla finché non premi invia lì.",
   "form.sending": "Invio del messaggio…",

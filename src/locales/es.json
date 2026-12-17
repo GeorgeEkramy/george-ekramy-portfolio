@@ -121,7 +121,7 @@
   "form.err.long": "Es demasiado largo. Limítalo a {max} caracteres o menos.",
   "form.err.control": "Quita los caracteres de control de este campo.",
   "form.err.summary": "Corrige los campos marcados.",
-  "form.rate": "Demasiados mensajes por ahora. Usa el correo de abajo e inténtalo de nuevo en 15 minutos.",
+  "form.rate": "Demasiados mensajes por ahora. Usa el correo de abajo e inténtalo de nuevo en 10 minutos.",
   "form.opening": "Abriendo tu app de correo. Revisa el borrador y envíalo desde allí.",
   "form.opened": "Borrador abierto en tu app de correo. No se envía nada hasta que pulses enviar allí.",
   "form.sending": "Enviando tu mensaje…",

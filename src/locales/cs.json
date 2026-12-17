@@ -121,7 +121,7 @@
   "form.err.long": "Toto je příliš dlouhé. Zkraťte to na {max} znaků nebo méně.",
   "form.err.control": "Odstraňte z tohoto pole řídicí znaky.",
   "form.err.summary": "Opravte zvýrazněná pole.",
-  "form.rate": "Příliš mnoho zpráv. Použijte e-mailovou adresu níže a zkuste to znovu za 15 minut.",
+  "form.rate": "Příliš mnoho zpráv. Použijte e-mailovou adresu níže a zkuste to znovu za 10 minut.",
   "form.opening": "Otevírá se vaše e-mailová aplikace. Zkontrolujte koncept a odešlete ho tam.",
   "form.opened": "Koncept se otevřel ve vaší e-mailové aplikaci. Nic se neodešle, dokud tam nekliknete na odeslat.",
   "form.sending": "Odesílám vaši zprávu…",

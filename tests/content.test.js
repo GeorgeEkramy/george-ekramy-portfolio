@@ -268,6 +268,26 @@ describe('CV content coverage', () => {
     }
   })
 
+  it('keeps the contact throttle identical in browser, API, locale copy and docs', () => {
+    const form = fs.readFileSync(root('src/components/ContactForm.jsx'), 'utf8')
+    const api = fs.readFileSync(root('api/index.py'), 'utf8')
+    const env = fs.readFileSync(root('.env.example'), 'utf8')
+    expect(form).toContain('export const CONTACT_LIMIT = 5')
+    expect(form).toContain('export const CONTACT_WINDOW = 10 * 60 * 1000')
+    expect(api).toContain('RATE_WINDOW = 600.0')
+    expect(api).toContain('os.getenv("CONTACT_RATE_LIMIT", "5")')
+    expect(env).toContain('CONTACT_RATE_LIMIT=5')
+    expect(env).toContain('Requests per IP per 10 minutes')
+    expect(en['form.rate']).toContain('10 minutes')
+    const files = fs.readdirSync(root('src/locales')).filter((f) => f.endsWith('.json'))
+    expect(files).toHaveLength(29)
+    for (const file of files) {
+      const rate = JSON.parse(fs.readFileSync(root(`src/locales/${file}`), 'utf8'))['form.rate']
+      expect(rate, file).not.toMatch(/15|۱۵|১৫/)
+      expect(rate, file).toMatch(/10|۱۰|১০/)
+    }
+  })
+
   it('pins text files to LF and binary assets to binary in .gitattributes', () => {
     const raw = fs.readFileSync(root('.gitattributes'))
     expect(raw.includes('\r\n')).toBe(false)

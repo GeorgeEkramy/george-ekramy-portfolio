@@ -5,9 +5,9 @@ import { PROFILE } from '../data.js'
 import { readStored, writeStored } from '../lib/storage.js'
 import { CopyButton } from './ui/CopyButton.jsx'
 
-export const CONTACT_LIMIT = 3
+export const CONTACT_LIMIT = 5
 export const CONTACT_LIMITS = Object.freeze({ name: 80, email: 254, message: 2000 })
-const CONTACT_WINDOW = 15 * 60 * 1000
+export const CONTACT_WINDOW = 10 * 60 * 1000
 const API_TIMEOUT = 8000
 // Mirrors api/index.py so the browser rejects anything the endpoint would 422.
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/

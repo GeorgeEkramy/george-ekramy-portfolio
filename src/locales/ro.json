@@ -121,7 +121,7 @@
   "form.err.long": "Este prea lung. Limitează la {max} caractere sau mai puține.",
   "form.err.control": "Elimină caracterele de control din acest câmp.",
   "form.err.summary": "Corectează câmpurile marcate.",
-  "form.rate": "Prea multe mesaje acum. Folosește adresa de e-mail de mai jos și încearcă din nou în 15 minute.",
+  "form.rate": "Prea multe mesaje acum. Folosește adresa de e-mail de mai jos și încearcă din nou în 10 minute.",
   "form.opening": "Se deschide aplicația ta de e-mail. Verifică schița și trimite-o de acolo.",
   "form.opened": "Schița s-a deschis în aplicația ta de e-mail. Nimic nu se trimite până când apeși trimite acolo.",
   "form.sending": "Se trimite mesajul…",

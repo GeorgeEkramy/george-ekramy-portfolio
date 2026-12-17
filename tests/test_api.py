@@ -212,6 +212,16 @@ def test_rate_limit_returns_429_with_retry_after(client, monkeypatch):
     assert int(third.headers["Retry-After"]) > 0
 
 
+def test_default_rate_limit_is_5_per_10_minutes(client, monkeypatch):
+    monkeypatch.delenv("CONTACT_RATE_LIMIT", raising=False)
+    assert api.RATE_WINDOW == 600.0
+    for _ in range(5):
+        assert post(client).status_code == 503
+    blocked = post(client)
+    assert blocked.status_code == 429
+    assert 590 <= int(blocked.headers["Retry-After"]) <= 600
+
+
 def test_rate_limit_is_per_client(client, monkeypatch):
     monkeypatch.setenv("CONTACT_RATE_LIMIT", "1")
     first = post(client, X_Forwarded_For="203.0.113.7")

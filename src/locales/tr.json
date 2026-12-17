@@ -121,7 +121,7 @@
   "form.err.long": "Bu çok uzun. {max} karakter veya daha azıyla sınırlayın.",
   "form.err.control": "Bu alandan kontrol karakterlerini kaldırın.",
   "form.err.summary": "Lütfen işaretli alanları düzeltin.",
-  "form.rate": "Şu an çok fazla mesaj gönderildi. Aşağıdaki e-posta adresini kullanın veya 15 dakika sonra tekrar deneyin.",
+  "form.rate": "Şu an çok fazla mesaj gönderildi. Aşağıdaki e-posta adresini kullanın veya 10 dakika sonra tekrar deneyin.",
   "form.opening": "E-posta uygulamanız açılıyor. Taslağı gözden geçirip oradan gönderin.",
   "form.opened": "Taslak e-posta uygulamanızda açıldı. Orada gönder'e basana kadar hiçbir şey gönderilmez.",
   "form.sending": "Mesajınız gönderiliyor…",

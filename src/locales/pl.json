@@ -121,7 +121,7 @@
   "form.err.long": "To jest za długie. Skróć do {max} znaków lub mniej.",
   "form.err.control": "Usuń znaki sterujące z tego pola.",
   "form.err.summary": "Popraw zaznaczone pola.",
-  "form.rate": "Na razie za dużo wiadomości. Użyj adresu poniżej i spróbuj ponownie za 15 minut.",
+  "form.rate": "Na razie za dużo wiadomości. Użyj adresu poniżej i spróbuj ponownie za 10 minut.",
   "form.opening": "Otwieram aplikację pocztową. Sprawdź szkic i wyślij go stamtąd.",
   "form.opened": "Szkic otwarty w aplikacji pocztowej. Nic nie zostanie wysłane, dopóki nie naciśniesz tam wyślij.",
   "form.sending": "Wysyłanie wiadomości…",

@@ -1,6 +1,6 @@
 import { render, fireEvent, act } from '@testing-library/react'
 import { I18nProvider } from '../src/i18n.jsx'
-import { ContactForm, readAttempts, CONTACT_LIMIT } from '../src/components/ContactForm.jsx'
+import { ContactForm, readAttempts, CONTACT_LIMIT, CONTACT_WINDOW } from '../src/components/ContactForm.jsx'
 import en from '../src/locales/en.json'
 
 let hrefs
@@ -205,23 +205,28 @@ describe('copy', () => {
     expect(send).toBe('Send message')
     expect(en['form.rate']).toMatch(/messages/i)
     expect(en['form.rate']).not.toMatch(/draft/i)
+    expect(en['form.rate']).toContain('10 minutes')
+    expect(en['form.rate']).not.toContain('15 minutes')
   })
 })
 
 describe('attempt limit', () => {
-  it('allows 3 messages per window, blocks the 4th, and ignores tampered storage', async () => {
+  it('matches the API: 5 messages per 10-minute window, blocks the 6th, and ignores tampered storage', async () => {
+    expect(CONTACT_LIMIT).toBe(5)
+    expect(CONTACT_WINDOW).toBe(10 * 60 * 1000)
     setup()
     for (let i = 0; i < CONTACT_LIMIT; i++) { fill(...good); await submit() }
     expect(hrefs).toHaveLength(CONTACT_LIMIT)
     fill(...good); await submit(); expect(hrefs).toHaveLength(CONTACT_LIMIT)
     expect(document.querySelector('.form-status.is-warn')).not.toBeNull()
+    expect(statusText()).toContain(en['form.rate'])
   })
   it.each(['{"a":1}', 'not json', '["x", null, {}]', '"str"', '[1e999]', '[99999999999999]'])('tampered %s does not throw or lock', (raw) => {
     localStorage.setItem('ge-contact-attempts', raw)
     expect(() => readAttempts()).not.toThrow(); expect(readAttempts()).toHaveLength(0)
   })
-  it('expires old attempts', () => {
-    localStorage.setItem('ge-contact-attempts', JSON.stringify([Date.now() - 16 * 60 * 1000, Date.now() - 1000]))
+  it('expires old attempts after 10 minutes', () => {
+    localStorage.setItem('ge-contact-attempts', JSON.stringify([Date.now() - 11 * 60 * 1000, Date.now() - 9 * 60 * 1000]))
     expect(readAttempts()).toHaveLength(1)
   })
 })
