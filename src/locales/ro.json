@@ -118,6 +118,8 @@
   "form.err.name": "Introdu numele (cel puțin 2 caractere).",
   "form.err.email": "Introdu o adresă de e-mail validă.",
   "form.err.message": "Adaugă mai multe detalii (cel puțin 20 de caractere).",
+  "form.err.long": "Este prea lung. Limitează la {max} caractere sau mai puține.",
+  "form.err.control": "Elimină caracterele de control din acest câmp.",
   "form.err.summary": "Corectează câmpurile marcate.",
   "form.rate": "Prea multe mesaje acum. Folosește adresa de e-mail de mai jos și încearcă din nou în 15 minute.",
   "form.opening": "Se deschide aplicația ta de e-mail. Verifică schița și trimite-o de acolo.",

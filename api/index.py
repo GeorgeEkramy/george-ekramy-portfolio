@@ -165,7 +165,8 @@ class ContactRequest(BaseModel):
     @field_validator("message")
     @classmethod
     def valid_message(cls, value: str) -> str:
-        value = _clean(value, allow_newline=True).replace("\r\n", "\n")
+        # Normalise CRLF before the control-character check; bare CR still fails it.
+        value = _clean(value.replace("\r\n", "\n"), allow_newline=True)
         if not 20 <= len(value) <= 2000:
             raise ValueError("message length")
         return value

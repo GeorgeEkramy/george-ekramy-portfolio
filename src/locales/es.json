@@ -118,6 +118,8 @@
   "form.err.name": "Escribe tu nombre (al menos 2 caracteres).",
   "form.err.email": "Escribe un correo válido.",
   "form.err.message": "Añade un poco más de detalle (al menos 20 caracteres).",
+  "form.err.long": "Es demasiado largo. Limítalo a {max} caracteres o menos.",
+  "form.err.control": "Quita los caracteres de control de este campo.",
   "form.err.summary": "Corrige los campos marcados.",
   "form.rate": "Demasiados mensajes por ahora. Usa el correo de abajo e inténtalo de nuevo en 15 minutos.",
   "form.opening": "Abriendo tu app de correo. Revisa el borrador y envíalo desde allí.",

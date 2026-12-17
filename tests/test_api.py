@@ -183,6 +183,22 @@ def test_oversized_name_is_rejected(client):
     assert response.status_code == 422
 
 
+def test_crlf_message_is_normalised_to_lf(client, monkeypatch):
+    captured = []
+    monkeypatch.setattr(api, "deliver", lambda payload: captured.append(payload) or True)
+    payload = {**VALID, "message": "Hello George,\r\nI would like to discuss an internship on your team."}
+    response = post(client, payload)
+    assert response.status_code == 202
+    assert captured[0].message == "Hello George,\nI would like to discuss an internship on your team."
+
+
+def test_bare_cr_in_message_is_still_rejected(client):
+    payload = {**VALID, "message": "Hello George,\rI would like to discuss an internship on your team."}
+    response = post(client, payload)
+    assert response.status_code == 422
+    assert response.json()["fields"] == ["message"]
+
+
 # --------------------------------------------------------------------------- #
 # throttling
 # --------------------------------------------------------------------------- #

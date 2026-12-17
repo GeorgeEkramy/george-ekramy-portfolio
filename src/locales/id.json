@@ -118,6 +118,8 @@
   "form.err.name": "Masukkan nama Anda (minimal 2 karakter).",
   "form.err.email": "Masukkan alamat email yang valid.",
   "form.err.message": "Tambahkan sedikit detail (minimal 20 karakter).",
+  "form.err.long": "Ini terlalu panjang. Batasi hingga {max} karakter atau kurang.",
+  "form.err.control": "Hapus karakter kontrol dari kolom ini.",
   "form.err.summary": "Perbaiki kolom yang ditandai.",
   "form.rate": "Terlalu banyak pesan saat ini. Gunakan alamat email di bawah dan coba lagi dalam 15 menit.",
   "form.opening": "Membuka aplikasi email Anda. Periksa draf lalu kirim dari sana.",

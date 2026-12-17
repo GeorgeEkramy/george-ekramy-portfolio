@@ -118,6 +118,8 @@
   "form.err.name": "Ange ditt namn (minst 2 tecken).",
   "form.err.email": "Ange en giltig e-postadress.",
   "form.err.message": "Lägg till lite mer detalj (minst 20 tecken).",
+  "form.err.long": "Detta är för långt. Håll det till {max} tecken eller färre.",
+  "form.err.control": "Ta bort styrtecken från det här fältet.",
   "form.err.summary": "Rätta de markerade fälten.",
   "form.rate": "För många meddelanden just nu. Använd e-postadressen nedan och försök igen om 15 minuter.",
   "form.opening": "Din e-postapp öppnas. Granska utkastet och skicka det därifrån.",
