@@ -1,7 +1,8 @@
 import { render, fireEvent, act } from '@testing-library/react'
-import { I18nProvider } from '../src/i18n.jsx'
+import { I18nProvider, createLocaleStore, useI18n } from '../src/i18n.jsx'
 import { ContactForm, readAttempts, CONTACT_LIMIT, CONTACT_WINDOW } from '../src/components/ContactForm.jsx'
 import en from '../src/locales/en.json'
+import ar from '../src/locales/ar.json'
 
 let hrefs
 let fetchMock
@@ -21,6 +22,10 @@ afterEach(() => {
 })
 
 const setup = () => render(<I18nProvider><ContactForm /></I18nProvider>)
+function ArabicSwitch() {
+  const { setLang } = useI18n()
+  return <button type="button" data-testid="to-ar" onClick={() => setLang('ar')}>ar</button>
+}
 const fill = (n, e, m) => {
   fireEvent.change(document.getElementById('contact-name'), { target: { value: n } })
   fireEvent.change(document.getElementById('contact-email'), { target: { value: e } })
@@ -76,6 +81,27 @@ describe('validation', () => {
     fill(good[0], good[1], 'Hello George,\r\nI would like to discuss an internship.'); await submit()
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).message).toBe('Hello George,\nI would like to discuss an internship.')
+  })
+  it('re-translates field errors and the summary after a language switch', async () => {
+    const store = createLocaleStore(en, {})
+    store.cache.ar = ar
+    render(<I18nProvider store={store}><ContactForm /><ArabicSwitch /></I18nProvider>)
+    fill('A', good[1], 'too short'); await submit()
+    expect(document.getElementById('contact-name-error').textContent).toBe(en['form.err.name'])
+    expect(document.getElementById('contact-message-error').textContent).toBe(en['form.err.message'])
+    expect(statusText()).toBe(en['form.err.summary'])
+    await act(async () => { document.querySelector('[data-testid=to-ar]').click() })
+    expect(document.getElementById('contact-name-error').textContent).toBe(ar['form.err.name'])
+    expect(document.getElementById('contact-message-error').textContent).toBe(ar['form.err.message'])
+    expect(statusText()).toBe(ar['form.err.summary'])
+  })
+  it('clears the error summary once editing fixes the last invalid field', async () => {
+    setup(); await submit()
+    expect(document.querySelector('.form-status.is-warn')).not.toBeNull()
+    fill('A', good[1], 'too short'); await submit()
+    expect(statusText()).toBe(en['form.err.summary'])
+    await act(async () => { fill(good[0], good[1], good[2]) })
+    expect(document.querySelector('.form-status')).toBeNull()
   })
 })
 
