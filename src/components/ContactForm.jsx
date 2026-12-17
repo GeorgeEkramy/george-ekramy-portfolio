@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AlertTriangle, Check, Send } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
 import { PROFILE } from '../data.js'
-import { readStored, writeStored } from '../lib/storage.js'
+import { writeStored } from '../lib/storage.js'
 import { CopyButton } from './ui/CopyButton.jsx'
 
 export const CONTACT_LIMIT = 5
@@ -54,26 +54,32 @@ export function ContactForm() {
 
   const update = (field, value) => {
     setForm((cur) => ({ ...cur, [field]: value }))
-    if (errors[field]) setErrors((cur) => ({ ...cur, [field]: undefined }))
+    if (!errors[field]) return
+    const remaining = { ...errors, [field]: undefined }
+    setErrors(remaining)
+    if (status?.kind === 'error' && !Object.values(remaining).some(Boolean)) setStatus(null)
   }
 
-  /** One field's error key, matching the API's character and length rules. */
+  /**
+   * One field's error descriptor, matching the API's character and length rules.
+   * Store keys, not translated strings, so a language switch re-renders them.
+   */
   const fieldError = (field, value) => {
     if (field === 'name') {
-      if (value.length < 2) return t('form.err.name')
-      if (SINGLE_LINE_RE.test(value)) return t('form.err.control')
-      if (value.length > CONTACT_LIMITS.name) return t('form.err.long', { max: CONTACT_LIMITS.name })
+      if (value.length < 2) return { key: 'form.err.name' }
+      if (SINGLE_LINE_RE.test(value)) return { key: 'form.err.control' }
+      if (value.length > CONTACT_LIMITS.name) return { key: 'form.err.long', vars: { max: CONTACT_LIMITS.name } }
       return null
     }
     if (field === 'email') {
-      if (SINGLE_LINE_RE.test(value)) return t('form.err.control')
-      if (value.length > CONTACT_LIMITS.email) return t('form.err.long', { max: CONTACT_LIMITS.email })
-      if (value.length < 5 || !EMAIL_RE.test(value)) return t('form.err.email')
+      if (SINGLE_LINE_RE.test(value)) return { key: 'form.err.control' }
+      if (value.length > CONTACT_LIMITS.email) return { key: 'form.err.long', vars: { max: CONTACT_LIMITS.email } }
+      if (value.length < 5 || !EMAIL_RE.test(value)) return { key: 'form.err.email' }
       return null
     }
-    if (value.length < 20) return t('form.err.message')
-    if (MULTI_LINE_RE.test(value)) return t('form.err.control')
-    if (value.length > CONTACT_LIMITS.message) return t('form.err.long', { max: CONTACT_LIMITS.message })
+    if (value.length < 20) return { key: 'form.err.message' }
+    if (MULTI_LINE_RE.test(value)) return { key: 'form.err.control' }
+    if (value.length > CONTACT_LIMITS.message) return { key: 'form.err.long', vars: { max: CONTACT_LIMITS.message } }
     return null
   }
 
@@ -194,12 +200,12 @@ export function ContactForm() {
       if (at >= 0) attempts.splice(at, 1)
       writeStored('ge-contact-attempts', JSON.stringify(attempts))
       const serverErrors = {}
-      if (tooLarge) serverErrors.message = t('form.err.long', { max: CONTACT_LIMITS.message })
+      if (tooLarge) serverErrors.message = { key: 'form.err.long', vars: { max: CONTACT_LIMITS.message } }
       for (const field of fields) {
         if (!['name', 'email', 'message'].includes(field)) continue
         serverErrors[field] =
           fieldError(field, { name, email, message }[field]) ??
-          { name: t('form.err.name'), email: t('form.err.email'), message: t('form.err.message') }[field]
+          { name: { key: 'form.err.name' }, email: { key: 'form.err.email' }, message: { key: 'form.err.message' } }[field]
       }
       setErrors(serverErrors)
       setStatus({ kind: 'error' })
@@ -219,7 +225,7 @@ export function ContactForm() {
       {extra}
       {errors[id] ? (
         <p id={`contact-${id}-error`} className="field-error">
-          {errors[id]}
+          {t(errors[id].key, errors[id].vars)}
         </p>
       ) : null}
     </div>
