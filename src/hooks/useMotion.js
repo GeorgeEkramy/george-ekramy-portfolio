@@ -1,4 +1,25 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
+import { motion } from '../motion.js'
+
+const calmSnapshot = () => {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false
+  return (
+    motion.tier === 0 ||
+    motion.userOff ||
+    document.documentElement.dataset.fx === '0' ||
+    !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  )
+}
+const subscribeMotion = (cb) => motion.subscribe(cb)
+
+/**
+ * True in calm mode: the OS reduced-motion preference, a stored `ge-motion=off`
+ * choice or the footer "Reduce motion" control. Components subscribe to the shared
+ * motion store so toggling it stops or settles animation immediately.
+ */
+export function useCalm() {
+  return useSyncExternalStore(subscribeMotion, calmSnapshot, () => false)
+}
 
 /** Pauses ambient decoration while it is out of view: calmer reading, less battery. */
 function useAmbientPause() {
