@@ -1,0 +1,15 @@
+# Every text file is stored and checked out with LF, on Windows too, so a local build
+# produces the same bytes and service worker cache name as CI and Vercel.
+* text=auto eol=lf
+
+# Binary assets must never be converted, merged or diffed as text.
+*.pdf binary
+*.docx binary
+*.png binary
+*.ico binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.woff binary
+*.woff2 binary
