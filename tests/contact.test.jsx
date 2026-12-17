@@ -82,6 +82,46 @@ describe('validation', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).message).toBe('Hello George,\nI would like to discuss an internship.')
   })
+  it.each([
+    ['name', 'Ada\x1c'],
+    ['name', 'Ada\x0b'],
+    ['name', 'Ada\x85'],
+    ['name', 'Ada\ufeff'],
+    ['name', 'Ada Lovelace\t'],
+    ['name', 'Ada\x80 Lovelace'],
+    ['email', 'ada@example.com\x85'],
+    ['email', 'ada@example.com\ufeff'],
+    ['email', 'a\x85b@example.com'],
+    ['email', 'a\ufeffb@example.com'],
+    ['email', 'ada\x80@example.com'],
+    ['message', 'Hello George, I would like to discuss an internship.\x0b'],
+    ['message', 'Hello George, I would like to discuss an internship.\x85'],
+    ['message', 'Hello George, I would like to discuss an internship.\ufeff'],
+    ['message', 'Hello George, \x85 I would like to discuss an internship.'],
+  ])('rejects %s control characters before trimming: %j', async (field, value) => {
+    setup()
+    const values = [...good]
+    values[['name', 'email', 'message'].indexOf(field)] = value
+    fill(...values)
+    await submit()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(hrefs).toHaveLength(0)
+    expect(document.getElementById(`contact-${field}`).getAttribute('aria-invalid')).toBe('true')
+    expect(document.getElementById(`contact-${field}-error`).textContent).toBe(en['form.err.control'])
+  })
+  it('trims ordinary surrounding whitespace after the control check', async () => {
+    respond(202, { ok: true })
+    setup()
+    fill('  Ada Lovelace  ', '\u00a0ada@example.com ', '\n  Hello George,\tI would like to discuss an internship.  \n\t')
+    await submit()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      name: 'Ada Lovelace',
+      email: 'ada@example.com',
+      message: 'Hello George,\tI would like to discuss an internship.',
+      company: '',
+    })
+  })
   it('rejects short astral input by code point count, matching the API', async () => {
     setup(); fill('😀', good[1], '😀'.repeat(10)); await submit()
     expect(fetchMock).not.toHaveBeenCalled()

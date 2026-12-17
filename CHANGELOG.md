@@ -1,5 +1,31 @@
 # Changelog
 
+## Contact controls are checked before trimming on both sides (17 Dec 2026)
+
+- **Edge controls could slip through, and the two sides disagreed.** The Pydantic model set
+  `str_strip_whitespace=True` and `_clean()` called `.strip()` before the control regex, so
+  `"Ada\x1c"` and `"Ada\x0b"` were stripped to a valid name and accepted even though the
+  endpoint says single-line fields reject every control. Python `strip()` also removes
+  `\x1c-\x1f` and `\x85` (NEL) while JavaScript `trim()` removes `\ufeff` (BOM), C1 controls
+  (`\x80-\x9f`) were not covered, and the client trimmed before checking. That let the browser
+  and endpoint accept and reject different edge controls and internal NEL/BOM.
+- **Fixed:** the model no longer auto-strips; the `company` honeypot validator trims its own
+  whitespace so a whitespace-only honeypot still counts as empty. Both sides check the raw value
+  first (after CRLF→LF for messages) with a control set of C0, DEL, C1 and BOM; single-line
+  fields reject every control, and multiline allows only tab and newline. Ordinary surrounding
+  whitespace is trimmed only after that check, and length, email shape, posting and drafting use
+  the trimmed values.
+- **Tests:** `tests/contact.test.jsx` adds 15 edge-control cases and a whitespace-trimming case
+  (53 contact tests); `tests/test_api.py` adds 17 edge-control cases, a whitespace-trimming
+  contract and a whitespace-only honeypot regression (51 API tests). The suite is now 245 web
+  tests across 14 files and 51 API tests.
+- **Verified:** 245 web tests across 14 files and 51 API tests pass; two consecutive builds are
+  byte-identical (`portfolio-304e3f2d2bc2c329`, bundle `index-Bg9UecqM.js`, CSS
+  `index-BYWl2Ukq.css`, `index.html` 8,550 bytes, vCard 374 bytes); local Chrome probe verified
+  edge BOM/VT/NEL rejections with 0 requests and 0 attempts, trimmed posting of padded values,
+  Arabic RTL control errors with zero overflow, and zero runtime/CSP errors; production deployed
+  and smoke-checked.
+
 ## Contact form counts Unicode code points like the API (17 Dec 2026)
 
 - **The browser and the API disagreed on emoji and other astral characters.** `ContactForm` used

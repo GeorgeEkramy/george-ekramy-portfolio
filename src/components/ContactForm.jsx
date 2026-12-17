@@ -13,8 +13,10 @@ const API_TIMEOUT = 8000
 // Python's len() counts code points; Array.from() does the same, unlike String#length (UTF-16 units).
 const charLength = (value) => Array.from(value).length
 const EMAIL_BAD_RE = /[\s@]/
-const SINGLE_LINE_RE = /[\x00-\x1f\x7f]/
-const MULTI_LINE_RE = /[\x00-\x08\x0b-\x0d\x0e-\x1f\x7f]/
+// Check controls before trimming: Python strip() removes \x1c-\x1f and \x85, while JS
+// trim() removes \ufeff, so trimming first would let edge controls through or diverge.
+const SINGLE_LINE_RE = /[\x00-\x1f\x7f-\x9f\ufeff]/
+const MULTI_LINE_RE = /[\x00-\x08\x0b-\x0d\x0e-\x1f\x7f-\x9f\ufeff]/
 
 /** Code-point equivalent of the API's `^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$`. */
 function validEmailShape(value) {
@@ -83,24 +85,26 @@ export function ContactForm() {
    * One field's error descriptor, matching the API's character and length rules.
    * Store keys, not translated strings, so a language switch re-renders them.
    */
-  const fieldError = (field, value) => {
+  const fieldError = (field, raw) => {
     if (field === 'name') {
-      const length = charLength(value)
+      if (SINGLE_LINE_RE.test(raw)) return { key: 'form.err.control' }
+      const length = charLength(raw.trim())
       if (length < 2) return { key: 'form.err.name' }
-      if (SINGLE_LINE_RE.test(value)) return { key: 'form.err.control' }
       if (length > CONTACT_LIMITS.name) return { key: 'form.err.long', vars: { max: CONTACT_LIMITS.name } }
       return null
     }
     if (field === 'email') {
+      if (SINGLE_LINE_RE.test(raw)) return { key: 'form.err.control' }
+      const value = raw.trim()
       const length = charLength(value)
-      if (SINGLE_LINE_RE.test(value)) return { key: 'form.err.control' }
       if (length > CONTACT_LIMITS.email) return { key: 'form.err.long', vars: { max: CONTACT_LIMITS.email } }
       if (length < 5 || !validEmailShape(value)) return { key: 'form.err.email' }
       return null
     }
-    const length = charLength(value)
+    const normalized = raw.replace(/\r\n/g, '\n')
+    if (MULTI_LINE_RE.test(normalized)) return { key: 'form.err.control' }
+    const length = charLength(normalized.trim())
     if (length < 20) return { key: 'form.err.message' }
-    if (MULTI_LINE_RE.test(value)) return { key: 'form.err.control' }
     if (length > CONTACT_LIMITS.message) return { key: 'form.err.long', vars: { max: CONTACT_LIMITS.message } }
     return null
   }
@@ -138,12 +142,9 @@ export function ContactForm() {
     if (sending) return
     if (honeypot.trim()) return // bots: discard silently, nothing leaves the page
 
-    const name = form.name.trim()
-    const email = form.email.trim()
-    const message = form.message.replace(/\r\n/g, '\n').trim()
     const next = {}
     for (const field of ['name', 'email', 'message']) {
-      const err = fieldError(field, { name, email, message }[field])
+      const err = fieldError(field, form[field])
       if (err) next[field] = err
     }
     setErrors(next)
@@ -153,6 +154,9 @@ export function ContactForm() {
       document.getElementById(`contact-${first}`)?.focus()
       return
     }
+    const name = form.name.trim()
+    const email = form.email.trim()
+    const message = form.message.replace(/\r\n/g, '\n').trim()
 
     const recent = readAttempts()
     if (recent.length >= CONTACT_LIMIT) {
