@@ -4,7 +4,7 @@
 **Project root:** `D:\CV Website Instinct`
 **Live:** https://george-ekramy-portfolio.vercel.app
 **Entry point:** `src/main.jsx` → `src/Portfolio.jsx`
-**Status:** 219 web tests (14 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
+**Status:** 224 web tests (14 files) and 30 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
 
 This document is for whoever maintains the site next. `README.md` covers setup and usage; this file records the architecture, the decisions that are easy to undo by accident, and the operational details.
 
@@ -40,7 +40,7 @@ src/lab/                   random.js, match.js, classify.js, neural.js, signal.j
 src/assistant/             chat.js (intents + answers), cv.js (CV corpus), entities.js, nlp.js, langid.js, ChatPanel.jsx
 src/data.js                language-independent content
 src/i18n.jsx               t(), detection, switcher state, RTL
-src/locales/*.json         29 files × 221 keys
+src/locales/*.json         29 files × 223 keys
 src/index.css              tokens, themes, layout, motion, print, forced colours
 tests/                     Vitest suites (14 files) + tests/test_api.py
 .github/workflows/ci.yml   web tests + build, API tests, production audit
@@ -53,7 +53,7 @@ tests/                     Vitest suites (14 files) + tests/test_api.py
 - **Sentences** are locale keys, one file per language. Nothing user-visible is built in English inside a component.
 - **Facts** (dates, organisations, project names, stacks, links) live in `src/data.js` and are not translated. Project titles, employer names, certificate names, universities and course titles stay in English on every locale on purpose; English blocks carry `lang="en"` so a screen reader switches voice.
 - **The CV is the source of truth.** `public/George_Ekramy_CV.pdf` and `docs/CV*.docx` must agree with `src/data.js` and `en.json`. The page shows Arabic (native), English (full professional) and German (A1) — the same three the PDF lists.
-- **Adding a locale:** copy `en.json`, translate all 221 keys, add the entry with its `dir` to `LANGUAGES` in `src/i18n.jsx`. `tests/locales.test.js` enforces parity, placeholders, non-empty values and that only `ar`, `ur`, `he` and `fa` are rtl.
+- **Adding a locale:** copy `en.json`, translate all 223 keys, add the entry with its `dir` to `LANGUAGES` in `src/i18n.jsx`. `tests/locales.test.js` enforces parity, placeholders, non-empty values and that only `ar`, `ur`, `he` and `fa` are rtl.
 - **Language switches are truthful.** Locale chunks load through `createLocaleStore()` in `src/i18n.jsx`: successful chunks are cached, concurrent loads share one import, and a failed chunk resolves to `null` without caching so a later visit can retry. `I18nProvider` commits the strings, `<html lang>/<dir>`, `localStorage` and cross-tab sync only for the latest request that actually loaded; a failed stored language falls back to English as the effective language while keeping the stored preference, and a failed manual switch or sync keeps the current language. `tests/i18n.test.jsx` covers it.
 - **Adding a project:** add the object to `PROJECTS` in `src/data.js`, add `proj.<id>.blurb` and numbered bullets to every locale, and add an alias in `src/assistant/entities.js`. The assistant corpus (`cv.js`) only needs a passage if the CV says something the page does not; a topic the page never prints belongs in `CV_TOPICS` in `entities.js`, not in `data.js`.
 
@@ -69,7 +69,7 @@ Three layers, cheapest first:
 
 Decisions worth keeping:
 
-- **Quoted CV passages stay English.** They are quoted verbatim from the PDF, labelled `CV · page N`, and marked `lang="en"`. Translating a quotation would be a claim nobody can check. The frame and badge are translated (221 keys).
+- **Quoted CV passages stay English.** They are quoted verbatim from the PDF, labelled `CV · page N`, and marked `lang="en"`. Translating a quotation would be a claim nobody can check. The frame and badge are translated (223 keys).
 - **Two editions of the CV, one label each.** Eighteen passages come from the two-page PDF the page links to and keep their page number. Thirty come from the long edition, appear nowhere on the page, and are labelled `CV · detail`: a page number would point at a page that does not say it.
 - **The long edition is corpus only.** `doc: 'long'` marks it. It is never rendered, never part of a section overview (`tests/coverage.test.js` asserts this), and never downloaded. The long PDFs in the working tree are private source material.
 - **CV-only topics are entities, not page data.** Interests, soft skills, the beam, Make Energy, Giant Coralangian, Lion & Lamb, the relativity edit, Brooks Brainery, the olympiads and the summer program live in `CV_TOPICS` in `entities.js` with `kind: 'cv'`. Putting them in `data.js` would render them on the page, which is not wanted.
@@ -113,7 +113,7 @@ Calm mode (`html[data-fx='0']`) changes the presentation only and takes effect i
 ## 7. Security posture
 
 - **CSP:** one hashed inline script (pre-paint theme). Any edit to it changes the hash; update `vercel.json` and `public/_headers`. `tests/content.test.js` recomputes the LF-normalised hash and fails if either file drifts, and checks that every security header matches between the two files. `style-src 'unsafe-inline'` remains because React writes inline styles.
-- **Contact endpoint:** JSON-only (`415` otherwise), 8 KB body cap, Origin allowlist (`403` otherwise), per-IP throttle, field-name-only 422s, no user input echoed, optional Resend delivery. Without `RESEND_API_KEY`/`CONTACT_TO` it returns `503` and the page falls back to mailto. The form note and button describe both paths; message content is never stored on the site or in browser storage (only rate-limit timestamps). Secrets live in Vercel env vars, never in the repo.
+- **Contact endpoint:** JSON-only (`415` otherwise), 8 KB body cap, Origin allowlist (`403` otherwise), per-IP throttle, field-name-only 422s, no user input echoed, optional Resend delivery. Without `RESEND_API_KEY`/`CONTACT_TO` it returns `503` and the page falls back to mailto. The form note and button describe both paths; message content is never stored on the site or in browser storage (only rate-limit timestamps). The browser mirrors the endpoint's name 2–80, email 5–254 (1–64 local, 1–190 domain, 2–24 TLD) and message 20–2000 rules plus control-character checks; a 422 is mapped back to its fields and rolls back the local attempt, a 413 becomes a message-too-long error, and CRLF in a message is normalised to LF before the control check on both sides. Secrets live in Vercel env vars, never in the repo.
 - **No HTML injection surface:** no `dangerouslySetInnerHTML`; the assistant renders text nodes.
 - **Dependencies:** `npm audit --omit=dev --audit-level=high` runs in CI and is currently clean. Fonts are packages, not remote requests. GitHub Actions are pinned to full commit SHAs with version comments, and `tests/content.test.js` fails on a mutable tag.
 - **Out of scope, documented in SECURITY.md:** phishing/BEC, malware on the visitor's device, DNS takeover, SIM swap, insider access, IoT, cryptojacking, and volumetric DDoS beyond the platform's own protection.
@@ -145,8 +145,8 @@ Calm mode (`html[data-fx='0']`) changes the presentation only and takes effect i
 
 ## 9. Verification
 
-- `npm test` — 219 tests across 14 files: locales/parity, content/CV parity and doc/CI/offline-worker/CSP guards, metadata/sitemap, i18n (15), theme, motion, contact form (28, including the form-copy guard), assistant (27), assistant panel (3), assistant coverage, design rules and calm counters (8), offline downloads (3), lab logic (25), lab components (22).
-- `pytest tests/test_api.py` — 28 endpoint tests (CORS, content type, size cap, validation, delivery fallback, headers).
+- `npm test` — 224 tests across 14 files: locales/parity, content/CV parity and doc/CI/offline-worker/CSP guards, metadata/sitemap, i18n (15), theme, motion, contact form (33, including the form-copy guard and API validation parity), assistant (27), assistant panel (3), assistant coverage, design rules and calm counters (8), offline downloads (3), lab logic (25), lab components (22).
+- `pytest tests/test_api.py` — 30 endpoint tests (CORS, content type, size cap, validation including CRLF normalisation, delivery fallback, headers).
 - `npm run build` — Vite build followed by `scripts/build-sw.mjs` (writes `dist/sw.js`); `dist/` is ignored by git and rebuilt by Vercel. `scripts/preload-fonts.mjs` sorts the two preload links, so two builds produce identical `dist/index.html`, `dist/sw.js` and worker cache name.
 - Offline probe (headless Chrome over CDP with the production CSP): the page registers `/sw.js`, activates a controller and precaches 60 files including the CV PDF and vCard; after going offline and reloading, the hero, 9 sections, five Lab panels and the assistant render from cache with 0 failed requests and 0 console errors; while offline, clicking Download CV saves the 126,610-byte PDF and clicking Save contact saves the 374-byte LF vCard intact, online downloads still use the native path, and back online the reload is clean.
 - Browser harnesses (headless Chrome over CDP, kept outside the repo): `qa-chat` (40 checks), `qa-lab` (24, including 320 px and an Arabic run), `qa-lab2` (30, covering the classifier, the cart-pole, calm mode, Arabic and 390 px), `qa-design` (17), `qa-smoke` (17), `qa-forced` (6), `qa-axe` (axe-core WCAG 2.2 AA over eight views: 0 violations, incomplete contrast resolved analytically) and a print-emulation probe. They run against a static server of `dist/` with the production CSP.

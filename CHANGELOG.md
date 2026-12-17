@@ -1,5 +1,32 @@
 # Changelog
 
+## Contact form validation matches the API (17 Dec 2026)
+
+- **The browser and the endpoint disagreed about valid input.** The form checked only minimum
+  lengths and a loose email regex, so over-long names, emails and messages, over-long email
+  local parts or TLDs, and control characters were posted, rejected by `/api/contact` with 422,
+  and then silently treated as "delivery unavailable" with a mailto draft. The local attempt
+  was consumed even though the API rejected the request before its throttle.
+- **Fixed:** `ContactForm` now mirrors the API's name 2–80, email 5–254 (1–64 local, 1–190
+  domain, 2–24 TLD) and message 20–2000 rules plus control-character checks before any request.
+  A 422 maps the returned field names to field errors, focuses the first invalid field, shows
+  the summary, opens no draft and rolls the local attempt back; a 413 becomes a message-too-long
+  error. CRLF in a message is normalised to LF in the browser, the API payload and the draft.
+- **API:** `api/index.py` now normalises CRLF to LF before the control-character check in
+  `valid_message`, so Windows-style line endings are accepted while a bare CR is still rejected.
+- **Locales and docs:** added `form.err.long` (with `{max}`) and `form.err.control` to all 29
+  locale files (223 keys each); updated ACCESSIBILITY, README and HANDOVER contact notes.
+- **Tests:** `tests/contact.test.jsx` adds five tests for client upper limits, API email shape,
+  control characters and CRLF normalisation, 422 field mapping with rollback, and 413 handling;
+  `tests/test_api.py` adds two tests for CRLF normalisation and bare-CR rejection. The suite is
+  now 224 web tests across 14 files and 30 API tests.
+- **Verified:** 224 web tests across 14 files and 30 API tests pass; two consecutive builds are
+  byte-identical (`portfolio-393f9195be040c43`, bundle `index-CvgJP_zr.js`, `index.html` 8,550
+  bytes, vCard 374 bytes); local Chrome probe verified the new limits, control-character error,
+  CRLF payload, 422/413 handling without drafts or consumed attempts, and the Arabic RTL
+  long-field error with zero overflow and zero runtime/CSP errors; production deployed and
+  smoke-checked.
+
 ## Contact form copy matches direct delivery and fallback (17 Dec 2026)
 
 - **The form still described the mailto-only prototype.** `ContactForm` posts to

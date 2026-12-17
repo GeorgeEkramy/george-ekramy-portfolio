@@ -20,11 +20,11 @@ private by design; see [README.md](README.md) and [SECURITY.md](SECURITY.md).
 ```bash
 npm ci
 npm run dev                 # http://localhost:5173
-npm test                    # 219 web tests
+npm test                    # 224 web tests
 npm run build               # dist/
 python -m venv .venv && . .venv/bin/activate    # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
-python -m pytest tests/test_api.py -q           # 28 API tests
+python -m pytest tests/test_api.py -q           # 30 API tests
 ```
 
 Node 24 and Python 3.12 match CI. There is nothing to configure for the site itself; the contact

@@ -84,7 +84,7 @@ axe-core 4 (WCAG 2.0/2.1/2.2 A and AA tags) against the built page served with t
 | 3.3.1 Error Identification | Met | Text errors, aria-invalid and aria-describedby; focus moves to the first bad field. |
 | 3.3.2 Labels or Instructions | Met | Visible labels, minimum length hint, and a note explaining that the message is sent directly when the mail service is available and otherwise opens a draft in the visitor's email app. |
 | 3.3.3 Error Suggestion | Met | Each error says what to enter. |
-| 3.3.4 Error Prevention (Legal, Financial, Data) | Met | The same-origin endpoint validates and rate-limits every request, message content is not stored on the site or in the browser, and when delivery is unavailable the form opens a draft the visitor reviews and sends. |
+| 3.3.4 Error Prevention (Legal, Financial, Data) | Met | Client and endpoint enforce the same length, email-shape and control-character rules before sending; the same-origin endpoint validates and rate-limits every request, message content is not stored on the site or in the browser, and when delivery is unavailable the form opens a draft the visitor reviews and sends. |
 | 3.3.5 Help (AAA) | Met | Instructions beside the form; the fallback shows the address and a copy button. |
 | 3.3.6 Error Prevention (All, AAA) | Met | Same as 3.3.4: client and server validation before sending, no stored message content, and a reviewed draft whenever direct delivery is unavailable. |
 
