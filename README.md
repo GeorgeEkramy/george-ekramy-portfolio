@@ -6,7 +6,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 **[george-ekramy-portfolio.vercel.app](https://george-ekramy-portfolio.vercel.app)**
 
 [![CI](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-218%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
+[![tests](https://img.shields.io/badge/tests-219%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
@@ -50,7 +50,7 @@ cd george-ekramy-portfolio
 npm ci
 
 npm run dev        # http://localhost:5173
-npm test           # 218 web tests (Vitest + jsdom)
+npm test           # 219 web tests (Vitest + jsdom)
 npm run build      # dist/
 npm run preview    # serve dist/ at http://localhost:4173
 
@@ -66,7 +66,7 @@ python -m pytest tests/test_api.py -q          # 28 API tests
 | `npm run dev` | Vite dev server with HMR on port 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` on port 4173 |
-| `npm test` | Vitest + jsdom, 218 tests across 14 files |
+| `npm test` | Vitest + jsdom, 219 tests across 14 files |
 | `npm run model:ar` | Rebuild `src/assistant/ar-model.json` (the Arabic repair table) |
 | `npm run site:url -- https://example.com` | Rewrite canonical, OG, sitemap and robots from one origin |
 
@@ -263,7 +263,9 @@ and each canvas carries a text summary for screen readers instead of relying on 
 
 Delivery is optional. With `RESEND_API_KEY` and `CONTACT_TO` set, the message goes through Resend;
 without them the endpoint answers 503 and the page opens a mailto draft instead, so the form never
-pretends to have sent something it did not. `.env.example` documents every variable, including
+pretends to have sent something it did not. The form note and button state both paths in all 29
+languages: direct delivery when the mail service is available, a draft in the visitor's own app
+otherwise, with no message content stored on the site. `.env.example` documents every variable, including
 `CONTACT_FROM`, `ALLOWED_ORIGINS` and `CONTACT_RATE_LIMIT`; all are server-side only and must not
 carry a `VITE_` prefix.
 
@@ -321,7 +323,7 @@ Python 3.12). Both must pass before a merge.
 ## Testing and QA
 
 ```text
-npm test                    218 tests / 14 files   locales, i18n, theme, motion, contact, content,
+npm test                    219 tests / 14 files   locales, i18n, theme, motion, contact, content,
                                                    assistant, assistant panel, assistant coverage, design,
                                                    offline downloads, metadata, lab logic, lab components
 pytest tests/test_api.py     28 tests              CORS, content type, size cap, validation,

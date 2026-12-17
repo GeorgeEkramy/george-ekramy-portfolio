@@ -50,7 +50,7 @@ axe-core 4 (WCAG 2.0/2.1/2.2 A and AA tags) against the built page served with t
 | 2.1.1 / 2.1.3 Keyboard (AAA) | Met | All tab stops reachable (desktop and phone traversals), no traps; the mobile menu closes on Escape. |
 | 2.1.2 No Keyboard Trap | Met | Same traversal test. |
 | 2.1.4 Character Key Shortcuts | Met | The page has none. |
-| 2.2.1 Timing Adjustable, 2.2.3 No Timing (AAA), 2.2.4 Interruptions (AAA) | Met | No time limits, no auto-updating content, no interruptions. The form rate limit (3 drafts per 15 minutes) is a spam guard, not a session timeout, and the page shows how to proceed. |
+| 2.2.1 Timing Adjustable, 2.2.3 No Timing (AAA), 2.2.4 Interruptions (AAA) | Met | No time limits, no auto-updating content, no interruptions. The form rate limit (3 messages per 15 minutes) is a spam guard, not a session timeout, and the page shows how to proceed. |
 | 2.2.2 Pause, Stop, Hide | Met | Ambient decoration runs by default but is purely decorative (`aria-hidden`), stops with the OS reduced-motion setting or the footer "Reduce motion" control, and pauses automatically once it scrolls out of view or the tab is hidden. The same calm state is subscribed to by the hero counters (they snap to their final values) and the animated Lab tools (a running training loop, drift stream or cart-pole run stops when calm mode is turned on). No moving content carries information. Calm mode keeps every panel, number and static artwork. |
 | 2.3.1 / 2.3.2 Three Flashes | Met | No flashing content. |
 | 2.3.3 Animation from Interactions (AAA) | Met | Disabled by the OS reduced-motion setting and by the "Reduce motion" control in the footer. Measured: reduced motion gives data-fx=0 and 0 running animations; the hero counters show their final values without counting and running Lab loops stop when calm mode is turned on. The header transitions (the theme glyph rolling sun → half-disc → moon, and the menu bars folding into an X) use the same path and collapse to about 1 µs under reduced motion, so the icons swap without movement. |
@@ -82,11 +82,11 @@ axe-core 4 (WCAG 2.0/2.1/2.2 A and AA tags) against the built page served with t
 | 3.2.3 Consistent Navigation, 3.2.4 Consistent Identification | Met | Single page, one nav. |
 | 3.2.5 Change on Request (AAA) | Met with caveat | See top table. |
 | 3.3.1 Error Identification | Met | Text errors, aria-invalid and aria-describedby; focus moves to the first bad field. |
-| 3.3.2 Labels or Instructions | Met | Visible labels, minimum length hint, and a note that the form only drafts an email. |
+| 3.3.2 Labels or Instructions | Met | Visible labels, minimum length hint, and a note explaining that the message is sent directly when the mail service is available and otherwise opens a draft in the visitor's email app. |
 | 3.3.3 Error Suggestion | Met | Each error says what to enter. |
-| 3.3.4 Error Prevention (Legal, Financial, Data) | Met | Nothing is submitted or stored; the form opens a draft the visitor reviews and sends. |
+| 3.3.4 Error Prevention (Legal, Financial, Data) | Met | The same-origin endpoint validates and rate-limits every request, message content is not stored on the site or in the browser, and when delivery is unavailable the form opens a draft the visitor reviews and sends. |
 | 3.3.5 Help (AAA) | Met | Instructions beside the form; the fallback shows the address and a copy button. |
-| 3.3.6 Error Prevention (All, AAA) | Met | Same as 3.3.4. |
+| 3.3.6 Error Prevention (All, AAA) | Met | Same as 3.3.4: client and server validation before sending, no stored message content, and a reviewed draft whenever direct delivery is unavailable. |
 
 ## Robust
 | Criterion | Status | Evidence |
