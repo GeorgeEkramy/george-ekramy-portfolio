@@ -1,5 +1,25 @@
 # Changelog
 
+## Calm mode takes effect immediately (17 Dec 2026)
+
+- **The Reduce motion control only stopped CSS animations.** The hero `Counter`s read
+  `prefers-reduced-motion` once at mount, so the footer control, a stored `ge-motion=off`
+  preference and a mid-count switch were ignored. Running Lab loops (`NeuralPlayground`
+  training, the `DriftWatch` interval and `CartPole` physics) kept going after calm mode was
+  turned on, and Drift Watch Start still streamed instead of jumping to the last sample.
+- **Fixed:** `useCalm()` in `src/hooks/useMotion.js` subscribes to the shared motion store and
+  treats `data-fx="0"`, `userOff`, tier 0 and the OS query as calm. `Counter` snaps to its
+  final value and cancels its animation frame; it never replays once settled. The three
+  animated Lab tools stop their loop, interval or physics run immediately when calm mode is
+  toggled, and Drift Watch Start jumps to sample 240 in calm mode.
+- **Tests:** `tests/design.test.jsx` adds two counter tests (footer toggle snap and no replay,
+  OS preference at mount) and `tests/lab-ui.test.jsx` adds four (one per animated lab tool
+  stopping mid-run, plus Drift Watch calm Start). The suite is now 218 tests across 14 files;
+  the docs and doc guard agree on the new counts.
+- **Verified:** 218 web tests across 14 files and 28 API tests pass; two consecutive builds
+  are byte-identical (`portfolio-59268b4650701ad1`, bundle `index-DyP8PMZ9.js`, `index.html`
+  8,550 bytes, vCard 374 bytes); production deployed and smoke-checked.
+
 ## Assistant answers stay in the language on screen (17 Dec 2026)
 
 - **A language switch could let an old answer leak into the new transcript.** `ChatPanel`
