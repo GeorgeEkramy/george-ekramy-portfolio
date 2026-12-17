@@ -6,8 +6,13 @@ import { readStored, writeStored } from '../lib/storage.js'
 import { CopyButton } from './ui/CopyButton.jsx'
 
 export const CONTACT_LIMIT = 3
+export const CONTACT_LIMITS = Object.freeze({ name: 80, email: 254, message: 2000 })
 const CONTACT_WINDOW = 15 * 60 * 1000
 const API_TIMEOUT = 8000
+// Mirrors api/index.py so the browser rejects anything the endpoint would 422.
+const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/
+const SINGLE_LINE_RE = /[\x00-\x1f\x7f]/
+const MULTI_LINE_RE = /[\x00-\x08\x0b-\x0d\x0e-\x1f\x7f]/
 
 export function readAttempts() {
   try {
@@ -52,10 +57,30 @@ export function ContactForm() {
     if (errors[field]) setErrors((cur) => ({ ...cur, [field]: undefined }))
   }
 
+  /** One field's error key, matching the API's character and length rules. */
+  const fieldError = (field, value) => {
+    if (field === 'name') {
+      if (value.length < 2) return t('form.err.name')
+      if (SINGLE_LINE_RE.test(value)) return t('form.err.control')
+      if (value.length > CONTACT_LIMITS.name) return t('form.err.long', { max: CONTACT_LIMITS.name })
+      return null
+    }
+    if (field === 'email') {
+      if (SINGLE_LINE_RE.test(value)) return t('form.err.control')
+      if (value.length > CONTACT_LIMITS.email) return t('form.err.long', { max: CONTACT_LIMITS.email })
+      if (value.length < 5 || !EMAIL_RE.test(value)) return t('form.err.email')
+      return null
+    }
+    if (value.length < 20) return t('form.err.message')
+    if (MULTI_LINE_RE.test(value)) return t('form.err.control')
+    if (value.length > CONTACT_LIMITS.message) return t('form.err.long', { max: CONTACT_LIMITS.message })
+    return null
+  }
+
   /** Last resort: prefill the visitor's own mail app. We never claim it was sent from here. */
-  const openDraft = (name) => {
+  const openDraft = (name, email, message) => {
     const subject = encodeURIComponent(t('form.subject', { name }))
-    const body = encodeURIComponent(`${form.message.trim()}\n\n${name}\n${form.email.trim()}`)
+    const body = encodeURIComponent(`${message}\n\n${name}\n${email}`)
 
     // Detect whether a mail app took over (the page loses focus or is hidden shortly after).
     let handled = false
@@ -85,10 +110,14 @@ export function ContactForm() {
     if (sending) return
     if (honeypot.trim()) return // bots: discard silently, nothing leaves the page
 
+    const name = form.name.trim()
+    const email = form.email.trim()
+    const message = form.message.replace(/\r\n/g, '\n').trim()
     const next = {}
-    if (form.name.trim().length < 2) next.name = t('form.err.name')
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) next.email = t('form.err.email')
-    if (form.message.trim().length < 20) next.message = t('form.err.message')
+    for (const field of ['name', 'email', 'message']) {
+      const err = fieldError(field, { name, email, message }[field])
+      if (err) next[field] = err
+    }
     setErrors(next)
     const first = Object.keys(next)[0]
     if (first) {
@@ -102,14 +131,17 @@ export function ContactForm() {
       setStatus({ kind: 'rate' })
       return
     }
-    writeStored('ge-contact-attempts', JSON.stringify([...recent, Date.now()]))
+    const stamp = Date.now()
+    writeStored('ge-contact-attempts', JSON.stringify([...recent, stamp]))
 
-    const name = form.name.trim()
     setStatus({ kind: 'sending' })
     setSending(true)
 
     let delivered = false
     let limited = false
+    let invalid = false
+    let tooLarge = false
+    let fields = []
     if (typeof fetch === 'function') {
       const controller = new AbortController()
       const cutoff = window.setTimeout(() => controller.abort(), API_TIMEOUT)
@@ -117,7 +149,7 @@ export function ContactForm() {
         const response = await fetch('/api/contact', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ name, email: form.email.trim(), message: form.message.trim(), company: honeypot }),
+          body: JSON.stringify({ name, email, message, company: honeypot }),
           signal: controller.signal,
           credentials: 'omit',
           referrerPolicy: 'same-origin',
@@ -130,6 +162,17 @@ export function ContactForm() {
           }
         } else if (response.status === 429) {
           limited = true
+        } else if (response.status === 422) {
+          invalid = true
+          try {
+            const body = await response.json()
+            if (Array.isArray(body?.fields)) fields = body.fields.filter((field) => typeof field === 'string')
+          } catch {
+            // Keep the generic summary if the error body is missing or malformed.
+          }
+        } else if (response.status === 413) {
+          invalid = true
+          tooLarge = true
         }
       } catch {
         // Offline, blocked, timed out or no function deployed: use the mailto fallback below.
@@ -140,8 +183,31 @@ export function ContactForm() {
 
     if (!alive.current) return
     setSending(false)
-    if (limited) setStatus({ kind: 'rate' })
-    else if (!delivered) openDraft(name)
+    if (limited) {
+      setStatus({ kind: 'rate' })
+      return
+    }
+    if (invalid) {
+      // The API rejected the payload before its throttle, so this attempt does not count.
+      const attempts = readAttempts()
+      const at = attempts.lastIndexOf(stamp)
+      if (at >= 0) attempts.splice(at, 1)
+      writeStored('ge-contact-attempts', JSON.stringify(attempts))
+      const serverErrors = {}
+      if (tooLarge) serverErrors.message = t('form.err.long', { max: CONTACT_LIMITS.message })
+      for (const field of fields) {
+        if (!['name', 'email', 'message'].includes(field)) continue
+        serverErrors[field] =
+          fieldError(field, { name, email, message }[field]) ??
+          { name: t('form.err.name'), email: t('form.err.email'), message: t('form.err.message') }[field]
+      }
+      setErrors(serverErrors)
+      setStatus({ kind: 'error' })
+      const firstBad = Object.keys(serverErrors)[0]
+      if (firstBad) document.getElementById(`contact-${firstBad}`)?.focus()
+      return
+    }
+    if (!delivered) openDraft(name, email, message)
   }
 
   const field = (id, label, extra) => (

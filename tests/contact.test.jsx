@@ -55,6 +55,28 @@ describe('validation', () => {
     expect(document.getElementById('contact-name').getAttribute('aria-invalid')).toBe('true')
     expect(document.getElementById('contact-message').getAttribute('aria-invalid')).toBe('true')
   })
+  it('enforces the same upper limits as the API with localised messages', async () => {
+    setup(); fill('N'.repeat(81), 'a'.repeat(250) + '@example.com', 'x'.repeat(2001)); await submit()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(hrefs).toHaveLength(0)
+    expect(document.getElementById('contact-name-error').textContent).toBe(en['form.err.long'].replace('{max}', '80'))
+    expect(document.getElementById('contact-email-error').textContent).toBe(en['form.err.long'].replace('{max}', '254'))
+    expect(document.getElementById('contact-message-error').textContent).toBe(en['form.err.long'].replace('{max}', '2000'))
+  })
+  it.each(['a'.repeat(65) + '@example.com', 'a@example.' + 'c'.repeat(25)])('rejects the API email shape %s', async (bad) => {
+    setup(); fill(good[0], bad, good[2]); await submit()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(document.getElementById('contact-email-error').textContent).toBe(en['form.err.email'])
+  })
+  it('rejects control characters and sends CRLF messages as LF', async () => {
+    respond(202, { ok: true })
+    setup(); fill(good[0], good[1], 'Hello George, \u0007 I would like to discuss an internship.'); await submit()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(document.getElementById('contact-message-error').textContent).toBe(en['form.err.control'])
+    fill(good[0], good[1], 'Hello George,\r\nI would like to discuss an internship.'); await submit()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).message).toBe('Hello George,\nI would like to discuss an internship.')
+  })
 })
 
 describe('honeypot', () => {
@@ -107,11 +129,31 @@ describe('server endpoint', () => {
     expect(document.querySelector('.form-status.is-warn')).not.toBeNull()
   })
 
-  it.each([503, 502, 500, 422])('falls back to the mailto draft on %s', async (status) => {
+  it.each([503, 502, 500])('falls back to the mailto draft on %s', async (status) => {
     respond(status)
     setup(); fill(...good); await submit()
     expect(hrefs).toHaveLength(1)
     expect(hrefs[0].startsWith('mailto:georgedevv@gmail.com?subject=')).toBe(true)
+  })
+
+  it('maps a 422 response to field errors without a draft or counting an attempt', async () => {
+    respond(422, { ok: false, error: 'invalid', fields: ['email'] })
+    setup(); fill(...good); await submit()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(hrefs).toHaveLength(0)
+    expect(document.getElementById('contact-email').getAttribute('aria-invalid')).toBe('true')
+    expect(document.getElementById('contact-email-error').textContent).toBe(en['form.err.email'])
+    expect(document.activeElement.id).toBe('contact-email')
+    expect(statusText()).toBe(en['form.err.summary'])
+    expect(readAttempts()).toHaveLength(0)
+  })
+
+  it('maps a 413 response to a message-too-long error without a draft', async () => {
+    respond(413, { ok: false, error: 'payload_too_large' })
+    setup(); fill(...good); await submit()
+    expect(hrefs).toHaveLength(0)
+    expect(document.getElementById('contact-message-error').textContent).toBe(en['form.err.long'].replace('{max}', '2000'))
+    expect(readAttempts()).toHaveLength(0)
   })
 
   it('falls back when the network itself fails', async () => {
