@@ -1,5 +1,25 @@
 # Changelog
 
+## Fit check follows a language switch (17 Dec 2026)
+
+- **A checked result stayed in the old language.** `FitCheck` rebuilt its page corpus when the
+  locale changed, but the result was stored separately in state. After switching language the
+  headings updated while the score (55% instead of 30% for the sample advert in Arabic), the
+  English evidence title "AI & machine learning" and the old gaps stayed on screen.
+- **Fixed:** the checked text is stored separately and the result is derived from it and the
+  current corpus with `useMemo`. A language switch re-scores the same description against the
+  visible page and refreshes evidence titles and gaps; editing, loading the sample or clearing
+  still resets the result.
+- **Tests:** `tests/lab-ui.test.jsx` adds a language-switch test asserting the score, evidence
+  title and gaps refresh while the description stays in the textarea (23 lab component tests). The
+  suite is now 246 web tests across 14 files and 51 API tests.
+- **Verified:** 246 web tests across 14 files and 51 API tests pass; two consecutive builds are
+  byte-identical (`portfolio-7db4edec20303cfd`, bundle `index-DX7UFFbw.js`, CSS
+  `index-BYWl2Ukq.css`, `index.html` 8,550 bytes, vCard 374 bytes); local headless Chrome against
+  the built preview with the production CSP verified the English 55% result re-scoring to 30% in
+  Arabic with the Arabic skill title, new gaps, preserved text, zero horizontal overflow, zero
+  external requests and zero runtime/CSP errors; production deployed and smoke-checked.
+
 ## Contact controls are checked before trimming on both sides (17 Dec 2026)
 
 - **Edge controls could slip through, and the two sides disagreed.** The Pydantic model set
