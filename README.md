@@ -6,7 +6,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 **[george-ekramy-portfolio.vercel.app](https://george-ekramy-portfolio.vercel.app)**
 
 [![CI](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-203%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
+[![tests](https://img.shields.io/badge/tests-209%20web%20%C2%B7%2028%20API-brightgreen)](#testing-and-qa)
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
@@ -50,7 +50,7 @@ cd george-ekramy-portfolio
 npm ci
 
 npm run dev        # http://localhost:5173
-npm test           # 203 web tests (Vitest + jsdom)
+npm test           # 209 web tests (Vitest + jsdom)
 npm run build      # dist/
 npm run preview    # serve dist/ at http://localhost:4173
 
@@ -66,7 +66,7 @@ python -m pytest tests/test_api.py -q          # 28 API tests
 | `npm run dev` | Vite dev server with HMR on port 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` on port 4173 |
-| `npm test` | Vitest + jsdom, 203 tests across 13 files |
+| `npm test` | Vitest + jsdom, 209 tests across 13 files |
 | `npm run model:ar` | Rebuild `src/assistant/ar-model.json` (the Arabic repair table) |
 | `npm run site:url -- https://example.com` | Rewrite canonical, OG, sitemap and robots from one origin |
 
@@ -118,9 +118,10 @@ the team size localised via `toLocaleString(lang)`.
 The interface ships in 29 languages: `en, zh, hi, es, fr, ar, bn, pt, ru, ur, id, de, el, ja, tr,
 vi, ko, it, ta, te, pl, nl, sv, da, cs, ro, uk, he, fa`. Arabic, Urdu, Hebrew and Persian are RTL;
 the layout uses logical properties, so everything mirrors. To add a language, copy `en.json`,
-translate all 221 keys, and add an entry to `LANGUAGES` in `src/i18n.jsx` (and to the RTL list if it
-is Arabic-script or Hebrew). `tests/locales.test.js` enforces parity, non-empty values,
-placeholders and the RTL list; `tests/i18n.test.jsx` checks the switcher.
+translate all 221 keys, and add an entry with its `dir` (`ltr` or `rtl`) to `LANGUAGES` in
+`src/i18n.jsx`. `tests/locales.test.js` enforces parity, non-empty values, placeholders and that
+only `ar`, `ur`, `he` and `fa` are RTL; `tests/i18n.test.jsx` checks the switcher, storage and
+chunk-failure behaviour.
 
 The page mirrors the downloadable CV: a summary in the hero, then Experience (3 roles), Education
 (BSc plus STEM diploma and relevant coursework), Projects (5, filterable to Web, Hardware or
@@ -316,7 +317,7 @@ Python 3.12). Both must pass before a merge.
 ## Testing and QA
 
 ```text
-npm test                    203 tests / 13 files   locales, i18n, theme, motion, contact, content,
+npm test                    209 tests / 13 files   locales, i18n, theme, motion, contact, content,
                                                    assistant, assistant coverage, design, offline downloads,
                                                    metadata, lab logic, lab components
 pytest tests/test_api.py     28 tests              CORS, content type, size cap, validation,

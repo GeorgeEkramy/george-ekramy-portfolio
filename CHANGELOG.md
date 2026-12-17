@@ -1,5 +1,30 @@
 # Changelog
 
+## Language switches are truthful now (17 Dec 2026)
+
+- **A failed locale chunk made the page claim a language it was not showing.**
+  `loadMessages()` caught a failed lazy import and returned English, but `setLang()` still
+  wrote `localStorage` before the import resolved and committed the requested code. A blocked
+  or missing chunk therefore displayed English copy under `<html lang="ar" dir="rtl">` with
+  the Arabic button pressed, and reloading repeated the mismatch because the stored choice
+  failed again. Rapid switches could also let an earlier, slower chunk overwrite the newest
+  selection.
+- **Fixed:** locale loading now lives in `createLocaleStore()`: successful chunks are cached,
+  concurrent loads for one locale share one import, and failures resolve to `null` without
+  caching so a later visit retries. `I18nProvider` commits strings, `<html lang>/<dir>`,
+  `localStorage` and cross-tab sync only when the latest request actually loaded. A stored
+  initial language that cannot load falls back to English as the effective language while
+  keeping the stored preference; a failed manual switch or sync keeps the current language
+  untouched and persists nothing.
+- **Tests:** `tests/i18n.test.jsx` (now 15 tests) covers cache/dedupe, failure/retry,
+  out-of-order switches, failed manual switch, failed stored language on boot and an
+  unavailable cross-tab language. The docs also stop referring to a separate "RTL list" or
+  `ALL_SECTIONS`, which did not exist: direction lives on each `LANGUAGES` entry and the
+  exported list is `SECTIONS`.
+- **Verified:** 209 web tests across 13 files and 28 API tests pass; two consecutive builds
+  are byte-identical (`portfolio-ce730fa847405346`, bundle `index-DOs70EYA.js`, `index.html`
+  8,550 bytes, vCard 374 bytes); production deployed and browser/CSP smoke passed.
+
 ## Line endings are pinned now (17 Dec 2026)
 
 - **Windows checkouts built different bytes from production.** There was no `.gitattributes`,
