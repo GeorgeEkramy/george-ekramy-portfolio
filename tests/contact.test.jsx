@@ -149,8 +149,25 @@ describe('mailto fallback', () => {
   })
 })
 
+describe('copy', () => {
+  it('names direct delivery and the draft fallback, without the old draft-only claims', () => {
+    setup()
+    const note = document.querySelector('.form-note').textContent
+    expect(note).toBe(en['form.note'])
+    expect(note).toMatch(/sends your message directly/i)
+    expect(note).toMatch(/draft in your email app/i)
+    expect(note).toMatch(/not stored/i)
+    expect(note).not.toMatch(/nothing is sent|only (?:composes|drafts)/i)
+    const send = document.querySelector('button[type=submit]').textContent
+    expect(send).toBe(en['form.send'])
+    expect(send).toBe('Send message')
+    expect(en['form.rate']).toMatch(/messages/i)
+    expect(en['form.rate']).not.toMatch(/draft/i)
+  })
+})
+
 describe('attempt limit', () => {
-  it('allows 3 drafts per window, blocks the 4th, and ignores tampered storage', async () => {
+  it('allows 3 messages per window, blocks the 4th, and ignores tampered storage', async () => {
     setup()
     for (let i = 0; i < CONTACT_LIMIT; i++) { fill(...good); await submit() }
     expect(hrefs).toHaveLength(CONTACT_LIMIT)
