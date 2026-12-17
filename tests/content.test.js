@@ -268,6 +268,25 @@ describe('CV content coverage', () => {
     }
   })
 
+  it('pins text files to LF and binary assets to binary in .gitattributes', () => {
+    const raw = fs.readFileSync(root('.gitattributes'))
+    expect(raw.includes('\r\n')).toBe(false)
+    const lines = raw
+      .toString('utf8')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith('#'))
+    expect(lines).toContain('* text=auto eol=lf')
+    for (const ext of ['pdf', 'docx', 'png', 'ico', 'jpg', 'jpeg', 'webp', 'gif', 'woff', 'woff2']) {
+      expect(lines, `*.${ext}`).toContain(`*.${ext} binary`)
+    }
+    // The vCard is served verbatim and cached by content hash: CRLF in a Windows checkout used to
+    // make it 12 bytes longer than the LF file production serves.
+    const vcf = fs.readFileSync(root('public/george-ekramy.vcf'))
+    expect(vcf.includes('\r\n')).toBe(false)
+    expect(vcf.at(-1)).toBe(0x0a)
+  })
+
   it('pins every GitHub Actions step to a full commit SHA with a version comment', () => {
     const dir = root('.github/workflows')
     const files = fs.readdirSync(dir).filter((f) => /\.ya?ml$/.test(f))

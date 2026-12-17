@@ -4,7 +4,7 @@
 **Project root:** `D:\CV Website Instinct`
 **Live:** https://george-ekramy-portfolio.vercel.app
 **Entry point:** `src/main.jsx` → `src/Portfolio.jsx`
-**Status:** 202 web tests (13 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
+**Status:** 203 web tests (13 files) and 28 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
 
 This document is for whoever maintains the site next. `README.md` covers setup and usage; this file records the architecture, the decisions that are easy to undo by accident, and the operational details.
 
@@ -25,6 +25,7 @@ api/index.py               /api/health + /api/contact (JSON only, 8 KB, Origin c
 vercel.json                static build, /api/* rewrite, CSP, security headers, caching
 index.html                 canonical/OG/Twitter, Person JSON-LD, hashed pre-paint theme script, noscript fallback
 site.config.json           the public origin/title/description (single source)
+.gitattributes             LF for every text file, binary for pdf/docx/images/fonts, so local builds match production
 scripts/set-url.mjs        rewrites canonical/OG/sitemap/robots from site.config.json, atomically
 scripts/make-og.mjs        captures the 1200 x 630 share card from the built page
 scripts/preload-fonts.mjs  Vite plugin: sorted font preload links, so builds and the worker hash are deterministic
@@ -142,10 +143,10 @@ Calm mode (`html[data-fx='0']`) changes the presentation only: the playground ru
 
 ## 9. Verification
 
-- `npm test` — 202 tests across 13 files: locales/parity, content/CV parity and doc/CI/offline-worker/CSP guards, metadata/sitemap, i18n, theme, motion, contact form, assistant (27), assistant coverage, design rules, offline downloads (3), lab logic (25), lab components (18).
+- `npm test` — 203 tests across 13 files: locales/parity, content/CV parity and doc/CI/offline-worker/CSP guards, metadata/sitemap, i18n, theme, motion, contact form, assistant (27), assistant coverage, design rules, offline downloads (3), lab logic (25), lab components (18).
 - `pytest tests/test_api.py` — 28 endpoint tests (CORS, content type, size cap, validation, delivery fallback, headers).
 - `npm run build` — Vite build followed by `scripts/build-sw.mjs` (writes `dist/sw.js`); `dist/` is ignored by git and rebuilt by Vercel. `scripts/preload-fonts.mjs` sorts the two preload links, so two builds produce identical `dist/index.html`, `dist/sw.js` and worker cache name.
-- Offline probe (headless Chrome over CDP with the production CSP): the page registers `/sw.js`, activates a controller and precaches 60 files including the CV PDF and vCard; after going offline and reloading, the hero, 9 sections, five Lab panels and the assistant render from cache with 0 failed requests and 0 console errors; while offline, clicking Download CV saves the 126,610-byte PDF and clicking Save contact saves the 386-byte vCard intact, online downloads still use the native path, and back online the reload is clean.
+- Offline probe (headless Chrome over CDP with the production CSP): the page registers `/sw.js`, activates a controller and precaches 60 files including the CV PDF and vCard; after going offline and reloading, the hero, 9 sections, five Lab panels and the assistant render from cache with 0 failed requests and 0 console errors; while offline, clicking Download CV saves the 126,610-byte PDF and clicking Save contact saves the 374-byte LF vCard intact, online downloads still use the native path, and back online the reload is clean.
 - Browser harnesses (headless Chrome over CDP, kept outside the repo): `qa-chat` (40 checks), `qa-lab` (24, including 320 px and an Arabic run), `qa-lab2` (30, covering the classifier, the cart-pole, calm mode, Arabic and 390 px), `qa-design` (17), `qa-smoke` (17), `qa-forced` (6), `qa-axe` (axe-core WCAG 2.2 AA over eight views: 0 violations, incomplete contrast resolved analytically) and a print-emulation probe. They run against a static server of `dist/` with the production CSP.
 - Manual spot checks that automation does not cover: real screen readers, native review of machine-written locales, and a link card debugger for the share image.
 
