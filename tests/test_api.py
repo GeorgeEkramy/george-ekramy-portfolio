@@ -37,7 +37,7 @@ def client(monkeypatch):
 
 
 def post(client, payload=None, *, origin=ORIGIN, content_type="application/json", **extra):
-    body = json.dumps(VALID if payload is None else payload).encode("utf-8")
+    body = json.dumps(VALID if payload is None else payload, ensure_ascii=False).encode("utf-8")
     headers = {"Content-Type": content_type}
     if origin is not None:
         headers["Origin"] = origin
@@ -197,6 +197,21 @@ def test_bare_cr_in_message_is_still_rejected(client):
     response = post(client, payload)
     assert response.status_code == 422
     assert response.json()["fields"] == ["message"]
+
+
+def test_astral_characters_count_as_one_code_point(client, monkeypatch):
+    captured = []
+    monkeypatch.setattr(api, "deliver", lambda payload: captured.append(payload) or True)
+    short_name = post(client, {**VALID, "name": "😀"})
+    assert short_name.status_code == 422
+    assert short_name.json()["fields"] == ["name"]
+    short_message = post(client, {**VALID, "message": "😀" * 10})
+    assert short_message.status_code == 422
+    assert short_message.json()["fields"] == ["message"]
+    accepted = post(client, {**VALID, "name": "😀" * 41, "message": "😀" * 1001})
+    assert accepted.status_code == 202
+    assert captured[0].name == "😀" * 41
+    assert captured[0].message == "😀" * 1001
 
 
 # --------------------------------------------------------------------------- #

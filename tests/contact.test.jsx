@@ -82,6 +82,23 @@ describe('validation', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).message).toBe('Hello George,\nI would like to discuss an internship.')
   })
+  it('rejects short astral input by code point count, matching the API', async () => {
+    setup(); fill('😀', good[1], '😀'.repeat(10)); await submit()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(hrefs).toHaveLength(0)
+    expect(document.getElementById('contact-name-error').textContent).toBe(en['form.err.name'])
+    expect(document.getElementById('contact-message-error').textContent).toBe(en['form.err.message'])
+  })
+  it('accepts astral names, emails and messages at the API code point limits', async () => {
+    respond(202, { ok: true })
+    setup(); fill('😀'.repeat(41), '😀'.repeat(33) + '@example.com', '😀'.repeat(1001)); await submit()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body)
+    expect(body.name).toBe('😀'.repeat(41))
+    expect(body.email).toBe('😀'.repeat(33) + '@example.com')
+    expect(body.message).toBe('😀'.repeat(1001))
+    expect(statusText()).toBe(en['form.sent'])
+  })
   it('re-translates field errors and the summary after a language switch', async () => {
     const store = createLocaleStore(en, {})
     store.cache.ar = ar
