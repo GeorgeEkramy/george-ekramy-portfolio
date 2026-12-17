@@ -41,11 +41,12 @@ MAX_BODY = 8 * 1024
 MAX_TRACKED_IPS = 4_000
 RATE_WINDOW = 600.0
 EMAIL_RE = re.compile(r"^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$")
-# Single-line fields reject every C0 control and DEL: a newline in a name is what
-# turns it into an injected mail header once a provider builds one.
-SINGLE_LINE_RE = re.compile(r"[\x00-\x1f\x7f]")
-# Multiline text may keep tab and newline, but not CR or the other controls.
-MULTI_LINE_RE = re.compile(r"[\x00-\x08\x0b-\x0d\x0e-\x1f\x7f]")
+# Single-line fields reject every C0/C1 control, DEL and BOM: a newline in a name is what
+# turns it into an injected mail header once a provider builds one. Controls are checked
+# before trimming so edge controls cannot be stripped away unnoticed.
+SINGLE_LINE_RE = re.compile(r"[\x00-\x1f\x7f-\x9f\ufeff]")
+# Multiline text may keep tab and newline, but not CR, other controls or BOM.
+MULTI_LINE_RE = re.compile(r"[\x00-\x08\x0b-\x0d\x0e-\x1f\x7f-\x9f\ufeff]")
 
 app = FastAPI(
     title="Portfolio contact API",
@@ -130,16 +131,17 @@ def _error(status: int, code: str, **extra) -> JSONResponse:
 
 
 def _clean(value: str, *, allow_newline: bool = False) -> str:
-    value = value.strip()
+    # Check before trimming: str.strip() removes \x1c-\x1f and \x85, while JS trim()
+    # removes \ufeff, so trimming first would let edge controls through or diverge.
     pattern = MULTI_LINE_RE if allow_newline else SINGLE_LINE_RE
     if pattern.search(value):
         raise ValueError("control characters")
-    return value
+    return value.strip()
 
 
 class ContactRequest(BaseModel):
     # extra="forbid" keeps the contract small: no hidden fields, no surprises.
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    model_config = ConfigDict(extra="forbid")
 
     name: str
     email: str
@@ -174,8 +176,9 @@ class ContactRequest(BaseModel):
     @field_validator("company")
     @classmethod
     def valid_company(cls, value: str) -> str:
-        # Honeypot: a real person leaves it empty. Length is still capped.
-        return value[:200]
+        # Honeypot: a real person leaves it empty. Trim so whitespace-only still counts
+        # as empty, and keep the length capped.
+        return value.strip()[:200]
 
 
 # --------------------------------------------------------------------------- #
