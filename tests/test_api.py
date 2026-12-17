@@ -199,6 +199,57 @@ def test_bare_cr_in_message_is_still_rejected(client):
     assert response.json()["fields"] == ["message"]
 
 
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("name", "Ada\x1c"),
+        ("name", "Ada\x0b"),
+        ("name", "\x85Ada Lovelace"),
+        ("name", "Ada Lovelace\ufeff"),
+        ("name", "Ada Lovelace\n"),
+        ("name", "Ada Lovelace\t"),
+        ("name", "Ada\x80 Lovelace"),
+        ("email", "ada@example.com\x85"),
+        ("email", "ada@example.com\ufeff"),
+        ("email", "a\x85b@example.com"),
+        ("email", "a\ufeffb@example.com"),
+        ("email", "ada\x80@example.com"),
+        ("message", "Hello George, I would like to discuss an internship.\x0b"),
+        ("message", "Hello George, I would like to discuss an internship.\x1c"),
+        ("message", "Hello George, I would like to discuss an internship.\x85"),
+        ("message", "Hello George, I would like to discuss an internship.\ufeff"),
+        ("message", "Hello George, \x85 I would like to discuss an internship."),
+    ],
+)
+def test_controls_are_rejected_before_trimming(client, field, value):
+    response = post(client, {**VALID, field: value})
+    assert response.status_code == 422
+    assert response.json()["fields"] == [field]
+
+
+def test_ordinary_surrounding_whitespace_is_trimmed_after_the_control_check(client, monkeypatch):
+    captured = []
+    monkeypatch.setattr(api, "deliver", lambda payload: captured.append(payload) or True)
+    payload = {
+        "name": "  Ada Lovelace\u00a0 ",
+        "email": "  ada@example.com ",
+        "message": "\n\t Hello George,\tI would like to discuss an internship. \n",
+    }
+    response = post(client, payload)
+    assert response.status_code == 202
+    assert captured[0].name == "Ada Lovelace"
+    assert captured[0].email == "ada@example.com"
+    assert captured[0].message == "Hello George,\tI would like to discuss an internship."
+
+
+def test_whitespace_only_honeypot_still_delivers(client, monkeypatch):
+    delivered = []
+    monkeypatch.setattr(api, "deliver", lambda payload: delivered.append(payload) or True)
+    response = post(client, {**VALID, "company": "   \t"})
+    assert response.status_code == 202
+    assert len(delivered) == 1
+
+
 def test_astral_characters_count_as_one_code_point(client, monkeypatch):
     captured = []
     monkeypatch.setattr(api, "deliver", lambda payload: captured.append(payload) or True)
