@@ -118,6 +118,8 @@
   "form.err.name": "Nhập tên của bạn (ít nhất 2 ký tự).",
   "form.err.email": "Nhập địa chỉ email hợp lệ.",
   "form.err.message": "Hãy thêm chi tiết (ít nhất 20 ký tự).",
+  "form.err.long": "Nội dung quá dài. Hãy giới hạn trong {max} ký tự hoặc ít hơn.",
+  "form.err.control": "Xóa các ký tự điều khiển khỏi trường này.",
   "form.err.summary": "Vui lòng sửa các trường được đánh dấu.",
   "form.rate": "Hiện có quá nhiều tin nhắn. Hãy dùng địa chỉ email bên dưới và thử lại sau 15 phút.",
   "form.opening": "Đang mở ứng dụng email. Hãy xem bản nháp và gửi từ đó.",

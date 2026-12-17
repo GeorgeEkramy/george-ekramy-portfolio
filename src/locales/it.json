@@ -118,6 +118,8 @@
   "form.err.name": "Inserisci il tuo nome (almeno 2 caratteri).",
   "form.err.email": "Inserisci un indirizzo email valido.",
   "form.err.message": "Aggiungi qualche dettaglio in più (almeno 20 caratteri).",
+  "form.err.long": "È troppo lungo. Limitalo a {max} caratteri o meno.",
+  "form.err.control": "Rimuovi i caratteri di controllo da questo campo.",
   "form.err.summary": "Correggi i campi evidenziati.",
   "form.rate": "Troppi messaggi per ora. Usa l’indirizzo qui sotto e riprova tra 15 minuti.",
   "form.opening": "Apro la tua app di posta. Controlla la bozza e inviala da lì.",

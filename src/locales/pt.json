@@ -118,6 +118,8 @@
   "form.err.name": "Digite seu nome (pelo menos 2 caracteres).",
   "form.err.email": "Digite um e-mail válido.",
   "form.err.message": "Adicione mais detalhes (pelo menos 20 caracteres).",
+  "form.err.long": "Isto é demasiado longo. Limite a {max} caracteres ou menos.",
+  "form.err.control": "Remova os caracteres de controlo deste campo.",
   "form.err.summary": "Corrija os campos destacados.",
   "form.rate": "Mensagens demais por enquanto. Use o e-mail abaixo e tente de novo em 15 minutos.",
   "form.opening": "Abrindo seu app de e-mail. Revise o rascunho e envie por lá.",

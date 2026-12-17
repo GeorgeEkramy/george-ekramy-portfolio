@@ -118,6 +118,8 @@
   "form.err.name": "Vul je naam in (minimaal 2 tekens).",
   "form.err.email": "Vul een geldig e-mailadres in.",
   "form.err.message": "Geef iets meer detail (minimaal 20 tekens).",
+  "form.err.long": "Dit is te lang. Houd het op {max} tekens of minder.",
+  "form.err.control": "Verwijder stuurtekens uit dit veld.",
   "form.err.summary": "Los de gemarkeerde velden op.",
   "form.rate": "Te veel berichten voor nu. Gebruik het e-mailadres hieronder en probeer het over 15 minuten opnieuw.",
   "form.opening": "Je e-mailapp wordt geopend. Controleer het concept en verstuur het daar.",

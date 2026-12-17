@@ -118,6 +118,8 @@
   "form.err.name": "Enter your name (at least 2 characters).",
   "form.err.email": "Enter a valid email address.",
   "form.err.message": "Add a little more detail (at least 20 characters).",
+  "form.err.long": "This is too long. Keep it to {max} characters or fewer.",
+  "form.err.control": "Remove control characters from this field.",
   "form.err.summary": "Please fix the highlighted fields.",
   "form.rate": "Too many messages for now. Please use the email address below and try again in 15 minutes.",
   "form.opening": "Opening your email app. Review the draft and send it from there.",

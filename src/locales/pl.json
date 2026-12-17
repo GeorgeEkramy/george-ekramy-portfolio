@@ -118,6 +118,8 @@
   "form.err.name": "Wpisz imię (co najmniej 2 znaki).",
   "form.err.email": "Wpisz poprawny adres e-mail.",
   "form.err.message": "Dodaj trochę więcej szczegółów (co najmniej 20 znaków).",
+  "form.err.long": "To jest za długie. Skróć do {max} znaków lub mniej.",
+  "form.err.control": "Usuń znaki sterujące z tego pola.",
   "form.err.summary": "Popraw zaznaczone pola.",
   "form.rate": "Na razie za dużo wiadomości. Użyj adresu poniżej i spróbuj ponownie za 15 minut.",
   "form.opening": "Otwieram aplikację pocztową. Sprawdź szkic i wyślij go stamtąd.",

@@ -118,6 +118,8 @@
   "form.err.name": "Zadejte své jméno (alespoň 2 znaky).",
   "form.err.email": "Zadejte platnou e-mailovou adresu.",
   "form.err.message": "Přidejte trochu více detailů (alespoň 20 znaků).",
+  "form.err.long": "Toto je příliš dlouhé. Zkraťte to na {max} znaků nebo méně.",
+  "form.err.control": "Odstraňte z tohoto pole řídicí znaky.",
   "form.err.summary": "Opravte zvýrazněná pole.",
   "form.rate": "Příliš mnoho zpráv. Použijte e-mailovou adresu níže a zkuste to znovu za 15 minut.",
   "form.opening": "Otevírá se vaše e-mailová aplikace. Zkontrolujte koncept a odešlete ho tam.",
