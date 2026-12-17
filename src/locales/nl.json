@@ -121,7 +121,7 @@
   "form.err.long": "Dit is te lang. Houd het op {max} tekens of minder.",
   "form.err.control": "Verwijder stuurtekens uit dit veld.",
   "form.err.summary": "Los de gemarkeerde velden op.",
-  "form.rate": "Te veel berichten voor nu. Gebruik het e-mailadres hieronder en probeer het over 15 minuten opnieuw.",
+  "form.rate": "Te veel berichten voor nu. Gebruik het e-mailadres hieronder en probeer het over 10 minuten opnieuw.",
   "form.opening": "Je e-mailapp wordt geopend. Controleer het concept en verstuur het daar.",
   "form.opened": "Concept geopend in je e-mailapp. Er wordt niets verzonden tot je daar op verzenden drukt.",
   "form.sending": "Je bericht wordt verzonden…",

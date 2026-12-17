@@ -121,7 +121,7 @@
   "form.err.long": "Ini terlalu panjang. Batasi hingga {max} karakter atau kurang.",
   "form.err.control": "Hapus karakter kontrol dari kolom ini.",
   "form.err.summary": "Perbaiki kolom yang ditandai.",
-  "form.rate": "Terlalu banyak pesan saat ini. Gunakan alamat email di bawah dan coba lagi dalam 15 menit.",
+  "form.rate": "Terlalu banyak pesan saat ini. Gunakan alamat email di bawah dan coba lagi dalam 10 menit.",
   "form.opening": "Membuka aplikasi email Anda. Periksa draf lalu kirim dari sana.",
   "form.opened": "Draf dibuka di aplikasi email Anda. Tidak ada yang terkirim sampai Anda menekan kirim di sana.",
   "form.sending": "Mengirim pesan Anda…",

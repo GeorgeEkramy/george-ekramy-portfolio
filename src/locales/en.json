@@ -121,7 +121,7 @@
   "form.err.long": "This is too long. Keep it to {max} characters or fewer.",
   "form.err.control": "Remove control characters from this field.",
   "form.err.summary": "Please fix the highlighted fields.",
-  "form.rate": "Too many messages for now. Please use the email address below and try again in 15 minutes.",
+  "form.rate": "Too many messages for now. Please use the email address below and try again in 10 minutes.",
   "form.opening": "Opening your email app. Review the draft and send it from there.",
   "form.opened": "Draft opened in your email app. Nothing is sent until you press send there.",
   "form.sending": "Sending your message…",

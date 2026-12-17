@@ -121,7 +121,7 @@
   "form.err.long": "Das ist zu lang. Bitte auf höchstens {max} Zeichen kürzen.",
   "form.err.control": "Entferne Steuerzeichen aus diesem Feld.",
   "form.err.summary": "Bitte korrigiere die markierten Felder.",
-  "form.rate": "Im Moment zu viele Nachrichten. Nutze die E-Mail-Adresse unten und versuche es in 15 Minuten erneut.",
+  "form.rate": "Im Moment zu viele Nachrichten. Nutze die E-Mail-Adresse unten und versuche es in 10 Minuten erneut.",
   "form.opening": "Deine E-Mail-App wird geöffnet. Prüfe den Entwurf und sende ihn dort.",
   "form.opened": "Entwurf in deiner E-Mail-App geöffnet. Es wird nichts gesendet, bis du dort auf Senden tippst.",
   "form.sending": "Nachricht wird gesendet…",

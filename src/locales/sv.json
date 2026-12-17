@@ -121,7 +121,7 @@
   "form.err.long": "Detta är för långt. Håll det till {max} tecken eller färre.",
   "form.err.control": "Ta bort styrtecken från det här fältet.",
   "form.err.summary": "Rätta de markerade fälten.",
-  "form.rate": "För många meddelanden just nu. Använd e-postadressen nedan och försök igen om 15 minuter.",
+  "form.rate": "För många meddelanden just nu. Använd e-postadressen nedan och försök igen om 10 minuter.",
   "form.opening": "Din e-postapp öppnas. Granska utkastet och skicka det därifrån.",
   "form.opened": "Utkastet öppnades i din e-postapp. Inget skickas förrän du trycker på skicka där.",
   "form.sending": "Skickar ditt meddelande…",

@@ -121,7 +121,7 @@
   "form.err.long": "Dette er for langt. Hold det på {max} tegn eller færre.",
   "form.err.control": "Fjern kontroltegn fra dette felt.",
   "form.err.summary": "Ret de markerede felter.",
-  "form.rate": "For mange beskeder lige nu. Brug e-mailadressen nedenfor, og prøv igen om 15 minutter.",
+  "form.rate": "For mange beskeder lige nu. Brug e-mailadressen nedenfor, og prøv igen om 10 minutter.",
   "form.opening": "Din e-mailapp åbnes. Gennemse udkastet, og send det derfra.",
   "form.opened": "Udkastet blev åbnet i din e-mailapp. Intet sendes, før du trykker send der.",
   "form.sending": "Sender din besked…",

@@ -121,7 +121,7 @@
   "form.err.long": "C'est trop long. Limitez ce champ à {max} caractères ou moins.",
   "form.err.control": "Supprimez les caractères de contrôle de ce champ.",
   "form.err.summary": "Veuillez corriger les champs signalés.",
-  "form.rate": "Trop de messages pour le moment. Utilisez l’adresse ci-dessous et réessayez dans 15 minutes.",
+  "form.rate": "Trop de messages pour le moment. Utilisez l’adresse ci-dessous et réessayez dans 10 minutes.",
   "form.opening": "Ouverture de votre application de messagerie. Relisez le brouillon et envoyez-le depuis là.",
   "form.opened": "Brouillon ouvert dans votre application de messagerie. Rien n'est envoyé tant que vous n'appuyez pas sur envoyer.",
   "form.sending": "Envoi de votre message…",
