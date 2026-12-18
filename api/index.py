@@ -41,6 +41,16 @@ MAX_BODY = 8 * 1024
 MAX_TRACKED_IPS = 4_000
 RATE_WINDOW = 600.0
 EMAIL_RE = re.compile(r"^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$")
+# Applied to every response, including guard rejections and the unhandled 500. The guard
+# returns before call_next and the exception handler runs outside the user middleware, so
+# keeping the set here (rather than only in the middleware) is what makes the promise true.
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "Cross-Origin-Resource-Policy": "same-origin",
+}
 # Single-line fields reject every C0/C1 control, DEL and BOM: a newline in a name is what
 # turns it into an injected mail header once a provider builds one. Controls are checked
 # before trimming so edge controls cannot be stripped away unnoticed.
@@ -124,7 +134,7 @@ def _origin_allowed(request: Request) -> bool:
 
 
 def _error(status: int, code: str, **extra) -> JSONResponse:
-    headers = {"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"}
+    headers = dict(SECURITY_HEADERS)
     if "retry_after" in extra:
         headers["Retry-After"] = str(extra.pop("retry_after"))
     return JSONResponse(status_code=status, content={"ok": False, "error": code, **extra}, headers=headers)
@@ -205,11 +215,8 @@ async def guard(request: Request, call_next):
             return _error(403, "forbidden_origin")
 
     response = await call_next(request)
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["Referrer-Policy"] = "no-referrer"
-    response.headers["Cache-Control"] = "no-store"
-    response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
-    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+    for name, value in SECURITY_HEADERS.items():
+        response.headers[name] = value
     return response
 
 
