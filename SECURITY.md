@@ -39,8 +39,8 @@ script. That removes whole classes of risk rather than mitigating them.
 ## Hardening in the repository
 
 - Strict CSP shared by Vercel (`vercel.json`) and Netlify/Cloudflare (`public/_headers`).
-- API responses add `nosniff`, `no-referrer`, `no-store`, `default-src 'none'` and
-  `Cross-Origin-Resource-Policy: same-origin`.
+- Every API response, including early guard rejections and unhandled 500s, adds `nosniff`,
+  `no-referrer`, `no-store`, `default-src 'none'` and `Cross-Origin-Resource-Policy: same-origin`.
 - Validation errors return field names only, never the submitted values.
 - No request bodies, addresses or messages are logged.
 - The assistant test suite fails if any file in `src/assistant/` calls `fetch`,
@@ -52,7 +52,8 @@ script. That removes whole classes of risk rather than mitigating them.
 1. `npm test`, `npm run build`, `python -m pytest tests/test_api.py`.
 2. `vercel build` (or a preview deploy) and confirm the headers on `/` and
    `/api/health`.
-3. `curl -i -X POST https://<host>/api/contact` without `Origin` → `403`.
-4. `curl -i -X POST https://<host>/api/contact -H 'Content-Type: application/json' -H 'Origin: https://<host>' -d '{}'` → `422` with field names only.
+3. `curl -i -X POST https://<host>/api/contact` without `Origin` → `403`, with the same API
+   hardening headers as `/api/health`.
+4. `curl -i -X POST https://<host>/api/contact -H 'Content-Type: application/json' -H 'Origin: https://<host>' -d '{}'` → `422` with field names only, with the same headers.
 5. Set `RESEND_API_KEY` and `CONTACT_TO` only when delivery should go live;
    until then the form falls back to the mailto draft.

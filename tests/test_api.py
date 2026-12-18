@@ -22,6 +22,18 @@ VALID = {
     "email": "ada@example.com",
     "message": "Hello George, I would like to discuss an internship on your team.",
 }
+HARDENED = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "Cross-Origin-Resource-Policy": "same-origin",
+}
+
+
+def assert_hardened(response):
+    for name, value in HARDENED.items():
+        assert response.headers.get(name) == value, f"{response.status_code} is missing {name}"
 
 
 @pytest.fixture()
@@ -143,6 +155,31 @@ def test_unknown_methods_are_not_routed(client):
 def test_no_cors_headers_are_returned(client):
     response = client.get("/api/health", headers={"Origin": "https://evil.example"})
     assert "access-control-allow-origin" not in {k.lower() for k in response.headers}
+
+
+def test_early_rejections_and_unhandled_errors_keep_every_security_header(client, monkeypatch):
+    # These return before call_next, so the middleware alone would not harden them.
+    responses = [
+        post(client, origin="https://evil.example"),  # 403
+        client.post("/api/contact", data={"name": "x"}, headers={"Origin": ORIGIN}),  # 415
+        post(client, {**VALID, "message": "x" * 9000}),  # 413
+    ]
+    monkeypatch.setattr(api, "deliver", lambda payload: (_ for _ in ()).throw(RuntimeError("boom")))
+    responses.append(post(client))  # 500 from the Exception handler
+
+    assert [response.status_code for response in responses] == [403, 415, 413, 500]
+    for response in responses:
+        assert_hardened(response)
+        assert "ada@example.com" not in response.text
+
+
+def test_error_envelope_keeps_the_security_headers_and_retry_after():
+    for status, code in [(400, "bad_request"), (403, "forbidden_origin"), (411, "length_required"), (413, "payload_too_large"), (415, "unsupported_media_type"), (500, "server_error")]:
+        assert_hardened(api._error(status, code))
+
+    limited = api._error(429, "rate_limited", retry_after=42)
+    assert_hardened(limited)
+    assert limited.headers["Retry-After"] == "42"
 
 
 # --------------------------------------------------------------------------- #

@@ -6,7 +6,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 **[george-ekramy-portfolio.vercel.app](https://george-ekramy-portfolio.vercel.app)**
 
 [![CI](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-246%20web%20%C2%B7%2051%20API-brightgreen)](#testing-and-qa)
+[![tests](https://img.shields.io/badge/tests-246%20web%20%C2%B7%2053%20API-brightgreen)](#testing-and-qa)
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
@@ -56,7 +56,7 @@ npm run preview    # serve dist/ at http://localhost:4173
 
 python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
-python -m pytest tests/test_api.py -q          # 51 API tests
+python -m pytest tests/test_api.py -q          # 53 API tests
 ```
 
 ## Scripts
@@ -273,6 +273,13 @@ email-shape and control-character rules before posting, maps a 422 back to its f
 `CONTACT_FROM`, `ALLOWED_ORIGINS` and `CONTACT_RATE_LIMIT`; all are server-side only and must not
 carry a `VITE_` prefix.
 
+Every API response carries the same five hardening headers (`nosniff`, `no-referrer`, `no-store`,
+the `default-src 'none'` CSP and `Cross-Origin-Resource-Policy: same-origin`), including the
+transport-guard rejections (`400`, `403`, `411`, `413`, `415`), validation errors (`422`), throttle
+(`429`), delivery failures (`502`, `503`) and an unhandled `500`. Guard rejections return before the
+middleware's post-response step and the exception handler runs outside it, so the set is applied in
+the error helper as well as in the middleware.
+
 ## Security
 
 The threat model, the controls and what is deliberately out of scope are in
@@ -330,8 +337,8 @@ Python 3.12). Both must pass before a merge.
 npm test                    246 tests / 14 files   locales, i18n, theme, motion, contact, content,
                                                    assistant, assistant panel, assistant coverage, design,
                                                    offline downloads, metadata, lab logic, lab components
-pytest tests/test_api.py     51 tests              CORS, content type, size cap, validation,
-                                                   delivery fallback, headers
+pytest tests/test_api.py     53 tests              CORS, content type, size cap, validation,
+                                                   delivery fallback, headers on every response
 npm audit --omit=dev --audit-level=high            0 vulnerabilities
 ```
 
@@ -360,7 +367,8 @@ worst-case calculation, lowest 4.66:1) and a print-emulation check. The results 
    classifier's temperature up and watch the risk and its bar cross the threshold; train the
    cart-pole and confirm a run survives 400 steps.
 6. Endpoint: health is 200; a cross-origin POST is 403; `text/plain` is 415; invalid JSON is 422
-   with field names only.
+   with field names only; every one of those responses, and `/api/health`, carries the five
+   hardening headers.
 7. Share preview: `og:image` is 1200 × 630 and `twitter:card` is `summary_large_image`. The card is a
    capture of the built page, so after any design change run `npm run build && npm run preview`, then
    `node scripts/make-og.mjs http://127.0.0.1:4173/`, and commit the new PNG.
