@@ -24,7 +24,7 @@ npm test                    # 246 web tests
 npm run build               # dist/
 python -m venv .venv && . .venv/bin/activate    # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
-python -m pytest tests/test_api.py -q           # 51 API tests
+python -m pytest tests/test_api.py -q           # 53 API tests
 ```
 
 Node 24 and Python 3.12 match CI. There is nothing to configure for the site itself; the contact

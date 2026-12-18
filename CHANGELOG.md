@@ -1,5 +1,25 @@
 # Changelog
 
+## Every API response carries the full security header set (18 Dec 2026)
+
+- **Early rejections and unhandled 500s missed three hardening headers.** The `guard` middleware
+  added `nosniff`, `no-referrer`, `no-store`, the `default-src 'none'` CSP and
+  `Cross-Origin-Resource-Policy: same-origin` only after `call_next`. Requests rejected before
+  that (wrong content type, oversized body, missing/odd length, forbidden origin) and an
+  unhandled exception never reached that step, so `400`, `403`, `411`, `413`, `415` and `500`
+  returned only `X-Content-Type-Options` and `Cache-Control`. `SECURITY.md` promised the full
+  set on API responses.
+- **Fixed:** the five headers now live once in `SECURITY_HEADERS`; `_error()` copies them for
+  every error response and the middleware applies the same mapping to routed responses. Status
+  codes, envelopes, validation, throttling and delivery behaviour are unchanged.
+- **Tests:** `tests/test_api.py` adds a header assertion helper, an integration test over
+  `403`/`415`/`413`/`500` against the real app, and a helper test covering `400`/`403`/`411`/
+  `413`/`415`/`500` plus `Retry-After` on `429` (53 API tests, 246 web tests unchanged).
+- **Verified:** 246 web tests across 14 files and 53 API tests pass; `npm run build` clean with
+  two consecutive builds byte-identical; `npm audit --omit=dev --audit-level=high` reports 0
+  vulnerabilities; headers exercised over HTTP against the FastAPI app; production deployed and
+  smoke-checked.
+
 ## Fit check follows a language switch (17 Dec 2026)
 
 - **A checked result stayed in the old language.** `FitCheck` rebuilt its page corpus when the
