@@ -1564,6 +1564,10 @@ html[dir='rtl'] .art-ring {
   background: var(--surface-2);
   color: var(--text);
 }
+.copy-btn.is-failed {
+  border-color: var(--err);
+  color: var(--err);
+}
 
 /* footer + language switcher */
 .footer {

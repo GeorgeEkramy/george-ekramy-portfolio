@@ -1,16 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Copy } from 'lucide-react'
+import { AlertTriangle, Check, Copy } from 'lucide-react'
 import { useI18n } from '../../i18n.jsx'
+
+const RESET_MS = 1800
 
 export function CopyButton({ value }) {
   const { t } = useI18n()
-  const [done, setDone] = useState(false)
+  const [status, setStatus] = useState('idle') // idle | copied | failed
   const timer = useRef(0)
   useEffect(() => () => clearTimeout(timer.current), [])
+
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(value)
-    } catch {
+    let copied = false
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(value)
+        copied = true
+      } catch {
+        // Permission or focus denied: try the selection-based fallback below.
+      }
+    }
+    if (!copied) {
       const ta = document.createElement('textarea')
       ta.value = value
       ta.setAttribute('readonly', '')
@@ -19,20 +29,29 @@ export function CopyButton({ value }) {
       document.body.appendChild(ta)
       ta.select()
       try {
-        document.execCommand('copy')
+        copied = typeof document.execCommand === 'function' && document.execCommand('copy') === true
       } catch {
-        /* nothing else to try */
+        copied = false
+      } finally {
+        ta.remove()
       }
-      ta.remove()
     }
-    setDone(true)
+    setStatus(copied ? 'copied' : 'failed')
     clearTimeout(timer.current)
-    timer.current = setTimeout(() => setDone(false), 1800)
+    timer.current = setTimeout(() => setStatus('idle'), RESET_MS)
   }
+
+  const label = status === 'copied' ? t('contact.copied') : status === 'failed' ? t('contact.copyFailed') : t('contact.copy')
+  const Icon = status === 'copied' ? Check : status === 'failed' ? AlertTriangle : Copy
   return (
-    <button type="button" className="copy-btn" onClick={copy} aria-label={`${t('contact.copy')}: ${value}`}>
-      {done ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-      <span aria-live="polite">{done ? t('contact.copied') : t('contact.copy')}</span>
+    <button
+      type="button"
+      className={`copy-btn${status === 'failed' ? ' is-failed' : ''}`}
+      onClick={copy}
+      aria-label={`${t('contact.copy')}: ${value}`}
+    >
+      <Icon size={16} aria-hidden="true" />
+      <span aria-live="polite">{label}</span>
     </button>
   )
 }
