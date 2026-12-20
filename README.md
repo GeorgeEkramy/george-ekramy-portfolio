@@ -6,7 +6,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 **[george-ekramy-portfolio.vercel.app](https://george-ekramy-portfolio.vercel.app)**
 
 [![CI](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-252%20web%20%C2%B7%2053%20API-brightgreen)](#testing-and-qa)
+[![tests](https://img.shields.io/badge/tests-255%20web%20%C2%B7%2053%20API-brightgreen)](#testing-and-qa)
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
@@ -50,7 +50,7 @@ cd george-ekramy-portfolio
 npm ci
 
 npm run dev        # http://localhost:5173
-npm test           # 252 web tests (Vitest + jsdom)
+npm test           # 255 web tests (Vitest + jsdom)
 npm run build      # dist/
 npm run preview    # serve dist/ at http://localhost:4173
 
@@ -66,7 +66,7 @@ python -m pytest tests/test_api.py -q          # 53 API tests
 | `npm run dev` | Vite dev server with HMR on port 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` on port 4173 |
-| `npm test` | Vitest + jsdom, 252 tests across 14 files |
+| `npm test` | Vitest + jsdom, 255 tests across 14 files |
 | `npm run model:ar` | Rebuild `src/assistant/ar-model.json` (the Arabic repair table) |
 | `npm run site:url -- https://example.com` | Rewrite canonical, OG, sitemap and robots from one origin |
 
@@ -199,7 +199,10 @@ in `src/lab/`, and all of it is covered by `tests/lab.test.js` and `tests/lab-ui
 - **Neural playground** (`neural.js`). A 2–8–1 tanh network with hand-written backpropagation —
   33 parameters (24 weights, 9 biases), no library — drawn on a canvas as a decision boundary. The three
   presets (XOR, ring, spiral) are generated from a seeded RNG, so every visitor sees the same demo;
-  a click adds a point and the network keeps training on whatever is there.
+  a click adds a point and the network keeps training on whatever is there. The epoch, loss and
+  accuracy shown are measured from the current net and points: the first paint reports the real
+  untrained loss and accuracy instead of zero placeholders, and pausing or calm mode stopping a
+  running loop flushes a final measurement rather than leaving the last 120 ms flush on screen.
 - **Drift watch** (`signal.js`). A simulated 240-sample sensor stream and a causal rolling z-score
   detector: window statistics come only from past samples. An injected fault raises an alarm on the
   sample where it starts — never before it — and a sustained step re-centres the detector after one
@@ -336,7 +339,7 @@ Python 3.12). Both must pass before a merge.
 ## Testing and QA
 
 ```text
-npm test                    252 tests / 14 files   locales, i18n, theme, motion, contact, content,
+npm test                    255 tests / 14 files   locales, i18n, theme, motion, contact, content,
                                                    assistant, assistant panel, assistant coverage, design,
                                                    offline downloads, metadata, lab logic, lab components
 pytest tests/test_api.py     53 tests              CORS, content type, size cap, validation,

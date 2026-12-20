@@ -6,6 +6,13 @@ import { accuracy, loss, makeNet, PRESETS, presetPoints, predict, trainStep } fr
 const STEPS_PER_FRAME = 3
 const STATS_EVERY = 120
 
+/** One measurement of the current net and points, used by every path that shows or stops the numbers. */
+const readStats = (net, points, epoch) => ({
+  epoch,
+  loss: loss(net, points),
+  acc: accuracy(net, points),
+})
+
 /**
  * A canvas for placing points and drawing the boundary, plus the numbers that make the training
  * honest. The net lives in a ref because a 60 fps loop must not trigger 60 renders a second; the
@@ -23,7 +30,7 @@ export function NeuralPlayground() {
   const [preset, setPreset] = useState('xor')
   const [running, setRunning] = useState(false)
   const [size, setSize] = useState({ w: 0, h: 0 })
-  const [stats, setStats] = useState({ epoch: 0, loss: 0, acc: 0 })
+  const [stats, setStats] = useState(() => readStats(netRef.current, pointsRef.current, 0))
 
   const paint = useCallback(() => {
     const canvas = canvasRef.current
@@ -103,11 +110,7 @@ export function NeuralPlayground() {
       paint()
       if (time - last > STATS_EVERY) {
         last = time
-        setStats({
-          epoch: epochRef.current,
-          loss: loss(net, pointsRef.current),
-          acc: accuracy(net, pointsRef.current),
-        })
+        setStats(readStats(net, pointsRef.current, epochRef.current))
       }
       handle = requestAnimationFrame(tick)
     }
@@ -115,9 +118,16 @@ export function NeuralPlayground() {
     return () => cancelAnimationFrame(handle)
   }, [running, calm, paint])
 
+  const syncStats = useCallback(() => {
+    setStats(readStats(netRef.current, pointsRef.current, epochRef.current))
+  }, [])
+
   useEffect(() => {
-    if (calm && running) setRunning(false)
-  }, [calm, running])
+    if (calm && running) {
+      syncStats()
+      setRunning(false)
+    }
+  }, [calm, running, syncStats])
 
   const reset = useCallback((next = preset, nextPoints = null) => {
     netRef.current = makeNet({ seed: 7 })
@@ -125,7 +135,7 @@ export function NeuralPlayground() {
     pointsRef.current = pts
     setPoints(pts)
     epochRef.current = 0
-    setStats({ epoch: 0, loss: loss(netRef.current, pts), acc: accuracy(netRef.current, pts) })
+    setStats(readStats(netRef.current, pts, 0))
     setRunning(false)
     requestAnimationFrame(paint)
   }, [preset, paint])
@@ -136,11 +146,17 @@ export function NeuralPlayground() {
       const net = netRef.current
       for (let i = 0; i < 120; i++) trainStep(net, pointsRef.current, 0.5)
       epochRef.current += 120
-      setStats({ epoch: epochRef.current, loss: loss(net, pointsRef.current), acc: accuracy(net, pointsRef.current) })
+      setStats(readStats(net, pointsRef.current, epochRef.current))
       paint()
       return
     }
-    setRunning((v) => !v)
+    if (running) {
+      // Measure before stopping so epochs trained since the last 120 ms flush are not lost.
+      syncStats()
+      setRunning(false)
+      return
+    }
+    setRunning(true)
   }
 
   const addPoint = (event) => {
@@ -154,7 +170,7 @@ export function NeuralPlayground() {
     const next = [...pointsRef.current, { x, y, label }]
     pointsRef.current = next
     setPoints(next)
-    setStats({ epoch: epochRef.current, loss: loss(netRef.current, next), acc: accuracy(netRef.current, next) })
+    setStats(readStats(netRef.current, next, epochRef.current))
     requestAnimationFrame(paint)
   }
 

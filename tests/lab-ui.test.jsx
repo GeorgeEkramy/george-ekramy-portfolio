@@ -6,7 +6,7 @@ import { CartPole } from '../src/lab/CartPole.jsx'
 import { NeuralPlayground } from '../src/lab/NeuralPlayground.jsx'
 import { DriftWatch } from '../src/lab/DriftWatch.jsx'
 import { Lab } from '../src/components/Lab.jsx'
-import { makeNet } from '../src/lab/neural.js'
+import { accuracy, loss, makeNet, presetPoints, trainStep } from '../src/lab/neural.js'
 import { setMotionOff } from '../src/motion.js'
 import en from '../src/locales/en.json'
 import ar from '../src/locales/ar.json'
@@ -129,6 +129,69 @@ describe('neural playground', () => {
     expect(button(container, en['lab.pause'])).toBeTruthy()
     act(() => setMotionOff(true))
     expect(button(container, en['lab.train'])).toBeTruthy()
+  })
+
+  const shownStats = (container) => [...container.querySelectorAll('.lab-stats dd')].map((dd) => dd.textContent)
+  const trainedXor = (steps) => {
+    const net = makeNet({ seed: 7 })
+    const pts = presetPoints('xor')
+    for (let i = 0; i < steps; i++) trainStep(net, pts, 0.5)
+    return { net, pts }
+  }
+  const expectMeasured = (container, steps) => {
+    const { net, pts } = trainedXor(steps)
+    expect(shownStats(container)).toEqual([
+      String(steps),
+      loss(net, pts).toFixed(3),
+      `${Math.round(accuracy(net, pts) * 100)}%`,
+    ])
+    expect(container.querySelector('.lab-sr').textContent).toContain(
+      `accuracy ${Math.round(accuracy(net, pts) * 100)}%`,
+    )
+  }
+  const stubFrames = () => {
+    const frames = []
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      frames.push(cb)
+      return frames.length
+    })
+    const caf = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {})
+    return { frames, restore: () => { raf.mockRestore(); caf.mockRestore() } }
+  }
+
+  it('shows the measured untrained loss and accuracy at first paint', () => {
+    const { container } = wrap(<NeuralPlayground />)
+    expectMeasured(container, 0)
+  })
+
+  it('flushes the measured stats when pausing between the 120 ms flushes', () => {
+    const { frames, restore } = stubFrames()
+    try {
+      const { container } = wrap(<NeuralPlayground />)
+      fireEvent.click(button(container, en['lab.train']))
+      expect(frames).toHaveLength(1)
+      act(() => { frames.shift()(16) })
+      act(() => { frames.shift()(32) })
+      fireEvent.click(button(container, en['lab.pause']))
+      expect(button(container, en['lab.train'])).toBeTruthy()
+      expectMeasured(container, 6)
+    } finally {
+      restore()
+    }
+  })
+
+  it('flushes the measured stats when calm mode stops a running loop', () => {
+    const { frames, restore } = stubFrames()
+    try {
+      const { container } = wrap(<NeuralPlayground />)
+      fireEvent.click(button(container, en['lab.train']))
+      act(() => { frames.shift()(16) })
+      act(() => setMotionOff(true))
+      expect(button(container, en['lab.train'])).toBeTruthy()
+      expectMeasured(container, 3)
+    } finally {
+      restore()
+    }
   })
 })
 

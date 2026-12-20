@@ -1,5 +1,32 @@
 # Changelog
 
+## Neural playground metrics are measured before training and at every stop (20 Dec 2026)
+
+- **Initial metrics were hard-coded zeros.** `NeuralPlayground` initialised its stats to
+  `{ epoch: 0, loss: 0, acc: 0 }`, so before any interaction the panel showed `Loss 0.000`,
+  `Accuracy 0%` and the screen-reader summary "accuracy 0%" even though the untrained seeded
+  network on the default XOR set measures loss `1.050` and accuracy `50%`.
+- **Stopping lost the last frames.** The run loop only copied measurements to state about
+  every 120 ms, and pausing or having calm mode stop the loop cancelled the animation frame
+  without a final measurement. Pausing six steps in still showed epoch `0` with the
+  untrained loss and accuracy.
+- **Fixed:** one `readStats(net, points, epoch)` helper now measures initial state lazily
+  from the seeded net and default points and is used by reset, the calm batch, point adds,
+  the running flush and two new stop paths: pausing and calm mode stopping a running loop
+  each flush the measurement before stopping. No new locale keys or dependencies.
+- **Tests:** `tests/lab-ui.test.jsx` adds three cases — measured first paint, pause between
+  the 120 ms flushes after six steps (epoch `6`, loss `0.470`, accuracy `100%`), and calm
+  mode stopping after one frame (epoch `3`, loss `0.590`, accuracy `70%`); lab component
+  tests 23 → 26, the suite is now 255 web tests across 14 files and 53 API tests.
+- **Verified:** 255 web tests across 14 files and 53 API tests pass; two consecutive builds
+  are byte-identical (`portfolio-cc0816cd708a57cf`, bundle `index-DioJd5QC.js` 328,172
+  bytes, CSS `index-DxRMmaSH.css` 76,378 bytes, `index.html` 8,550 bytes, vCard 374 bytes);
+  local headless Chrome against `dist/` with the production CSP showed the initial
+  `0 / 1.050 / 50%` and `accuracy 50%` summary, the paused `6 / 0.470 / 100%`, reset back
+  to `0 / 1.050 / 50%`, and the footer Reduce motion control stopping a run at
+  `3 / 0.590 / 70%` with the summary updated; 0 external requests, 0 exceptions, 0 console
+  errors, 0 CSP violations; production deployed and smoke-checked.
+
 ## Copy buttons report real success or failure (20 Dec 2026)
 
 - **"Copied" appeared even when nothing was copied.** `CopyButton` always set `done = true`
