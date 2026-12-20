@@ -96,6 +96,7 @@
   "contact.github": "GitHub",
   "contact.copy": "Copiază",
   "contact.copied": "Copiat",
+  "contact.copyFailed": "Copierea nu a reușit",
   "contact.saveContact": "Salvează contactul",
   "footer.chooseLanguage": "Alege limba",
   "footer.built": "Proiectat și construit de George Ekramy",

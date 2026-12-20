@@ -96,6 +96,7 @@
   "contact.github": "GitHub",
   "contact.copy": "Kopyala",
   "contact.copied": "Kopyalandı",
+  "contact.copyFailed": "Kopyalanamadı",
   "contact.saveContact": "Kişiyi kaydet",
   "footer.chooseLanguage": "Dil seç",
   "footer.built": "George Ekramy tarafından tasarlandı ve geliştirildi",

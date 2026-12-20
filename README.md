@@ -6,7 +6,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 **[george-ekramy-portfolio.vercel.app](https://george-ekramy-portfolio.vercel.app)**
 
 [![CI](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-248%20web%20%C2%B7%2053%20API-brightgreen)](#testing-and-qa)
+[![tests](https://img.shields.io/badge/tests-252%20web%20%C2%B7%2053%20API-brightgreen)](#testing-and-qa)
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
@@ -50,7 +50,7 @@ cd george-ekramy-portfolio
 npm ci
 
 npm run dev        # http://localhost:5173
-npm test           # 248 web tests (Vitest + jsdom)
+npm test           # 252 web tests (Vitest + jsdom)
 npm run build      # dist/
 npm run preview    # serve dist/ at http://localhost:4173
 
@@ -66,7 +66,7 @@ python -m pytest tests/test_api.py -q          # 53 API tests
 | `npm run dev` | Vite dev server with HMR on port 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` on port 4173 |
-| `npm test` | Vitest + jsdom, 248 tests across 14 files |
+| `npm test` | Vitest + jsdom, 252 tests across 14 files |
 | `npm run model:ar` | Rebuild `src/assistant/ar-model.json` (the Arabic repair table) |
 | `npm run site:url -- https://example.com` | Rewrite canonical, OG, sitemap and robots from one origin |
 
@@ -99,7 +99,7 @@ src/lib/                     format.js (dates/numbers per locale), storage.js
 src/assistant/               chat.js, cv.js, entities.js, nlp.js, langid.js, ChatPanel.jsx, ar-model.json
 src/data.js                  language-independent content: education, dates, organisations, tools, links
 src/i18n.jsx                 t(), language detection, switcher state, RTL
-src/locales/*.json           one file per language (29 files, 223 keys each)
+src/locales/*.json           one file per language (29 files, 224 keys each)
 src/motion.js                pointer/scroll/tilt motion, quality tiers, cross-tab sync
 src/index.css                tokens, themes, layout, motion, print, forced colours
 tests/                       Vitest suites + the pytest API suite
@@ -118,7 +118,7 @@ the team size localised via `toLocaleString(lang)`.
 The interface ships in 29 languages: `en, zh, hi, es, fr, ar, bn, pt, ru, ur, id, de, el, ja, tr,
 vi, ko, it, ta, te, pl, nl, sv, da, cs, ro, uk, he, fa`. Arabic, Urdu, Hebrew and Persian are RTL;
 the layout uses logical properties, so everything mirrors. To add a language, copy `en.json`,
-translate all 223 keys, and add an entry with its `dir` (`ltr` or `rtl`) to `LANGUAGES` in
+translate all 224 keys, and add an entry with its `dir` (`ltr` or `rtl`) to `LANGUAGES` in
 `src/i18n.jsx`. `tests/locales.test.js` enforces parity, non-empty values, placeholders and that
 only `ar`, `ur`, `he` and `fa` are RTL; `tests/i18n.test.jsx` checks the switcher, storage and
 chunk-failure behaviour.
@@ -265,7 +265,9 @@ and each canvas carries a text summary for screen readers instead of relying on 
 
 Delivery is optional. With `RESEND_API_KEY` and `CONTACT_TO` set, the message goes through Resend;
 without them the endpoint answers 503 and the page opens a mailto draft instead, so the form never
-pretends to have sent something it did not. The form note and button state both paths in all 29
+pretends to have sent something it did not. The Copy buttons beside the contact details report
+Copied only when the clipboard write or the legacy copy command actually succeeded; otherwise they
+show a localized failure label for 1.8 s and reset. The form note and button state both paths in all 29
 languages: direct delivery when the mail service is available, a draft in the visitor's own app
 otherwise, with no message content stored on the site. The browser mirrors the endpoint's length,
 email-shape and control-character rules before posting, maps a 422 back to its field errors (and a
@@ -334,7 +336,7 @@ Python 3.12). Both must pass before a merge.
 ## Testing and QA
 
 ```text
-npm test                    248 tests / 14 files   locales, i18n, theme, motion, contact, content,
+npm test                    252 tests / 14 files   locales, i18n, theme, motion, contact, content,
                                                    assistant, assistant panel, assistant coverage, design,
                                                    offline downloads, metadata, lab logic, lab components
 pytest tests/test_api.py     53 tests              CORS, content type, size cap, validation,

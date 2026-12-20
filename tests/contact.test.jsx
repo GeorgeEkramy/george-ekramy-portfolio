@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { render, fireEvent, act } from '@testing-library/react'
 import { I18nProvider, createLocaleStore, useI18n } from '../src/i18n.jsx'
 import { ContactForm, readAttempts, CONTACT_LIMIT, CONTACT_WINDOW } from '../src/components/ContactForm.jsx'
+import { CopyButton } from '../src/components/ui/CopyButton.jsx'
 import en from '../src/locales/en.json'
 import ar from '../src/locales/ar.json'
 
@@ -340,5 +341,65 @@ describe('attempt limit', () => {
   it('expires old attempts after 10 minutes', () => {
     localStorage.setItem('ge-contact-attempts', JSON.stringify([Date.now() - 11 * 60 * 1000, Date.now() - 9 * 60 * 1000]))
     expect(readAttempts()).toHaveLength(1)
+  })
+})
+
+describe('copy button', () => {
+  const button = () => document.querySelector('.copy-btn')
+  const click = async () => {
+    await act(async () => { fireEvent.click(button()) })
+  }
+  const setClipboard = (value) => Object.defineProperty(navigator, 'clipboard', { value, configurable: true })
+  const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+  const originalExec = Object.getOwnPropertyDescriptor(document, 'execCommand')
+  afterEach(() => {
+    if (originalClipboard) Object.defineProperty(navigator, 'clipboard', originalClipboard)
+    else delete navigator.clipboard
+    if (originalExec) Object.defineProperty(document, 'execCommand', originalExec)
+    else delete document.execCommand
+  })
+  const setup = () => render(<I18nProvider><CopyButton value="georgedevv@gmail.com" /></I18nProvider>)
+
+  it('uses the async clipboard and confirms with Copied', async () => {
+    const writeText = vi.fn(() => Promise.resolve())
+    setClipboard({ writeText })
+    setup()
+    await click()
+    expect(writeText).toHaveBeenCalledWith('georgedevv@gmail.com')
+    expect(button().textContent).toBe(en['contact.copied'])
+    act(() => { vi.advanceTimersByTime(1800) })
+    expect(button().textContent).toBe(en['contact.copy'])
+  })
+
+  it('falls back to execCommand when the async clipboard rejects', async () => {
+    setClipboard({ writeText: vi.fn(() => Promise.reject(new Error('denied'))) })
+    document.execCommand = vi.fn(() => true)
+    setup()
+    await click()
+    expect(document.execCommand).toHaveBeenCalledWith('copy')
+    expect(document.querySelector('textarea')).toBeNull()
+    expect(button().textContent).toBe(en['contact.copied'])
+  })
+
+  it('reports failure when both clipboard paths fail and cleans up the textarea', async () => {
+    setClipboard({ writeText: vi.fn(() => Promise.reject(new Error('denied'))) })
+    document.execCommand = vi.fn(() => false)
+    setup()
+    await click()
+    expect(button().textContent).toBe(en['contact.copyFailed'])
+    expect(button().classList.contains('is-failed')).toBe(true)
+    expect(document.querySelector('textarea')).toBeNull()
+    act(() => { vi.advanceTimersByTime(1800) })
+    expect(button().textContent).toBe(en['contact.copy'])
+    expect(button().classList.contains('is-failed')).toBe(false)
+  })
+
+  it('does not treat a missing clipboard API or a throwing execCommand as success', async () => {
+    setClipboard(undefined)
+    document.execCommand = vi.fn(() => { throw new Error('unsupported') })
+    setup()
+    await click()
+    expect(button().textContent).toBe(en['contact.copyFailed'])
+    expect(document.querySelector('textarea')).toBeNull()
   })
 })

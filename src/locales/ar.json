@@ -96,6 +96,7 @@
   "contact.github": "GitHub",
   "contact.copy": "نسخ",
   "contact.copied": "تم النسخ",
+  "contact.copyFailed": "تعذّر النسخ",
   "contact.saveContact": "حفظ جهة الاتصال",
   "footer.chooseLanguage": "اختر اللغة",
   "footer.built": "تصميم وبناء جورج إكرامي",

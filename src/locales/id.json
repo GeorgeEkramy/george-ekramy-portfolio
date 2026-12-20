@@ -96,6 +96,7 @@
   "contact.github": "GitHub",
   "contact.copy": "Salin",
   "contact.copied": "Tersalin",
+  "contact.copyFailed": "Gagal menyalin",
   "contact.saveContact": "Simpan kontak",
   "footer.chooseLanguage": "Pilih bahasa",
   "footer.built": "Dirancang dan dibuat oleh George Ekramy",

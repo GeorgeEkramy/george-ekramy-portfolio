@@ -96,6 +96,7 @@
   "contact.github": "GitHub",
   "contact.copy": "کپی",
   "contact.copied": "کپی شد",
+  "contact.copyFailed": "کپی نشد",
   "contact.saveContact": "ذخیره مخاطب",
   "footer.chooseLanguage": "انتخاب زبان",
   "footer.built": "طراحی و ساخت توسط George Ekramy",

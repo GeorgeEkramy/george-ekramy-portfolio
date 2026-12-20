@@ -16,7 +16,7 @@ Closes #
 
 <!-- Tick what you ran and paste anything that failed. -->
 
-- [ ] `npm test` (248 web tests)
+- [ ] `npm test` (252 web tests)
 - [ ] `npm run build` (clean, `dist/` matches `src/`)
 - [ ] `python -m pytest tests/test_api.py -q` (53 API tests)
 - [ ] `npm audit --omit=dev --audit-level=high` (0 vulnerabilities)

@@ -96,6 +96,7 @@
   "contact.github": "GitHub",
   "contact.copy": "Sao chép",
   "contact.copied": "Đã sao chép",
+  "contact.copyFailed": "Không thể sao chép",
   "contact.saveContact": "Lưu liên hệ",
   "footer.chooseLanguage": "Chọn ngôn ngữ",
   "footer.built": "Thiết kế và xây dựng bởi George Ekramy",
