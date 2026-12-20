@@ -1,10 +1,10 @@
 # Handover — George Ekramy Portfolio
 
-**Prepared:** 15 December 2026 · **Updated:** 18 December 2026 (v1.0.1)
+**Prepared:** 15 December 2026 · **Updated:** 20 December 2026 (v1.0.1)
 **Project root:** `D:\CV Website Instinct`
 **Live:** https://george-ekramy-portfolio.vercel.app
 **Entry point:** `src/main.jsx` → `src/Portfolio.jsx`
-**Status:** 246 web tests (14 files) and 53 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
+**Status:** 248 web tests (14 files) and 53 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
 
 This document is for whoever maintains the site next. `README.md` covers setup and usage; this file records the architecture, the decisions that are easy to undo by accident, and the operational details.
 
@@ -145,7 +145,7 @@ Calm mode (`html[data-fx='0']`) changes the presentation only and takes effect i
 
 ## 9. Verification
 
-- `npm test` — 246 tests across 14 files: locales/parity, content/CV parity and doc/CI/offline-worker/CSP guards, metadata/sitemap, i18n (15), theme, motion, contact form (53, including the form-copy guard, API validation parity, code-point counting for astral characters, controls checked before trimming on both sides, re-translation on language switch and clearing the summary when fixed), assistant (27), assistant panel (3), assistant coverage, design rules and calm counters (8), offline downloads (3), lab logic (25), lab components (23, including a checked result re-scoring on a language switch).
+- `npm test` - 248 tests across 14 files: locales/parity, content/CV parity and doc/CI/offline-worker/CSP guards, metadata/sitemap, i18n (15), theme, motion, contact form (55, including the form-copy guard, API validation parity, code-point counting for astral characters, controls checked before trimming on both sides, re-translation on language switch, clearing the summary when fixed, and direct-send plus fallback under a StrictMode mount effect re-run), assistant (27), assistant panel (3), assistant coverage, design rules and calm counters (8), offline downloads (3), lab logic (25), lab components (23, including a checked result re-scoring on a language switch).
 - `pytest tests/test_api.py` - 53 endpoint tests (CORS, content type, size cap, validation including CRLF normalisation, code-point counting and controls checked before trimming, default 5-per-10-minute throttle, delivery fallback, and the full hardening header set on every routed response as well as early guard rejections, the error helper and an unhandled 500).
 - `npm run build` — Vite build followed by `scripts/build-sw.mjs` (writes `dist/sw.js`); `dist/` is ignored by git and rebuilt by Vercel. `scripts/preload-fonts.mjs` sorts the two preload links, so two builds produce identical `dist/index.html`, `dist/sw.js` and worker cache name.
 - Offline probe (headless Chrome over CDP with the production CSP): the page registers `/sw.js`, activates a controller and precaches 60 files including the CV PDF and vCard; after going offline and reloading, the hero, 9 sections, five Lab panels and the assistant render from cache with 0 failed requests and 0 console errors; while offline, clicking Download CV saves the 126,610-byte PDF and clicking Save contact saves the 374-byte LF vCard intact, online downloads still use the native path, and back online the reload is clean.

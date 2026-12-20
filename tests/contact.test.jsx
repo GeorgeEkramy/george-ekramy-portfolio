@@ -1,3 +1,4 @@
+import { StrictMode } from 'react'
 import { render, fireEvent, act } from '@testing-library/react'
 import { I18nProvider, createLocaleStore, useI18n } from '../src/i18n.jsx'
 import { ContactForm, readAttempts, CONTACT_LIMIT, CONTACT_WINDOW } from '../src/components/ContactForm.jsx'
@@ -22,6 +23,12 @@ afterEach(() => {
 })
 
 const setup = () => render(<I18nProvider><ContactForm /></I18nProvider>)
+const setupStrict = () =>
+  render(
+    <StrictMode>
+      <I18nProvider><ContactForm /></I18nProvider>
+    </StrictMode>,
+  )
 function ArabicSwitch() {
   const { setLang } = useI18n()
   return <button type="button" data-testid="to-ar" onClick={() => setLang('ar')}>ar</button>
@@ -242,6 +249,28 @@ describe('server endpoint', () => {
   it('falls back when the network itself fails', async () => {
     setup(); fill(...good); await submit()
     expect(hrefs).toHaveLength(1)
+  })
+})
+
+describe('StrictMode mount', () => {
+  it('still delivers and clears the form after the mount effect is re-run', async () => {
+    respond(202, { ok: true })
+    setupStrict(); fill(...good); await submit()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(statusText()).toBe(en['form.sent'])
+    expect(document.getElementById('contact-name').value).toBe('')
+    expect(document.getElementById('contact-message').value).toBe('')
+    expect(document.querySelector('button[type=submit]').disabled).toBe(false)
+    expect(readAttempts()).toHaveLength(1)
+  })
+  it('still reports the draft fallback after the mount effect is re-run', async () => {
+    setupStrict(); fill(...good); await submit()
+    expect(hrefs).toHaveLength(1)
+    expect(statusText()).toBe(en['form.opening'])
+    act(() => { vi.advanceTimersByTime(2000) })
+    expect(statusText()).toContain('georgedevv@gmail.com')
+    expect(document.querySelector('.form-status.is-warn')).not.toBeNull()
+    expect(document.querySelector('button[type=submit]').disabled).toBe(false)
   })
 })
 

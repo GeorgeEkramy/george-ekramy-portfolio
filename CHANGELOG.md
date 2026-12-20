@@ -1,5 +1,31 @@
 # Changelog
 
+## Contact form works under StrictMode (20 Dec 2026)
+
+- **The form stuck on "Sending your message…" in development.** `ContactForm` tracked mount
+  state in `alive = useRef(true)` and set it `false` in the mount effect's cleanup, but never
+  reset it when the effect ran again. React StrictMode (enabled in `src/main.jsx`, so active in
+  every `npm run dev` session) runs setup → cleanup → setup on mount, leaving `alive.current`
+  permanently `false`. A valid submit sent the request and got `202`, then returned early before
+  clearing `sending` or opening the draft fallback, and the mailto timeout callback was
+  suppressed too. Production builds run the effect once; development and any future remount
+  semantics were broken.
+- **Fixed:** the effect setup now sets `alive.current = true` before returning its cleanup.
+- **Tests:** `tests/contact.test.jsx` adds a `<StrictMode>` wrapper and two regression tests:
+  a mocked `202` sends once, shows `form.sent`, clears the form and re-enables the button; an
+  offline submit opens one mailto draft and then shows the fallback address and warning style
+  (55 contact tests). The suite is now 248 web tests across 14 files and 53 API tests.
+- **Verified:** 248 web tests across 14 files and 53 API tests pass; two consecutive builds are
+  byte-identical (`portfolio-149b4ee8a36ba927`, bundle `index-BvvVDOF2.js`, CSS
+  `index-BYWl2Ukq.css`, `index.html` 8,550 bytes, vCard 374 bytes). Local headless Chrome
+  against the Vite dev server (where StrictMode is active) submitted a valid message: the
+  dev-server `/api/contact` 404 moved the status from sending to "Opening your email app", then
+  to the honest fallback with `georgedevv@gmail.com` and the Copy button, with the submit button
+  re-enabled, zero horizontal overflow, zero external HTTP requests, zero exceptions and zero
+  console errors; against `dist/` with the production CSP, 9 sections render, the same fallback
+  completes, and there are zero console errors and zero CSP violations. Production deployed and
+  smoke-checked.
+
 ## Every API response carries the full security header set (18 Dec 2026)
 
 - **Early rejections and unhandled 500s missed three hardening headers.** The `guard` middleware

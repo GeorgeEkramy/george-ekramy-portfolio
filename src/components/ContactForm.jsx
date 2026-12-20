@@ -64,14 +64,16 @@ export function ContactForm() {
   const cleanup = useRef(null)
   const alive = useRef(true)
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    // StrictMode runs setup, cleanup, setup in development: reset here so the remounted form
+    // is not left permanently "unmounted" with submits stuck in sending.
+    alive.current = true
+    return () => {
       alive.current = false
       window.clearTimeout(timer.current)
       cleanup.current?.()
-    },
-    [],
-  )
+    }
+  }, [])
 
   const update = (field, value) => {
     setForm((cur) => ({ ...cur, [field]: value }))
