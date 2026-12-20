@@ -1,5 +1,38 @@
 # Changelog
 
+## Neural playground accepts touch, pointer and keyboard input (20 Dec 2026)
+
+- **Class B was unreachable on touch, and the canvas was mouse-only.** `NeuralPlayground`
+  read `event.shiftKey` on the canvas click to choose between class A and class B, so a tap on a
+  phone or tablet could only ever add class A points. The canvas was also `aria-hidden`, not
+  focusable and had no key handler, so keyboard-only visitors could not place any points; the hint
+  told everyone to shift-click.
+- **Fixed:** a labelled **Point class** control now offers pressed-state **Class A** and **Class B**
+  buttons that choose the class for pointer taps and clicks, while holding Shift still adds the
+  other class. The canvas is a focusable `role="application"` region labelled and described by the
+  translated hint: Arrow keys move a visible keyboard cursor in 10% steps clamped to the unit
+  square, Enter or Space adds a point of the selected class, Shift+Enter or Shift+Space adds the
+  other class, key repeat is ignored, and pointer clicks leave the cursor at the click point with
+  the keyboard ring hidden. A new `.lab-canvas:focus-visible` outline and `.class-btn` styles
+  match the existing 44 px targets and selected states.
+- **Locales:** `lab.nn.hint` was rewritten for tap/click plus Shift in all 29 locales, and four keys
+  were added — `lab.nn.pointClass`, `lab.nn.classA`, `lab.nn.classB` and `lab.nn.canvas`
+  (29 files, 224 → 228 keys each; French keeps its non-breaking space).
+- **Tests:** `tests/lab-ui.test.jsx` adds three cases — the labelled class toggle and described
+  focusable canvas contract, keyboard placement with the selected class, Shift for the other class
+  and ignored key repeat, and pointer placement with the selected class and Shift for the other;
+  lab component tests 26 → 29, now 258 web tests across 14 files and 53 API tests.
+- **Verified:** 258 web tests across 14 files and 53 API tests pass; `npm audit --omit=dev
+  --audit-level=high` reports 0 vulnerabilities; two consecutive builds are byte-identical
+  (`portfolio-bb78fbca175d2196`, bundle `assets/index-BVA2mo3z.js` 329,898 bytes, CSS
+  `assets/index-0gJzEGlg.css` 77,006 bytes, `index.html` 8,550 bytes, `sw.js` 4,102 bytes, vCard
+  374 bytes); local headless Chrome against `dist/` with the production CSP verified the class
+  toggle, keyboard placement with Arrow/Enter/Space/Shift and no key-repeat flooding, pointer
+  placement with selected and Shift classes, touch tap at 390 px, 320/768/1440 layout with 44 px
+  buttons and no overflow, Arabic RTL labels at 390 px, and a targeted axe run with 0 violations,
+  0 incomplete and 17 passes; 0 external requests, 0 exceptions, 0 console errors, 0 CSP
+  violations; production deployed and smoke-checked.
+
 ## Neural playground metrics are measured before training and at every stop (20 Dec 2026)
 
 - **Initial metrics were hard-coded zeros.** `NeuralPlayground` initialised its stats to
