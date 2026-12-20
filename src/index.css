@@ -1248,6 +1248,41 @@ html[dir='rtl'] .art-ring {
 .lab-canvas-static {
   cursor: default;
 }
+.lab-canvas:focus-visible {
+  outline: 3px solid var(--a-text);
+  outline-offset: -3px;
+}
+.lab-class {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.lab-class-label {
+  font-size: 0.9rem;
+  color: var(--text-2);
+}
+.class-btn {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: color 0.25s, border-color 0.25s, background-color 0.25s;
+}
+.class-btn:hover {
+  color: var(--text);
+  border-color: var(--a-text);
+}
+.class-btn[aria-pressed='true'] {
+  background: var(--a-solid);
+  border-color: transparent;
+  color: var(--on-accent);
+}
 .lab-select {
   display: inline-flex;
   align-items: center;
