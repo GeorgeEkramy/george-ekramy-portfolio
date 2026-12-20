@@ -1,5 +1,32 @@
 # Changelog
 
+## Copy buttons report real success or failure (20 Dec 2026)
+
+- **"Copied" appeared even when nothing was copied.** `CopyButton` always set `done = true`
+  after trying `navigator.clipboard.writeText` and, when that rejected, the temporary-textarea
+  `document.execCommand('copy')` fallback. It ignored `execCommand`'s boolean return and let
+  errors fall through, so when both paths failed (no clipboard permission, unsupported browser,
+  false return) the contact rows and form fallback still showed the check icon and "Copied".
+  The temporary textarea also survived if `execCommand` threw.
+- **Fixed:** the button now tracks `idle`, `copied` and `failed`. It reports `copied` only when
+  the async clipboard write resolves or `execCommand('copy')` returns exactly `true`, removes
+  the textarea in a `finally`, and on failure shows the new localized `contact.copyFailed`
+  label with an alert icon and `.is-failed` styling for 1.8 s before resetting. A missing
+  clipboard API is never treated as success. The key is translated in all 29 locales (224 keys
+  each).
+- **Tests:** `tests/contact.test.jsx` adds four copy-button cases — async clipboard success,
+  legacy fallback success, both paths failing with cleanup and reset, and missing clipboard
+  plus throwing `execCommand` (contact form tests 55 → 59); the suite is now 252 web tests
+  across 14 files and 53 API tests.
+- **Verified:** 252 web tests across 14 files and 53 API tests pass; two consecutive builds are
+  byte-identical (`portfolio-a633e6149437a2ed`, bundle `index-DBXXvcMj.js` 328,141 bytes, CSS
+  `index-DxRMmaSH.css` 76,378 bytes, `index.html` 8,550 bytes, vCard 374 bytes); local headless
+  Chrome against `dist/` with the production CSP showed the English failure label, alert icon,
+  `.is-failed` state and 1.8 s reset when both paths fail, `Copied` for async success and the
+  legacy `execCommand` path, and the Arabic `تعذّر النسخ` failure label under `dir="rtl"` with
+  the `نسخ` reset, no horizontal overflow, no stray textarea, 0 external requests, 0 exceptions,
+  0 console errors and 0 CSP violations; production deployed and smoke-checked.
+
 ## Contact form works under StrictMode (20 Dec 2026)
 
 - **The form stuck on "Sending your message…" in development.** `ContactForm` tracked mount
