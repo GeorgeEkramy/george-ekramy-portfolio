@@ -96,6 +96,7 @@
   "contact.github": "GitHub",
   "contact.copy": "Αντιγραφή",
   "contact.copied": "Αντιγράφηκε",
+  "contact.copyFailed": "Η αντιγραφή απέτυχε",
   "contact.saveContact": "Αποθήκευση επαφής",
   "footer.chooseLanguage": "Επιλέξτε γλώσσα",
   "footer.built": "Σχεδιασμένο και αναπτυγμένο από τον George Ekramy",

@@ -96,6 +96,7 @@
   "contact.github": "GitHub",
   "contact.copy": "कॉपी करें",
   "contact.copied": "कॉपी हो गया",
+  "contact.copyFailed": "कॉपी नहीं हो सका",
   "contact.saveContact": "संपर्क सहेजें",
   "footer.chooseLanguage": "भाषा चुनें",
   "footer.built": "George Ekramy द्वारा डिज़ाइन और निर्मित",

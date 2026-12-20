@@ -96,6 +96,7 @@
   "contact.github": "GitHub",
   "contact.copy": "కాపీ",
   "contact.copied": "కాపీ అయింది",
+  "contact.copyFailed": "కాపీ చేయలేకపోయాము",
   "contact.saveContact": "పరిచయాన్ని సేవ్ చేయి",
   "footer.chooseLanguage": "భాషను ఎంచుకోండి",
   "footer.built": "George Ekramy రూపకల్పన మరియు నిర్మాణం",

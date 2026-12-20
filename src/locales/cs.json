@@ -96,6 +96,7 @@
   "contact.github": "GitHub",
   "contact.copy": "Kopírovat",
   "contact.copied": "Zkopírováno",
+  "contact.copyFailed": "Kopírování se nezdařilo",
   "contact.saveContact": "Uložit kontakt",
   "footer.chooseLanguage": "Vybrat jazyk",
   "footer.built": "Navrhl a postavil George Ekramy",

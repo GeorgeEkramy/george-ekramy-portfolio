@@ -96,6 +96,7 @@
   "contact.github": "GitHub",
   "contact.copy": "Kopiér",
   "contact.copied": "Kopieret",
+  "contact.copyFailed": "Kunne ikke kopiere",
   "contact.saveContact": "Gem kontakt",
   "footer.chooseLanguage": "Vælg sprog",
   "footer.built": "Designet og bygget af George Ekramy",

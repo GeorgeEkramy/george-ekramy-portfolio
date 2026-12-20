@@ -96,6 +96,7 @@
   "contact.github": "GitHub",
   "contact.copy": "복사",
   "contact.copied": "복사됨",
+  "contact.copyFailed": "복사하지 못했습니다",
   "contact.saveContact": "연락처 저장",
   "footer.chooseLanguage": "언어 선택",
   "footer.built": "George Ekramy 디자인 및 제작",

@@ -96,6 +96,7 @@
   "contact.github": "GitHub",
   "contact.copy": "העתק",
   "contact.copied": "הועתק",
+  "contact.copyFailed": "ההעתקה נכשלה",
   "contact.saveContact": "שמור איש קשר",
   "footer.chooseLanguage": "בחר שפה",
   "footer.built": "עוצב ונבנה על ידי George Ekramy",

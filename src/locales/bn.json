@@ -96,6 +96,7 @@
   "contact.github": "GitHub",
   "contact.copy": "কপি",
   "contact.copied": "কপি হয়েছে",
+  "contact.copyFailed": "কপি করা যায়নি",
   "contact.saveContact": "পরিচিতি সংরক্ষণ করুন",
   "footer.chooseLanguage": "ভাষা বেছে নিন",
   "footer.built": "George Ekramy-র ডিজাইন ও নির্মাণ",

@@ -96,6 +96,7 @@
   "contact.github": "GitHub",
   "contact.copy": "کاپی",
   "contact.copied": "کاپی ہو گیا",
+  "contact.copyFailed": "کاپی نہیں ہو سکا",
   "contact.saveContact": "رابطہ محفوظ کریں",
   "footer.chooseLanguage": "زبان منتخب کریں",
   "footer.built": "ڈیزائن اور تعمیر: جارج اکرامی",

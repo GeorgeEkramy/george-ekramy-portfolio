@@ -96,6 +96,7 @@
   "contact.github": "GitHub",
   "contact.copy": "Копіювати",
   "contact.copied": "Скопійовано",
+  "contact.copyFailed": "Не вдалося скопіювати",
   "contact.saveContact": "Зберегти контакт",
   "footer.chooseLanguage": "Вибрати мову",
   "footer.built": "Дизайн і розробка: George Ekramy",

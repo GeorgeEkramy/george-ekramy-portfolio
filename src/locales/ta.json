@@ -96,6 +96,7 @@
   "contact.github": "GitHub",
   "contact.copy": "நகலெடு",
   "contact.copied": "நகலெடுக்கப்பட்டது",
+  "contact.copyFailed": "நகலெடுக்க முடியவில்லை",
   "contact.saveContact": "தொடர்பைச் சேமி",
   "footer.chooseLanguage": "மொழியைத் தேர்ந்தெடு",
   "footer.built": "George Ekramy வடிவமைத்து உருவாக்கியது",

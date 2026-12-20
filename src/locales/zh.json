@@ -96,6 +96,7 @@
   "contact.github": "GitHub",
   "contact.copy": "复制",
   "contact.copied": "已复制",
+  "contact.copyFailed": "复制失败",
   "contact.saveContact": "保存联系人",
   "footer.chooseLanguage": "选择语言",
   "footer.built": "由 George Ekramy 设计并开发",

@@ -96,6 +96,7 @@
   "contact.github": "GitHub",
   "contact.copy": "コピー",
   "contact.copied": "コピーしました",
+  "contact.copyFailed": "コピーできませんでした",
   "contact.saveContact": "連絡先を保存",
   "footer.chooseLanguage": "言語を選択",
   "footer.built": "George Ekramy がデザイン・開発",
