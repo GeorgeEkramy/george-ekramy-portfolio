@@ -193,6 +193,76 @@ describe('neural playground', () => {
       restore()
     }
   })
+
+  it('labels the point-class control and makes the canvas focusable and described', () => {
+    const { container } = wrap(<NeuralPlayground />)
+    const canvas = container.querySelector('canvas')
+    expect(canvas.getAttribute('role')).toBe('application')
+    expect(canvas.getAttribute('tabindex')).toBe('0')
+    expect(canvas.getAttribute('aria-label')).toBe(en['lab.nn.canvas'])
+    expect(canvas.getAttribute('aria-describedby')).toBe('nn-hint')
+    expect(canvas.hasAttribute('aria-hidden')).toBe(false)
+    expect(container.querySelector('#nn-hint').textContent).toBe(en['lab.nn.hint'])
+
+    const group = container.querySelector('.lab-class')
+    expect(group.getAttribute('role')).toBe('group')
+    expect(group.getAttribute('aria-labelledby')).toBe('nn-class-label')
+    expect(container.querySelector('#nn-class-label').textContent).toBe(en['lab.nn.pointClass'])
+    const a = button(container, en['lab.nn.classA'])
+    const b = button(container, en['lab.nn.classB'])
+    expect(a.getAttribute('aria-pressed')).toBe('true')
+    expect(b.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(b)
+    expect(a.getAttribute('aria-pressed')).toBe('false')
+    expect(b.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(a)
+    expect(a.getAttribute('aria-pressed')).toBe('true')
+    expect(b.getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('places points with the keyboard using the selected class and Shift for the other', () => {
+    const { container } = wrap(<NeuralPlayground />)
+    const canvas = container.querySelector('canvas')
+    const summary = () => container.querySelector('.lab-sr').textContent
+    canvas.focus()
+    expect(document.activeElement).toBe(canvas)
+    fireEvent.keyDown(canvas, { key: 'ArrowRight' })
+    fireEvent.keyDown(canvas, { key: 'ArrowUp' })
+    fireEvent.keyDown(canvas, { key: 'Enter' })
+    expect(summary()).toContain('21 class A points, 20 class B points')
+    fireEvent.keyDown(canvas, { key: 'Enter', shiftKey: true })
+    expect(summary()).toContain('21 class A points, 21 class B points')
+    fireEvent.click(button(container, en['lab.nn.classB']))
+    fireEvent.keyDown(canvas, { key: ' ' })
+    expect(summary()).toContain('21 class A points, 22 class B points')
+    // Holding Enter must not flood the canvas with points.
+    fireEvent.keyDown(canvas, { key: 'Enter', repeat: true })
+    expect(summary()).toContain('21 class A points, 22 class B points')
+  })
+
+  it('places the selected class on tap or click and the other class with Shift', () => {
+    const { container } = wrap(<NeuralPlayground />)
+    const canvas = container.querySelector('canvas')
+    canvas.getBoundingClientRect = () => ({
+      left: 0,
+      top: 0,
+      width: 300,
+      height: 300,
+      right: 300,
+      bottom: 300,
+      x: 0,
+      y: 0,
+      toJSON() {},
+    })
+    const summary = () => container.querySelector('.lab-sr').textContent
+    fireEvent.click(canvas, { clientX: 150, clientY: 150 })
+    expect(summary()).toContain('21 class A points, 20 class B points')
+    fireEvent.click(button(container, en['lab.nn.classB']))
+    fireEvent.click(canvas, { clientX: 75, clientY: 75 })
+    expect(summary()).toContain('21 class A points, 21 class B points')
+    fireEvent.click(canvas, { clientX: 225, clientY: 225, shiftKey: true })
+    expect(summary()).toContain('22 class A points, 21 class B points')
+  })
 })
 
 describe('drift watch', () => {
