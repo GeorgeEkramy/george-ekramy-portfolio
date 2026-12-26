@@ -1,5 +1,28 @@
 # Changelog
 
+## Scroll progress bar recalculates after layout height changes (20 Dec 2026)
+
+- **The bar went stale when the page height changed without scrolling.** `useScrollProgress` in
+  `src/hooks/useMotion.js` only measured `scrollHeight - innerHeight` on `scroll` and `resize`, so
+  a language switch or any other layout-height change left `scaleX(scrollY / max)` at the old
+  ratio until the visitor scrolled again. In local headless Chrome the English 40% ratio
+  (`scaleX(0.399969)`, `scrollY` 5,218) stayed fixed while German grew the page to 14,224 px
+  (expected 0.388852) and Arabic measured 13,527 px (expected 0.410156); a 1 px scroll finally
+  moved the bar to `scaleX(0.410234)`.
+- **Fixed:** the hook now observes `document.body` with a `ResizeObserver` when available and
+  schedules the same single rAF update through the existing coalescing path; the `scroll` and
+  `resize` listeners remain as fallback and everything (observer, listeners, pending frame) is
+  disconnected on unmount.
+- **Tests:** `tests/motion.test.js` adds four cases covering the mount ratio and one-frame scroll
+  burst, recalculation after an observer height change with scroll fixed (and still one frame),
+  the resize-listener fallback, and unmount cleanup; motion tests 7 → 11, suite 262 web tests
+  across 14 files.
+- **Verified:** `npm test` 262/262, `pytest tests/test_api.py` 53/53, `npm run build` clean and
+  byte-identical across two runs, `npm audit --omit=dev --audit-level=high` 0 vulnerabilities;
+  local headless Chrome against `dist/` with the production CSP confirmed the bar updates after
+  the English → German → Arabic switches without scrolling (ratios match each new maximum) and
+  keeps following scroll, with 0 console errors and 0 CSP violations; deployed and smoke-checked.
+
 ## Neural playground accepts touch, pointer and keyboard input (20 Dec 2026)
 
 - **Class B was unreachable on touch, and the canvas was mouse-only.** `NeuralPlayground`
