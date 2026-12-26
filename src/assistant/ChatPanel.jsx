@@ -162,7 +162,7 @@ export default function ChatPanel() {
     <div className="chat-root">
       {open ? (
         <section className="chat" role="dialog" aria-labelledby={`${panelId}-title`} id={panelId}>
-          <header className="chat-head">
+          <div className="chat-head">
             <div>
               <p className="chat-title" id={`${panelId}-title`}>
                 {t('chat.open')}
@@ -186,7 +186,7 @@ export default function ChatPanel() {
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
-          </header>
+          </div>
 
           <div className="chat-log" ref={logRef} role="log" aria-live="polite" aria-relevant="additions text" aria-busy={busy}>
             <ul>

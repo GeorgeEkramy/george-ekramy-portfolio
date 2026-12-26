@@ -1,5 +1,60 @@
 # Changelog
 
+## Prism-joy theme: five accents, layered motion and regenerated brand art (26 Dec 2026)
+
+- **The page was monochrome.** One blue accent on grey/black ground read as muted and serious
+  rather than colourful and premium. Each theme now defines five accents (`--a` violet, `--b` pink,
+  `--c` amber, `--d` teal, `--e` lime) plus `--grad-text`, `--grad-btn`, `--rainbow` and
+  `--rainbow-conic`, with deep-violet grounds on dark (`#120a2e`), black on OLED and warm white
+  (`#fbf6ff`) on light. Dark/OLED primary buttons use a pastel violet-pink-amber gradient with dark
+  ink; light uses a deep violet-crimson-violet gradient with white ink. `theme-color` now reads
+  `#120A2E` / `#FBF6FF` / `#000000` in `index.html`, `src/hooks/useTheme.js` and
+  `public/site.webmanifest`; the hashed pre-paint script was recomputed and updated in both
+  `vercel.json` and `public/_headers` (`sha256-DYEo9901F0DZlp5WaNs9egGT4ozZRP9Y+YFORi4lSko=`).
+- **Layered decorative motion (all `aria-hidden`, no new strings, no new dependency).** The hero
+  aurora gains two counter-rotating conic ribbons, two extra colour blobs (five total) and fourteen
+  deterministic floating confetti pieces; the app shell gains a pointer-following cursor aura driven
+  by the shared `--lxn`/`--lyn` light vector; sections gain breathing two-colour orbs that change
+  per section; kickers, counters, mini titles and the serif hero accent flow through a gradient
+  text clip; the progress bar, brand mark and footer rule become a moving rainbow; ticker dots
+  cycle the five accents; cards and panels get a shimmering gradient border ring and coloured
+  hover glow; primary buttons flow and sweep a sheen; project art adds a rotating conic light,
+  pulsing coloured rings and a multi-colour equaliser; the timeline and credential marks get
+  rainbow gradients; the contact panel and assistant launcher gain rotating conic glow. The
+  assistant panel heading is now a plain `div.chat-head` instead of a nested `<header>`, so opening
+  the assistant no longer adds a second banner landmark (axe best-practice `landmark-unique` and
+  `landmark-no-duplicate-banner` are clean).
+- **Safeguards.** Calm mode (`html[data-fx='0']`) and `prefers-reduced-motion` stop every new
+  animation and hide the pointer aura; the lite tier (`data-fx='1'`) drops the aura, confetti
+  motion, ribbons and the second orb; `forced-colors` restores CanvasText and hides decoration;
+  print hides every orb, aura, confetti, ring and pseudo-element and resets gradient text to ink.
+  Section orbs are clipped with `overflow-x: clip` so the inline-start bleed cannot widen the page
+  under RTL. The section orbs, hero decoration and serif accent keep logical properties.
+- **Brand art.** `public/favicon.svg` now carries the prism gradient on `#120A2E`; `icon-192.png`,
+  `icon-512.png`, opaque `apple-touch-icon.png` and `favicon.ico` were re-rendered from it, and
+  `public/og-image.png` (1200 x 630) was regenerated from the built site with `scripts/make-og.mjs`;
+  `docs/screenshot.jpg` and `docs/assistant.jpg` were recaptured from the new theme.
+- **Tests:** `tests/design.test.jsx` adds five guards (five distinct accents and per-theme gradient
+  stops, measured WCAG contrast for text, links, buttons and every gradient stop, decorative
+  `aria-hidden` aurora/confetti/cursor aura, the calm-mode stop list and section clipping, and the
+  lite/reduced-motion/forced-colours/print fallbacks); `tests/theme.test.jsx` adds one guard keeping
+  the inline `theme-color` values, meta tag, React hook and manifest in sync; design tests 8 → 13 and
+  theme tests 3 → 4, the suite is now 268 web tests across 14 files and 53 API tests.
+- **Verified:** `npm test` 268/268, `pytest tests/test_api.py` 53/53, `npm run build` clean and
+  byte-identical across two runs (cache `portfolio-ae3c4bffff50b972`, 65 dist files, CSS
+  `index-BPSbs4y_.css` 112,577 B, JS `index-Dtb5wvl1.js` 330,660 B, `index.html` 8,550 B, `sw.js`
+  4,102 B), `npm audit --omit=dev --audit-level=high` 0 vulnerabilities. Local headless Chrome
+  against `dist/` with the production CSP: full tier (`fx=3`) rendered dark, light and OLED with
+  every new animation running and the pointer aura moving (`--lxn -0.204`, aura left edge
+  712.5 → 567.1 px); calm, reduced-motion and lite states settled with counters at 5/7/3 and zero
+  unrevealed sections; print showed white paper, ink accent, five projects and hidden decoration;
+  Arabic OLED at 390 px stayed `dir="rtl"` with 390 px scroll width and a 28-cell overflow matrix
+  (en/ar/he/fa/ur/ta/de x 320/390/1440/2560) found no overflow before or after scrolling. axe-core
+  WCAG 2.0/2.1/2.2 A and AA: 0 violations in five views (dark, light, dark with assistant open,
+  light calm, Arabic OLED 390); every new text/button token pair was measured analytically and
+  stays at 7.0:1 or higher (`tests/design.test.jsx`). 0 external requests, 0 exceptions, 0 console
+  errors, 0 CSP violations.
+
 ## Scroll progress bar recalculates after layout height changes (20 Dec 2026)
 
 - **The bar went stale when the page height changed without scrolling.** `useScrollProgress` in

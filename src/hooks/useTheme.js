@@ -3,7 +3,7 @@ import { syncSend } from '../motion.js'
 import { readStored, writeStored } from '../lib/storage.js'
 
 export const THEME_ORDER = ['light', 'dark', 'oled']
-const THEME_COLOR = { light: '#F5F5F7', dark: '#161618', oled: '#000000' }
+const THEME_COLOR = { light: '#FBF6FF', dark: '#120A2E', oled: '#000000' }
 
 export function useTheme() {
   const [theme, setTheme] = useState(() => {

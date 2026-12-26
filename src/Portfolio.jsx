@@ -41,6 +41,7 @@ export default function Portfolio() {
       <a className="skip-link" href="#main">
         <SkipLabel />
       </a>
+      <div className="cursor-aura" aria-hidden="true" />
       <div className="progress" aria-hidden="true">
         <span ref={progress} />
       </div>

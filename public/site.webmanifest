@@ -8,8 +8,8 @@
   "lang": "en",
   "dir": "ltr",
   "categories": ["portfolio", "education", "productivity"],
-  "background_color": "#161618",
-  "theme_color": "#161618",
+  "background_color": "#120A2E",
+  "theme_color": "#120A2E",
   "icons": [
     {
       "src": "/icon-192.png",

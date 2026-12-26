@@ -6,7 +6,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 **[george-ekramy-portfolio.vercel.app](https://george-ekramy-portfolio.vercel.app)**
 
 [![CI](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-262%20web%20%C2%B7%2053%20API-brightgreen)](#testing-and-qa)
+[![tests](https://img.shields.io/badge/tests-268%20web%20%C2%B7%2053%20API-brightgreen)](#testing-and-qa)
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
@@ -35,9 +35,9 @@ Python function for the only thing a static site cannot do.
   description checked against the page's own evidence, a classifier whose weights you can steer, a
   two-layer network learning a boundary from clicks, a causal drift detector, and a cart-pole agent
   that teaches itself to balance. No upload, no account, no model blob.
-- **Accessible and calm.** Keyboard-complete, axe reports no WCAG A/AA violations in both themes
-  (with the assistant open in the dark run), a Reduce motion control that removes movement but no
-  content, and a print stylesheet that still carries the contact details.
+- **Accessible and calm.** Keyboard-complete, axe reports no WCAG A/AA violations across dark,
+  light, OLED and calm mode (with the assistant open in the dark run), a Reduce motion control that
+  removes movement but no content, and a print stylesheet that still carries the contact details.
 
 ## Quick start
 
@@ -50,7 +50,7 @@ cd george-ekramy-portfolio
 npm ci
 
 npm run dev        # http://localhost:5173
-npm test           # 262 web tests (Vitest + jsdom)
+npm test           # 268 web tests (Vitest + jsdom)
 npm run build      # dist/
 npm run preview    # serve dist/ at http://localhost:4173
 
@@ -66,7 +66,7 @@ python -m pytest tests/test_api.py -q          # 53 API tests
 | `npm run dev` | Vite dev server with HMR on port 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` on port 4173 |
-| `npm test` | Vitest + jsdom, 262 tests across 14 files |
+| `npm test` | Vitest + jsdom, 268 tests across 14 files |
 | `npm run model:ar` | Rebuild `src/assistant/ar-model.json` (the Arabic repair table) |
 | `npm run site:url -- https://example.com` | Rewrite canonical, OG, sitemap and robots from one origin |
 
@@ -242,9 +242,12 @@ cart-pole canvas is `aria-hidden` with a text summary for screen readers; the dr
 ## Accessibility, motion and print
 
 - Semantic landmarks, a skip link, labelled controls, visible focus, interactive targets at least
-  44 px tall, and no colour-only meaning. Axe reports no WCAG A/AA violations in both themes, with
-  the assistant open in the dark run; `tests/design.test.jsx` covers the design rules (ticker,
-  type, RTL, calm counters) and the manual pass is recorded in [ACCESSIBILITY.md](ACCESSIBILITY.md).
+  44 px tall, and no colour-only meaning. Axe reports no WCAG A/AA violations across dark, light,
+  OLED and calm mode, with the assistant open in the dark run; every new prism palette pair is
+  measured in `tests/design.test.jsx`, which covers the design rules (ticker,
+  type, RTL, calm counters, the five-accent prism palette with measured token contrast, decorative
+  `aria-hidden`, and the lite, calm, reduced-motion, forced-colours and print fallbacks) and the
+  manual pass is recorded in [ACCESSIBILITY.md](ACCESSIBILITY.md).
 - 72-character measure, 1.6 line height, one scannable summary line per entry, numbered bullets
   and labelled chips.
 - Full motion by default; it stops with the footer's **Reduce motion** control (remembered
@@ -342,7 +345,7 @@ Python 3.12). Both must pass before a merge.
 ## Testing and QA
 
 ```text
-npm test                    262 tests / 14 files   locales, i18n, theme, motion, contact, content,
+npm test                    268 tests / 14 files   locales, i18n, theme, motion, contact, content,
                                                    assistant, assistant panel, assistant coverage, design,
                                                    offline downloads, metadata, lab logic, lab components
 pytest tests/test_api.py     53 tests              CORS, content type, size cap, validation,
