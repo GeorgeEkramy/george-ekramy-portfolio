@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { useTheme, THEME_ORDER } from '../src/hooks/useTheme.js'
 
@@ -23,5 +25,18 @@ describe('theme', () => {
     expect(screen.getByRole('button').textContent).toBe('oled')
     act(() => { window.dispatchEvent(new CustomEvent('ge:sync', { detail: { t: 'theme', v: 'evil' } })) })
     expect(screen.getByRole('button').textContent).toBe('oled')
+  })
+  it('keeps the pre-paint theme-color script, meta tag and React hook on the same palette', () => {
+    const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8')
+    const hook = fs.readFileSync(path.resolve(__dirname, '../src/hooks/useTheme.js'), 'utf8')
+    for (const hex of ['#120A2E', '#FBF6FF', '#000000']) {
+      expect(html).toContain(hex)
+      expect(hook).toContain(hex)
+    }
+    expect(html).toMatch(/<meta name="theme-color" content="#120A2E" \/>/)
+    expect(html).toMatch(/theme === 'light' \? '#FBF6FF' : theme === 'oled' \? '#000000' : '#120A2E'/)
+    const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../public/site.webmanifest'), 'utf8'))
+    expect(manifest.background_color).toBe('#120A2E')
+    expect(manifest.theme_color).toBe('#120A2E')
   })
 })
