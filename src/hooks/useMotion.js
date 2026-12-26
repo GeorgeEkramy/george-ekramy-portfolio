@@ -80,7 +80,15 @@ function useScrollProgress() {
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
+    // Content height changes without scrolling (language switch, lab results, fonts), so the
+    // maximum must be measured again instead of waiting for the next scroll event.
+    let observer
+    if (typeof ResizeObserver === 'function') {
+      observer = new ResizeObserver(onScroll)
+      if (document.body) observer.observe(document.body)
+    }
     return () => {
+      observer?.disconnect()
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
       cancelAnimationFrame(raf)
