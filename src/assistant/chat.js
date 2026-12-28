@@ -51,7 +51,7 @@ function kindLabel(kind, t) {
 
 function projectDoc(p, t) {
   const bullets = Array.from({ length: p.bullets || 0 }, (_, i) => t(`proj.${p.id}.b${i + 1}`))
-  return [p.title, p.contextKey ? t(p.contextKey) : p.context, p.kind, kindLabel(p.kind, t), ...(p.stack || []), t('proj.title'), t(`proj.${p.id}.blurb`), ...bullets]
+  return [p.title, p.contextKey ? t(p.contextKey) : p.context, p.kind, kindLabel(p.kind, t), p.demoLabel || '', p.repoLabel || '', ...(p.stack || []), t('proj.title'), t(`proj.${p.id}.blurb`), ...bullets]
     .filter(Boolean)
     .join(' ')
 }
@@ -138,6 +138,75 @@ const INTENTS = {
     strong: ['your projects', 'his projects', 'what has he built', 'what have you built', 'which projects', 'project portfolio', 'مشاريعك', 'مشاريعه', 'ايه المشاريع', 'المشاريع بتاعته'],
     words: ['project', 'projects', 'built', 'build', 'portfolio', 'game', 'visualizer', 'visualiser', 'platformer', 'arduino', 'مشروع', 'مشاريع', 'بني', 'بنيت', 'عملت', 'سويت', 'm4ro3', 'mashro3', 'm4aree3', 'masharee3', 'projekte', 'projekt', 'proyecto', 'proyectos', 'projet', 'projets', 'progetto', 'progetti', 'projeto', 'projetos', 'projecten'],
   },
+  repos: {
+    strong: [
+      'github repositories',
+      'github repos',
+      'github projects',
+      'public repositories',
+      'public repos',
+      'open source projects',
+      'open source',
+      'source code',
+      'your github',
+      'his github',
+      'github account',
+      'github profile',
+      'مستودعات جيت هاب',
+      'مستودعات github',
+      'المستودعات العامة',
+      'الكود المصدري',
+      'حساب جيت هاب',
+      'جيت هاب بتاعك',
+      'offentliche repositories',
+      'quellcode',
+      'repositorios publicos',
+      'codigo fuente',
+      'depots publics',
+      'code source',
+      'repositori pubblici',
+      'codice sorgente',
+      'repositorios publicos',
+      'codigo fonte',
+      'openbare repositories',
+      'broncode',
+    ],
+    words: [
+      'repository',
+      'repositories',
+      'repo',
+      'repos',
+      'github',
+      'git',
+      'مستودع',
+      'مستودعات',
+      'ريبو',
+      'كود',
+      'repositorys',
+      'repositorio',
+      'repositorios',
+      'repositorium',
+      'depot',
+      'depots',
+      'repositorio',
+      'repositorios',
+      'repositori',
+      'repozitorij',
+      'репозиторий',
+      'репозитории',
+      'репозиторій',
+      'репозиторії',
+      'リポジトリ',
+      '저장소',
+      '仓库',
+      '存储库',
+      '儲存庫',
+      'repozytorium',
+      'repozytoria',
+      'repozitar',
+      'repozitare',
+    ],
+  },
   experience: {
     strong: ['your experience', 'his experience', 'work experience', 'where has he worked', 'where have you worked', 'your internship', 'his internship', 'الخبرة بتاعته', 'خبرتك', 'اشتغل فين', 'فين اشتغل'],
     words: ['experience', 'work', 'worked', 'working', 'job', 'career', 'intern', 'internship', 'company', 'acud', 'qestit', 'concentrix', 'خبرة', 'خبره', 'شغل', 'عمل', 'اشتغل', 'وظيفة', 'تدريب', 'شركة', '5ebra', 'sho8l', 'shoghl', 'erfahrung', 'beruf', 'praktikum', 'experiencia', 'esperienza', 'ervaring', 'experiência'],
@@ -192,11 +261,42 @@ const INTENTS = {
   },
 }
 
+/** Next questions offered after an answer; every one reuses a page label. */
+const RELATED = {
+  experience: ['projects', 'skills'],
+  projects: ['repos', 'contact'],
+  recommend: ['projects', 'repos'],
+  repos: ['projects', 'contact'],
+  skills: ['projects', 'credentials'],
+  credentials: ['education', 'skills'],
+  education: ['credentials', 'projects'],
+  languages: ['contact', 'skills'],
+  contact: ['cv', 'projects'],
+  availability: ['contact', 'cv'],
+  location: ['contact', 'experience'],
+  cv: ['contact', 'experience'],
+  extras: ['experience', 'projects'],
+  about: ['experience', 'projects'],
+}
+
+const FOLLOW_LABEL = {
+  experience: 'nav.experience',
+  projects: 'nav.projects',
+  repos: 'chat.repos',
+  skills: 'nav.skills',
+  education: 'nav.education',
+  credentials: 'nav.credentials',
+  contact: 'nav.contact',
+  cv: 'hero.ctaCv',
+  extras: 'extras.title',
+}
+
 /** Content intents first so a one-word tie never resolves to small talk. */
 const ORDER = [
   'recommend',
   'depth',
   'projects',
+  'repos',
   'experience',
   'skills',
   'education',
@@ -304,6 +404,26 @@ export function createAssistant({ t, lang }) {
     { label: PROFILE.githubLabel, href: PROFILE.github, external: true },
   ]
 
+  /** Demo and repository links for one project; compact labels keep long lists scannable. */
+  function projectLinks(project, compact = false) {
+    const links = []
+    if (project.demo) {
+      links.push({
+        label: compact ? t('chat.linkDemo', { name: project.title }) : t('proj.open'),
+        href: project.demo,
+        external: true,
+      })
+    }
+    if (project.repo) {
+      links.push({
+        label: compact ? t('chat.linkRepo', { name: project.title }) : t('proj.repo'),
+        href: project.repo,
+        external: true,
+      })
+    }
+    return links
+  }
+
   function projectsOverview(detected) {
     const out = base('projects', detected)
     out.title = t('proj.title')
@@ -311,7 +431,21 @@ export function createAssistant({ t, lang }) {
       label: p.title,
       detail: `${t(`proj.${p.id}.blurb`)} · ${p.stack.join(' · ')}`,
     }))
-    out.links = PROJECTS.filter((p) => p.demo).map((p) => ({ label: p.title, href: p.demo, external: true }))
+    out.links = PROJECTS.flatMap((p) => projectLinks(p, true))
+    return out
+  }
+
+  function repositories(detected) {
+    const out = base('repos', detected)
+    out.title = t('chat.repos')
+    const listed = PROJECTS.filter((p) => p.repo)
+    out.items = listed.map((p) => ({ label: p.title, detail: p.stack.join(' · ') }))
+    out.links = listed.map((p) => ({
+      label: t('chat.linkRepo', { name: p.title }),
+      href: p.repo,
+      external: true,
+    }))
+    out.links.push({ label: PROFILE.githubLabel, href: PROFILE.github, external: true })
     return out
   }
 
@@ -325,7 +459,7 @@ export function createAssistant({ t, lang }) {
     out.title = t('chat.match', { name: project.title })
     out.body = t(`proj.${project.id}.blurb`)
     out.items = [{ label: kindLabel(project.kind, t), detail: project.stack.join(' · ') }]
-    if (project.demo) out.links = [{ label: t('proj.open'), href: project.demo, external: true }]
+    out.links = projectLinks(project)
     return withFollowUps(out, text, project.id)
   }
 
@@ -393,23 +527,29 @@ export function createAssistant({ t, lang }) {
     const out = base(entity.intent, detected)
     out.title = entity.label
     out.body = entity.detail
-    if (entity.demo) out.links = [{ label: t('proj.open'), href: entity.demo, external: true }]
+    out.links = projectLinks(entity)
     return withFollowUps(out, text, entity.id)
   }
 
-  /** Offer the CV passage when one exists for this answer; this is the "more" chip. */
+  /** Offer the CV passage when one exists, then the next useful sections. */
   function withFollowUps(out, text, entityId) {
     if (out.source) return out
     const section = out.intent
     const entity = entityId ? byId.get(entityId) : null
     const hasCV = entity ? entity.chunks.length > 0 : CV_CHUNKS.some((chunk) => chunk.section === section)
-    if (!hasCV) return out
-    out.followUps = [
-      {
+    if (hasCV) {
+      out.followUps.push({
         label: t('chat.depth'),
         plan: { intent: 'depth', entityId: entity ? entity.id : null, section: entity ? null : section, query: text || '' },
-      },
-    ]
+      })
+    }
+    for (const id of RELATED[section] || []) {
+      if (out.followUps.some((followUp) => followUp.plan.intent === id)) continue
+      out.followUps.push({
+        label: t(FOLLOW_LABEL[id]),
+        plan: { intent: id, query: '' },
+      })
+    }
     return out
   }
 
@@ -456,6 +596,8 @@ export function createAssistant({ t, lang }) {
     switch (intent) {
       case 'projects':
         return withFollowUps(projectsOverview(detected), text)
+      case 'repos':
+        return withFollowUps(repositories(detected), text)
       case 'recommend':
         return text ? recommend(text, detected) : withFollowUps(projectsOverview(detected), text)
       case 'experience':
@@ -489,22 +631,22 @@ export function createAssistant({ t, lang }) {
       case 'languages':
         out.title = t('langs.title')
         out.items = SPOKEN.map((s) => ({ label: languageName(s.code, lang), detail: t(s.level) }))
-        return out
+        return withFollowUps(out, text)
       case 'contact':
         out.title = t('contact.title')
         out.body = t('contact.lede')
         out.items = [{ label: t('place.cairo'), detail: PROFILE.email }]
         out.links = contactLinks
-        return out
+        return withFollowUps(out, text)
       case 'availability':
         out.title = t('hero.available')
         out.body = t('contact.lede')
         out.links = contactLinks.slice(0, 2)
-        return out
+        return withFollowUps(out, text)
       case 'location':
         out.title = t('contact.location')
         out.body = `${t('place.cairo')} · ${EDUCATION[0] ? EDUCATION[0].school : ''}`.replace(/ · $/, '')
-        return out
+        return withFollowUps(out, text)
       case 'cv':
         out.title = t('hero.ctaCv')
         out.body = t('contact.lede')
@@ -661,7 +803,9 @@ export function createAssistant({ t, lang }) {
   const suggestions = [
     { intent: 'experience', label: t('nav.experience') },
     { intent: 'projects', label: t('nav.projects') },
+    { intent: 'repos', label: t('chat.repos') },
     { intent: 'skills', label: t('nav.skills') },
+    { intent: 'education', label: t('nav.education') },
     { intent: 'contact', label: t('nav.contact') },
   ]
 

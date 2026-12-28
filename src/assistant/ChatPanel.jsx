@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { MessageCircle, RotateCcw, Send, Sparkles, X } from 'lucide-react'
 import { createAssistant } from './chat.js'
 import { useI18n } from '../i18n.jsx'
+import { CopyButton } from '../components/ui/CopyButton.jsx'
 
 /*
  * Floating assistant. Loaded lazily (see Portfolio.jsx) so the page's first
@@ -16,11 +17,28 @@ const prefersCalm = () =>
 
 let nextId = 1
 
+/** The visible answer as plain text, so Copy puts the same words and links on the clipboard. */
+export function answerText(result) {
+  if (!result) return ''
+  const lines = []
+  if (result.title) lines.push(result.title)
+  if (result.body) lines.push(result.body)
+  for (const item of result.items || []) {
+    lines.push(`• ${item.label}${item.detail ? ` — ${item.detail}` : ''}`)
+  }
+  if (result.source?.label) lines.push(result.source.label)
+  if (result.links?.length) {
+    if (lines.length) lines.push('')
+    for (const link of result.links) lines.push(`${link.label}: ${link.href}`)
+  }
+  return lines.join('\n').trim()
+}
+
 function greetingMessage(t) {
   return { id: nextId++, role: 'bot', result: { intent: 'greeting', body: t('chat.greeting'), items: [], links: [] } }
 }
 
-function Message({ message, busy, onFollow }) {
+function Message({ message, busy, onFollow, t }) {
   if (message.role === 'user') {
     const detected = message.detected
     return (
@@ -38,7 +56,9 @@ function Message({ message, busy, onFollow }) {
       {result.title ? <p className="chat-msg-title">{result.title}</p> : null}
       {result.body ? (
         // A quoted CV passage stays in the language it was written in, so it is marked.
-        <p lang={result.source ? 'en' : undefined}>{result.body}</p>
+        <p className="chat-msg-body" lang={result.source ? 'en' : undefined}>
+          {result.body}
+        </p>
       ) : null}
       {result.items?.length ? (
         <ul className="chat-msg-list">
@@ -71,6 +91,11 @@ function Message({ message, busy, onFollow }) {
               {followUp.label}
             </button>
           ))}
+        </div>
+      ) : null}
+      {answerText(result) ? (
+        <div className="chat-msg-actions">
+          <CopyButton value={answerText(result)} className="chat-copy" ariaLabel={t('contact.copy')} />
         </div>
       ) : null}
     </li>
@@ -191,7 +216,7 @@ export default function ChatPanel() {
           <div className="chat-log" ref={logRef} role="log" aria-live="polite" aria-relevant="additions text" aria-busy={busy}>
             <ul>
               {messages.map((message) => (
-                <Message key={message.id} message={message} busy={busy} onFollow={follow} />
+                <Message key={message.id} message={message} busy={busy} onFollow={follow} t={t} />
               ))}
               {busy ? (
                 <li className="chat-msg chat-msg-bot chat-thinking" role="status">
