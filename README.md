@@ -19,7 +19,7 @@ roles and twelve projects, download the CV, and ask a question if something is m
 else is built around that — no trackers, no cookies, no account, no model download, and one small
 Python function for the only thing a static site cannot do.
 
-- **Static by default.** Vite 8 + React 19, plain CSS, self-hosted fonts, `lucide-react` icons.
+- **Static by default.** Vite 8 + React 19, plain CSS, self-hosted fonts, `lucide-react` icons plus two local brand glyphs.
   The deployed site is `dist/` plus one FastAPI function. A generated service worker precaches
   the shell and the CV PDF/vCard, so the page and its downloads work offline after a first visit. No database.
 - **Three spoken languages, 29 interface languages.** The CV itself is Arabic (native), English

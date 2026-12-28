@@ -1,5 +1,23 @@
 # Changelog
 
+## Dependency upkeep: lucide-react 1.96 with local brand icons (29 Dec 2026)
+
+- **lucide-react 1.x (issue #111, supersedes #99).** `lucide-react` is now 1.96.0.
+  Version 1 removed the `Github` and `Linkedin` brand icons, so the two local profile
+  glyphs now live in `src/components/ui/BrandIcons.jsx` with the same 24-unit stroke
+  geometry, `size` props, `lucide lucide-*` classes and `aria-hidden="true"` contract.
+  `Contact.jsx` uses them at 18 px and `Projects.jsx` uses the GitHub glyph at 17 px;
+  no other imported icon was renamed or removed.
+- **Build:** 65 dist files, two builds byte-identical, worker cache
+  `portfolio-00177958729d2bce`; CSS `index-CrDwFTbJ.css` 113,305 B; JS
+  `index-BRhYLJVh.js` 332,475 B (gzip 106.70 kB); lazy `ChatPanel-DgKgO4n_.js` 73,204 B
+  (gzip 27.53 kB); `index.html` 8,464 B; `sw.js` 4,102 B.
+- **Verified:** `npm test` 275/275 (14 files), `pytest tests/test_api.py` 53/53,
+  `npm audit --omit=dev --audit-level=high` 0 vulnerabilities, and local headless Chrome
+  against `dist/` with the production CSP passed `qa-chat` 69/69 and `qa-projects`
+  162/162 with 0 console errors, exceptions, CSP violations or external requests (axe
+  0 violations). Production `/api/health` reports the merge commit once deployed.
+
 ## Dependency upkeep: Vite 8, plugin-react 6, FastAPI 0.168.5, jsdom 31.3 (29 Dec 2026)
 
 - **Vite 8 toolchain (issue #110, supersedes #98).** `vite` is now 8.4.6 and
