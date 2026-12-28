@@ -68,13 +68,13 @@ describe('role fit check', () => {
     )
     fireEvent.click(button(container, en['lab.sample']))
     fireEvent.submit(container.querySelector('form'))
-    expect(container.querySelector('.fit-score strong').textContent).toBe('55%')
+    expect(container.querySelector('.fit-score strong').textContent).toBe('65%')
     expect(container.querySelector('.fit-list a').textContent).toBe('AI & machine learning')
 
     await act(async () => {
       fireEvent.click(button(container, 'to-ar'))
     })
-    await waitFor(() => expect(container.querySelector('.fit-score strong').textContent).toBe('30%'))
+    await waitFor(() => expect(container.querySelector('.fit-score strong').textContent).toBe('37%'))
     expect(container.querySelector('#fit-jd').value.length).toBeGreaterThan(100)
     expect(container.querySelector('.fit-list a').textContent).toBe(ar['skills.ai'])
     const gaps = [...container.querySelectorAll('.fit-gaps .chip')].map((chip) => chip.textContent)

@@ -56,18 +56,49 @@ describe('CV content coverage', () => {
   })
 
   it('shows a CV-sized body of work', () => {
-    expect(PROJECTS.length).toBe(5)
+    expect(PROJECTS.length).toBe(12)
     expect(CERTIFICATIONS.length).toBe(7)
     expect(SPOKEN.map((s) => s.code)).toEqual(['ar', 'en', 'de'])
   })
 
   it('gives every project one of the filter categories, each with a label', () => {
-    for (const p of PROJECTS) expect(['web', 'hardware', 'science'], p.id).toContain(p.kind)
+    for (const p of PROJECTS) expect(['web', 'hardware', 'science', 'ai'], p.id).toContain(p.kind)
     expect(has('proj.filterAll')).toBe(true)
     for (const kind of new Set(PROJECTS.map((p) => p.kind))) {
       const key = `proj.filter${kind.charAt(0).toUpperCase()}${kind.slice(1)}`
       expect(has(key), key).toBe(true)
     }
+  })
+
+  it('publishes every new public GitHub repository with a repo link and no date', () => {
+    const expected = {
+      cancer: 'cancer-detection-platform',
+      paperwork: 'medical-paperwork-assistant',
+      wardwatch: 'hospital-early-warning',
+      hemoscope: 'blood-test-screening',
+      foresight: 'predictive-maintenance-rul',
+      sentinel: 'credit-card-fraud-detection',
+      sara7a: 'Sara7a',
+    }
+    for (const [id, slug] of Object.entries(expected)) {
+      const project = PROJECTS.find((p) => p.id === id)
+      expect(project, id).toBeTruthy()
+      expect(project.repo, id).toBe(`https://github.com/GeorgeEkramy/${slug}`)
+      expect(project.repoLabel, id).toBe(`GeorgeEkramy/${slug}`)
+      expect(project.start, id).toBeUndefined()
+      expect(project.end, id).toBeUndefined()
+      expect(project.contextKey, id).toBe('proj.ctxIndependent')
+      expect(project.bullets, id).toBeGreaterThanOrEqual(3)
+    }
+    for (const project of PROJECTS) {
+      if (project.repo) {
+        expect(project.repo).toMatch(/^https:\/\/github\.com\/GeorgeEkramy\/[A-Za-z0-9._-]+$/)
+        expect(project.repoLabel).toMatch(/^GeorgeEkramy\//)
+      }
+      if (project.demo) expect(project.demo).toMatch(/^https:\/\//)
+    }
+    expect(has('proj.ctxIndependent')).toBe(true)
+    expect(has('proj.repo')).toBe(true)
   })
 
   it('renders an ongoing role as "start — Present", never a bare month', () => {

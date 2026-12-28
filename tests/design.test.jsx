@@ -4,6 +4,8 @@ import { render, fireEvent } from '@testing-library/react'
 import { I18nProvider } from '../src/i18n.jsx'
 import { Hero } from '../src/components/Hero.jsx'
 import { MotionToggle } from '../src/components/MotionToggle.jsx'
+import { Projects } from '../src/components/Projects.jsx'
+import en from '../src/locales/en.json'
 import { CERTIFICATIONS, PROJECTS, SKILL_GROUPS, SPOKEN } from '../src/data.js'
 import { setMotionOff } from '../src/motion.js'
 
@@ -66,6 +68,34 @@ describe('editorial ticker', () => {
   it('takes the strip out of the accessibility tree instead of labelling it', () => {
     expect(hero).toContain('aria-hidden="true"')
     expect(hero).not.toMatch(/className="ticker"[\s\S]{0,120}role="marquee"/)
+  })
+})
+
+describe('project cards', () => {
+  it('shows the new GitHub repositories with full descriptions, repo links and no date', () => {
+    const { container } = render(
+      <I18nProvider>
+        <Projects />
+      </I18nProvider>,
+    )
+    const cards = [...container.querySelectorAll('.project')]
+    expect(cards).toHaveLength(PROJECTS.length)
+    for (const project of PROJECTS.filter((p) => !p.start)) {
+      const link = container.querySelector(`.project a[href="${project.repo}"]`)
+      expect(link, project.id).toBeTruthy()
+      const card = link.closest('.project')
+      expect(card.querySelector('.card-meta'), project.id).toBeNull()
+      expect(card.querySelector('.card-title').textContent).toBe(project.title)
+      expect(card.querySelector('.card-text').textContent).toBe(en[`proj.${project.id}.blurb`])
+      expect(card.querySelectorAll('.bullets li')).toHaveLength(project.bullets)
+      expect(link.textContent).toContain(en['proj.repo'])
+      expect(link.textContent).toContain(project.repoLabel)
+      if (project.demo) {
+        const demo = card.querySelector(`.project-links a[href="${project.demo}"]`)
+        expect(demo, project.id).toBeTruthy()
+        expect(demo.textContent).toContain(en['proj.open'])
+      }
+    }
   })
 })
 

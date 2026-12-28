@@ -18,7 +18,7 @@ const root = path.resolve(__dirname, '..')
 
 describe('role fit check', () => {
   it('builds one citable document per project, role, school, skill group and certificate', () => {
-    expect(docs.length).toBe(1 + 3 + 2 + 5 + 4 + 7)
+    expect(docs.length).toBe(1 + 3 + 2 + 12 + 4 + 7)
     const hrefs = new Set(docs.map((doc) => doc.href))
     for (const href of hrefs) expect(['#home', '#experience', '#education', '#projects', '#skills', '#credentials']).toContain(href)
     for (const id of ['exp-acud', 'edu-bsc', 'proj-visualizer', 'skill-ai']) {
