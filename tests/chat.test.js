@@ -4,7 +4,7 @@ import { LANGUAGES } from '../src/i18n.jsx'
 import en from '../src/locales/en.json'
 import { createAssistant } from '../src/assistant/chat.js'
 import { CV_CHUNKS } from '../src/assistant/cv.js'
-import { PROFILE } from '../src/data.js'
+import { PROFILE, PROJECTS } from '../src/data.js'
 import { ARABIC_MODEL, arabicLikeness, detectLanguage, repairArabic } from '../src/assistant/langid.js'
 import { francoToArabic, normalizeText, rankBM25, rankDocuments, tokenize, trigramScore } from '../src/assistant/nlp.js'
 
@@ -143,10 +143,78 @@ describe('assistant answers', () => {
     const audio = ask('Which project fits audio and WebGL?')
     expect(audio.intent).toBe('recommend')
     expect(audio.title).toContain('3D Audio Visualiser')
+    expect(audio.links).toEqual([
+      { label: en['proj.open'], href: 'https://cm1010-music-visualizer.vercel.app', external: true },
+      { label: en['proj.repo'], href: 'https://github.com/GeorgeEkramy/Music-Visualizer', external: true },
+    ])
 
     const arduino = ask('Which project uses Arduino sensors?')
     expect(arduino.intent).toBe('recommend')
     expect(arduino.title).toContain('Smart Irrigation System')
+    expect(arduino.links).toEqual([])
+
+    const cancer = ask('Which project reads brain MRI scans?')
+    expect(cancer.intent).toBe('recommend')
+    expect(cancer.title).toContain('EarlyLight')
+    expect(cancer.links).toEqual([
+      { label: en['proj.repo'], href: 'https://github.com/GeorgeEkramy/cancer-detection-platform', external: true },
+    ])
+  })
+
+  it('answers project cards and the overview with demos plus repository links', () => {
+    const early = ask('tell me about EarlyLight')
+    expect(early.intent).toBe('projects')
+    expect(early.title).toContain('EarlyLight')
+    expect(early.links).toEqual([
+      { label: en['proj.repo'], href: 'https://github.com/GeorgeEkramy/cancer-detection-platform', external: true },
+    ])
+    expect(early.followUps.map((f) => f.plan.intent)).toEqual(['repos', 'contact'])
+
+    const plain = ask('plainchart')
+    expect(plain.links.map((link) => [link.label, link.href])).toEqual([
+      [en['proj.open'], 'https://plainchart-paperwork.vercel.app'],
+      [en['proj.repo'], 'https://github.com/GeorgeEkramy/medical-paperwork-assistant'],
+    ])
+
+    const overview = ask('What projects have you built?')
+    expect(overview.intent).toBe('projects')
+    expect(overview.links).toHaveLength(PROJECTS.filter((p) => p.demo || p.repo).reduce((n, p) => n + (p.demo ? 1 : 0) + (p.repo ? 1 : 0), 0))
+    for (const project of PROJECTS) {
+      if (project.demo) {
+        expect(overview.links, project.id).toContainEqual({
+          label: en['chat.linkDemo'].replace('{name}', project.title),
+          href: project.demo,
+          external: true,
+        })
+      }
+      if (project.repo) {
+        expect(overview.links, project.id).toContainEqual({
+          label: en['chat.linkRepo'].replace('{name}', project.title),
+          href: project.repo,
+          external: true,
+        })
+      }
+    }
+  })
+
+  it('lists every public repository when asked about GitHub and keeps contact questions on contact', () => {
+    const answer = ask('Show me your GitHub repositories')
+    expect(answer.intent).toBe('repos')
+    expect(answer.title).toBe(en['chat.repos'])
+    const repos = PROJECTS.filter((p) => p.repo)
+    expect(answer.items.map((item) => item.label)).toEqual(repos.map((p) => p.title))
+    expect(answer.links).toHaveLength(repos.length + 1)
+    for (const project of repos) {
+      expect(answer.links).toContainEqual({
+        label: en['chat.linkRepo'].replace('{name}', project.title),
+        href: project.repo,
+        external: true,
+      })
+    }
+    expect(answer.links.at(-1)).toEqual({ label: PROFILE.githubLabel, href: PROFILE.github, external: true })
+    expect(answer.followUps.map((f) => f.plan.intent)).toEqual(['projects', 'contact'])
+    expect(ask('How can I contact you?').intent).toBe('contact')
+    expect(ask('github').intent).toBe('repos')
   })
 
   it('falls back to search, then admits when it has nothing', () => {
@@ -236,9 +304,11 @@ describe('assistant reading the CV', () => {
     expect(answer.followUps).toHaveLength(0)
 
     const card = ask('qestit')
-    expect(card.followUps).toHaveLength(1)
+    expect(card.followUps.map((f) => f.plan.intent)).toEqual(['depth', 'projects', 'skills'])
     expect(card.followUps[0].label).toBe(en['chat.depth'])
     expect(card.followUps[0].plan).toMatchObject({ intent: 'depth', entityId: 'qestit' })
+    expect(card.followUps[1]).toMatchObject({ label: en['nav.projects'], plan: { intent: 'projects' } })
+    expect(card.followUps[2]).toMatchObject({ label: en['nav.skills'], plan: { intent: 'skills' } })
   })
 
   it('marks the page a quote came from', () => {
@@ -266,7 +336,7 @@ describe('assistant across every locale', () => {
     for (const { code } of LANGUAGES) {
       const messages = messagesFor(code)
       const assistant = createAssistant({ t: translator(messages), lang: code })
-      for (const intent of ['projects', 'experience', 'skills', 'education', 'credentials', 'languages', 'contact', 'availability', 'location', 'cv', 'extras', 'about']) {
+      for (const intent of ['projects', 'repos', 'experience', 'skills', 'education', 'credentials', 'languages', 'contact', 'availability', 'location', 'cv', 'extras', 'about']) {
         const answer = assistant.answerIntent(intent, { code, tag: code, dir: 'ltr' })
         const text = [answer.title, answer.body, ...answer.items.flatMap((i) => [i.label, i.detail])].filter(Boolean).join(' ')
         expect(text.trim().length, `${code}.${intent}`).toBeGreaterThan(0)
@@ -279,13 +349,15 @@ describe('assistant across every locale', () => {
   it('keeps the UI vocabulary translated and parseable', () => {
     for (const { code } of LANGUAGES) {
       const messages = messagesFor(code)
-      for (const key of ['chat.open', 'chat.note', 'chat.placeholder', 'chat.send', 'chat.close', 'chat.clear', 'chat.greeting', 'chat.thinking', 'chat.noMatch', 'chat.match', 'chat.recommend', 'chat.thanks', 'chat.depth', 'chat.cv.source', 'chat.cv.detail']) {
+      for (const key of ['chat.open', 'chat.note', 'chat.placeholder', 'chat.send', 'chat.close', 'chat.clear', 'chat.greeting', 'chat.thinking', 'chat.noMatch', 'chat.match', 'chat.recommend', 'chat.thanks', 'chat.depth', 'chat.cv.source', 'chat.cv.detail', 'chat.repos', 'chat.linkDemo', 'chat.linkRepo']) {
         expect(messages[key], `${code}.${key}`).toBeTruthy()
         expect(messages[key], `${code}.${key} mojibake`).not.toContain('\uFFFD')
         expect(messages[key], `${code}.${key} leaked a key`).not.toMatch(/^chat\./)
       }
       expect(messages['chat.match'], code).toContain('{name}')
       expect(messages['chat.cv.source'], code).toContain('{page}')
+      expect(messages['chat.linkDemo'], code).toContain('{name}')
+      expect(messages['chat.linkRepo'], code).toContain('{name}')
     }
   })
 })
