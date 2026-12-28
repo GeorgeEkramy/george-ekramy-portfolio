@@ -1,5 +1,25 @@
 # Changelog
 
+## Dependency upkeep: Vite 8, plugin-react 6, FastAPI 0.168.5, jsdom 31.3 (29 Dec 2026)
+
+- **Vite 8 toolchain (issue #110, supersedes #98).** `vite` is now 8.4.6 and
+  `@vitejs/plugin-react` 6.4.0. The React plugin 4 line does not accept Vite 8 as a peer, so
+  both were upgraded together. The Rolldown-based build still runs the font-preload plugin,
+  keeps `index.html` and `sw.js` deterministic, and ships a smaller main bundle (JS 339,393 B
+  → 329,099 B, gzip 109.00 → 106.50 kB; CSS 113,305 B; lazy `ChatPanel` 72,955 B;
+  `index.html` 8,464 B; `sw.js` 4,102 B; 65 dist files; worker cache
+  `portfolio-d5ee1948dd1511a7`). README and HANDOVER now name Vite 8.
+- **Dependabot merges.** FastAPI requirement raised to `>=0.168.5,<1` (#107) and jsdom
+  bumped to 31.3.0 (#97).
+- **Verified:** `npm test` 275/275 (14 files), `pytest tests/test_api.py` 53/53,
+  `npm audit --omit=dev --audit-level=high` 0 vulnerabilities, two `npm run build` runs
+  byte-identical, and local headless Chrome against `dist/` with the production CSP passed
+  `qa-chat` 69/69 and `qa-projects` 162/162 with 0 console errors, exceptions, CSP
+  violations or external requests. The `qa-projects` locale matrix wait now checks the
+  translated filter label after a stored-language reload, fixing a harness race where the
+  page still showed English for a few frames after `<html lang>` changed. Production
+  `/api/health` reports the merge commit once deployed.
+
 ## Sunlit theme: warm light default, sunlit dark/OLED, refreshed brand art (29 Dec 2026)
 
 - **A bright, warm palette.** Light is now a sunlit cream (`#fff7e8` on `#ffedd2`) with
