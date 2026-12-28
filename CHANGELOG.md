@@ -1,5 +1,55 @@
 # Changelog
 
+## Assistant expansion: repository intent, answer links, copy button and contextual follow-ups (29 Dec 2026)
+
+- **Answers now surface their sources.** `chat.js` builds project, recommendation and entity-card
+  links from the project's `demo` and `repo` fields via `projectLinks()`: single cards keep the
+  existing `proj.open` / `proj.repo` labels, while the projects overview and the new repository list
+  use compact `chat.linkDemo` ("Live: {name}") and `chat.linkRepo` ("GitHub: {name}") labels.
+  Recommendations for the undated projects now include their public repository, and the projects
+  overview links every live demo and repository (17 links across the 12 projects).
+- **A `repos` intent.** "GitHub repositories", "public repos", "source code", "your GitHub" and
+  translated equivalents route to a dedicated "Public GitHub repositories" answer listing the nine
+  repository-bearing projects with their repository links and the GitHub profile link
+  (`github.com/GeorgeEkramy`). It sits ahead of `contact` in the intent order, so "github" resolves
+  to repositories while "How can I contact you?" stays on contact.
+- **Copy any answer.** `ChatPanel.jsx` exports `answerText(result)`, which renders the visible
+  title, body, bullets, CV source badge and links as plain text. Every bot message carries a
+  `CopyButton` (`contact.copy` / `contact.copied` / `contact.copyFailed`, 1.8 s reset, polite live
+  region); `CopyButton` gained optional `className` and `ariaLabel` props instead of duplicating the
+  clipboard fallback logic. Copying a projects overview yields both the live URLs and the GitHub
+  repository URLs.
+- **Richer starters and next questions.** The starter row now offers seven chips (Experience,
+  Projects, Public GitHub repositories, Skills, Education, Contact and Recommend a project).
+  `withFollowUps()` in `chat.js` keeps the CV depth chip where a passage exists and appends up to
+  two related section chips (for example repos → Projects, Contact; a Qestit card → CV detail,
+  Projects, Skills) whose labels reuse existing page keys plus `chat.repos`. All chat chips,
+  links, header icon buttons and the copy button are at least 44 px targets.
+- **Translations.** Three new keys (`chat.repos`, `chat.linkDemo`, `chat.linkRepo`) were added to
+  all 29 locale files (262 keys each), keeping `GitHub` in Latin script, preserving `{name}`, and
+  using a no-break space before French colons. Existing page keys are reused for follow-up chips.
+- **Tests and docs:** `tests/chat.test.js` (29 tests) covers the new repository intent, all project,
+  recommendation, card and overview links, the 10-link repository answer and 29-locale key parity;
+  `tests/chat-ui.test.jsx` (5 tests) covers `answerText()` formatting, copying a project answer
+  with both links and reset, the seven starters, repository-answer follow-ups and sending the next
+  question. The suite is now 275 web tests across 14 files and 53 API tests. README, HANDOVER,
+  TESTING, CONTRIBUTING and the PR template were updated for 262 keys and 275 tests.
+- **Verified:** `npm test` 275/275, `pytest tests/test_api.py` 53/53, `npm audit --omit=dev
+  --audit-level=high` 0 vulnerabilities, `npm run build` clean and byte-identical across two runs
+  (cache `portfolio-f732345287d44281`, 65 dist files, CSS `index-BzedxR1z.css` 113,234 B, JS
+  `index-DwJeizE9.js` 339,461 B, lazy `ChatPanel-_2hFpgfg.js` 72,893 B, `index.html` 8,550 B,
+  `sw.js` 4,102 B). Local headless Chrome against `dist/` with the production CSP and full tier
+  (`fx=3`): `qa-chat` 69/69 checks, including opening the dialog, greeting, seven localised
+  starters, 44 px controls, thinking row, repository answer (9 items, 9 repo links plus profile
+  link, safe `target`/`rel`), projects-overview follow-up (12 items, 17 demo/repo links), copying
+  the overview to the clipboard (URLs included, "Copied" label, 1.8 s reset), Escape focus
+  restore, Arabic RTL at 390 px (flipped launcher, localised answer, no overflow, 44 px controls),
+  calm mode (fx=0, zero-delay answer, no pop animation), print hiding the assistant, a 58-cell
+  locale matrix (29 locales × 320/390 px with the repository answer, localised starters, answer,
+  follow-ups, copy label and zero overflow), axe-core 0 violations (English 1440 with chat open:
+  34 passes/1 incomplete WCAG and 52 passes/1 incomplete with best-practice; Arabic 390: 34/1),
+  and 0 console errors, exceptions, CSP violations or external requests.
+
 ## New public GitHub projects: twelve cards, repo links and an AI & Data filter (28 Dec 2026)
 
 - **Projects grew from five to twelve.** `PROJECTS` in `src/data.js` now carries seven public

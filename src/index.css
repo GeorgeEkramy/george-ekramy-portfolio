@@ -2208,9 +2208,9 @@ html[data-theme='dark'], html[data-theme='oled'], html:not([data-theme]) { --err
 .chat-icon {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-2);
@@ -2291,12 +2291,16 @@ html[data-theme='dark'], html[data-theme='oled'], html:not([data-theme]) { --err
   margin: 8px 0 0 !important;
 }
 .chat-msg-links a {
-  padding: 3px 9px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface);
   color: var(--a-text);
   font-size: 0.74rem;
+  line-height: 1.25;
   text-decoration: none;
   overflow-wrap: anywhere;
 }
@@ -2317,8 +2321,23 @@ html[data-theme='dark'], html[data-theme='oled'], html:not([data-theme]) { --err
   margin-block-start: 8px;
 }
 .chat-msg-follow .chat-chip {
-  padding: 4px 10px;
+  padding: 0 12px;
   font-size: 0.74rem;
+}
+.chat-msg-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: 6px;
+}
+.copy-btn.chat-copy {
+  margin-inline-start: 0;
+  padding-inline: 11px;
+  gap: 5px;
+  background: var(--surface);
+  font-size: 0.72rem;
+}
+.copy-btn.chat-copy:hover {
+  background: var(--surface-2);
 }
 .chat-thinking {
   display: flex;
@@ -2352,8 +2371,8 @@ html[data-theme='dark'], html[data-theme='oled'], html:not([data-theme]) { --err
 }
 .chat-chip {
   flex: none;
-  min-height: 34px;
-  padding: 0 11px;
+  min-height: 44px;
+  padding: 0 13px;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: transparent;
@@ -2425,7 +2444,8 @@ html[data-theme='dark'], html[data-theme='oled'], html:not([data-theme]) { --err
 .chat-chip:focus-visible,
 .chat-send:focus-visible,
 .chat-form input:focus-visible,
-.chat-msg-links a:focus-visible {
+.chat-msg-links a:focus-visible,
+.chat-copy:focus-visible {
   outline: 2px solid var(--a-text);
   outline-offset: 2px;
 }
@@ -2674,7 +2694,8 @@ html[data-solid] .project, html[data-solid] .counter, html[data-solid] .site-hea
   .chat-chip:focus-visible,
   .chat-send:focus-visible,
   .chat-form input:focus-visible,
-  .chat-msg-links a:focus-visible {
+  .chat-msg-links a:focus-visible,
+  .chat-copy:focus-visible {
     outline: 2px solid CanvasText;
     outline-offset: 2px;
   }

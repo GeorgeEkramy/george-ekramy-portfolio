@@ -4,7 +4,7 @@ import { useI18n } from '../../i18n.jsx'
 
 const RESET_MS = 1800
 
-export function CopyButton({ value }) {
+export function CopyButton({ value, className = '', ariaLabel }) {
   const { t } = useI18n()
   const [status, setStatus] = useState('idle') // idle | copied | failed
   const timer = useRef(0)
@@ -46,9 +46,9 @@ export function CopyButton({ value }) {
   return (
     <button
       type="button"
-      className={`copy-btn${status === 'failed' ? ' is-failed' : ''}`}
+      className={`copy-btn${status === 'failed' ? ' is-failed' : ''}${className ? ` ${className}` : ''}`}
       onClick={copy}
-      aria-label={`${t('contact.copy')}: ${value}`}
+      aria-label={ariaLabel ?? `${t('contact.copy')}: ${value}`}
     >
       <Icon size={16} aria-hidden="true" />
       <span aria-live="polite">{label}</span>
