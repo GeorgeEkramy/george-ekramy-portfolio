@@ -12,7 +12,7 @@ This document is for whoever maintains the site next. `README.md` covers setup a
 
 ## 1. What this is
 
-A static, single-page portfolio: Vite 6 + React 19, hand-written CSS, no router, no CMS, no database, no analytics. Content lives in plain objects — translated sentences in `src/locales/*.json`, facts in `src/data.js`. The only server code is one FastAPI function for the contact form (`api/index.py`), deployed as a Vercel function.
+A static, single-page portfolio: Vite 8 + React 19, hand-written CSS, no router, no CMS, no database, no analytics. Content lives in plain objects — translated sentences in `src/locales/*.json`, facts in `src/data.js`. The only server code is one FastAPI function for the contact form (`api/index.py`), deployed as a Vercel function.
 
 The design is editorial with a warm sunlit layer: a characterful display face, one serif-italic accent, a mono metadata layer, a single moving ticker, and five accents per theme (orange, pink, amber, teal, lime) fed through shared `--a` to `--e` tokens and one `--rainbow` / `--grad-text` / `--grad-btn` set. Light is the welcoming default for new visitors (warm cream `#fff7e8` with espresso ink), with a warm espresso dark theme and a true-black OLED theme one click away. Decorative colour lives in aurora blobs, conic ribbons, hero confetti, per-section orbs, a pointer aura, gradient text, card rings and project art; all of it is `aria-hidden`, stops in calm mode and reduced motion, and is hidden in print.
 
