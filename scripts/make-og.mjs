@@ -7,7 +7,7 @@
  *   npm run build && npm run preview          # or any static server over `dist/`
  *   node scripts/make-og.mjs [url] [theme]
  *
- * Defaults: http://127.0.0.1:4173/ and the dark theme. The card is always 1200 x 630.
+ * Defaults: http://127.0.0.1:4173/ and the sunlit light theme. The card is always 1200 x 630.
  *
  * How it works: headless Chrome opens the page at 1400 x 735 - the 1200:630 aspect at a width where
  * the hero still owns its column - with motion off, then `Page.captureScreenshot` clips the viewport
@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = join(ROOT, 'public/og-image.png')
 const URL_TARGET = process.argv[2] || 'http://127.0.0.1:4173/'
-const THEME = process.argv[3] || 'dark'
+const THEME = process.argv[3] || 'light'
 const W = 1400
 const H = 735
 const CARD_W = 1200
