@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Github } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
 import { PROJECTS } from '../data.js'
 import { useReveal, useSpotlight } from '../hooks/useMotion.js'
@@ -62,16 +62,20 @@ export function Projects() {
             >
               <ProjectArt id={p.id} />
               <div className="project-body">
-                <div className="card-meta">
-                  <span className="mono">{range(p.start, p.end, lang, t)}</span>
-                  {p.featured ? <span className="pill pill-sm">{t('proj.featured')}</span> : null}
-                </div>
+                {p.start || p.featured ? (
+                  <div className="card-meta">
+                    {p.start ? <span className="mono">{range(p.start, p.end, lang, t)}</span> : null}
+                    {p.featured ? <span className="pill pill-sm">{t('proj.featured')}</span> : null}
+                  </div>
+                ) : null}
                 <h3 className="card-title" lang="en">{p.title}</h3>
-                <p className="card-org" dir="auto">
-                  {p.context}
-                  {p.team ? ` · ${t('proj.ctxCapstone', { n: p.team.toLocaleString(lang) })}` : null}
-                  {p.course ? ` · ${t('proj.ctxCourse', { course: p.course })}` : null}
-                </p>
+                {p.context || p.contextKey || p.team || p.course ? (
+                  <p className="card-org" dir="auto">
+                    {p.contextKey ? t(p.contextKey) : p.context}
+                    {p.team ? ` · ${t('proj.ctxCapstone', { n: p.team.toLocaleString(lang) })}` : null}
+                    {p.course ? ` · ${t('proj.ctxCourse', { course: p.course })}` : null}
+                  </p>
+                ) : null}
                 <p className="card-text">{t(`proj.${p.id}.blurb`)}</p>
                 <ul className="bullets">
                   {Array.from({ length: p.bullets }, (_, n) => (
@@ -79,14 +83,27 @@ export function Projects() {
                   ))}
                 </ul>
                 <Chips items={p.stack} />
-                {p.demo ? (
-                  <a className="link-arrow" href={p.demo} target="_blank" rel="noopener noreferrer">
-                    {t('proj.open')}
-                    <span className="mono muted link-url" dir="ltr">
-                      {p.demoLabel}
-                    </span>
-                    <ArrowUpRight size={18} className="flip" aria-hidden="true" />
-                  </a>
+                {p.demo || p.repo ? (
+                  <div className="project-links">
+                    {p.demo ? (
+                      <a className="link-arrow" href={p.demo} target="_blank" rel="noopener noreferrer">
+                        {t('proj.open')}
+                        <span className="mono muted link-url" dir="ltr">
+                          {p.demoLabel}
+                        </span>
+                        <ArrowUpRight size={18} className="flip" aria-hidden="true" />
+                      </a>
+                    ) : null}
+                    {p.repo ? (
+                      <a className="link-arrow" href={p.repo} target="_blank" rel="noopener noreferrer">
+                        <Github size={17} aria-hidden="true" />
+                        {t('proj.repo')}
+                        <span className="mono muted link-url" dir="ltr">
+                          {p.repoLabel}
+                        </span>
+                      </a>
+                    ) : null}
+                  </div>
                 ) : null}
               </div>
             </article>

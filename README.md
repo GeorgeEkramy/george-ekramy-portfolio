@@ -6,7 +6,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 **[george-ekramy-portfolio.vercel.app](https://george-ekramy-portfolio.vercel.app)**
 
 [![CI](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-268%20web%20%C2%B7%2053%20API-brightgreen)](#testing-and-qa)
+[![tests](https://img.shields.io/badge/tests-270%20web%20%C2%B7%2053%20API-brightgreen)](#testing-and-qa)
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
@@ -15,7 +15,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 ## Why this exists
 
 A recruiter should be able to judge the work in under a minute: read the summary, scan three
-roles and five projects, download the CV, and ask a question if something is missing. Everything
+roles and twelve projects, download the CV, and ask a question if something is missing. Everything
 else is built around that — no trackers, no cookies, no account, no model download, and one small
 Python function for the only thing a static site cannot do.
 
@@ -50,7 +50,7 @@ cd george-ekramy-portfolio
 npm ci
 
 npm run dev        # http://localhost:5173
-npm test           # 268 web tests (Vitest + jsdom)
+npm test           # 270 web tests (Vitest + jsdom)
 npm run build      # dist/
 npm run preview    # serve dist/ at http://localhost:4173
 
@@ -66,7 +66,7 @@ python -m pytest tests/test_api.py -q          # 53 API tests
 | `npm run dev` | Vite dev server with HMR on port 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` on port 4173 |
-| `npm test` | Vitest + jsdom, 268 tests across 14 files |
+| `npm test` | Vitest + jsdom, 270 tests across 14 files |
 | `npm run model:ar` | Rebuild `src/assistant/ar-model.json` (the Arabic repair table) |
 | `npm run site:url -- https://example.com` | Rewrite canonical, OG, sitemap and robots from one origin |
 
@@ -99,7 +99,7 @@ src/lib/                     format.js (dates/numbers per locale), storage.js
 src/assistant/               chat.js, cv.js, entities.js, nlp.js, langid.js, ChatPanel.jsx, ar-model.json
 src/data.js                  language-independent content: education, dates, organisations, tools, links
 src/i18n.jsx                 t(), language detection, switcher state, RTL
-src/locales/*.json           one file per language (29 files, 228 keys each)
+src/locales/*.json           one file per language (29 files, 259 keys each)
 src/motion.js                pointer/scroll/tilt motion, quality tiers, cross-tab sync
 src/index.css                tokens, themes, layout, motion, print, forced colours
 tests/                       Vitest suites + the pytest API suite
@@ -118,15 +118,16 @@ the team size localised via `toLocaleString(lang)`.
 The interface ships in 29 languages: `en, zh, hi, es, fr, ar, bn, pt, ru, ur, id, de, el, ja, tr,
 vi, ko, it, ta, te, pl, nl, sv, da, cs, ro, uk, he, fa`. Arabic, Urdu, Hebrew and Persian are RTL;
 the layout uses logical properties, so everything mirrors. To add a language, copy `en.json`,
-translate all 228 keys, and add an entry with its `dir` (`ltr` or `rtl`) to `LANGUAGES` in
+translate all 259 keys, and add an entry with its `dir` (`ltr` or `rtl`) to `LANGUAGES` in
 `src/i18n.jsx`. `tests/locales.test.js` enforces parity, non-empty values, placeholders and that
 only `ar`, `ur`, `he` and `fa` are RTL; `tests/i18n.test.jsx` checks the switcher, storage and
 chunk-failure behaviour.
 
 The page mirrors the downloadable CV: a summary in the hero, then Experience (3 roles), Education
-(BSc plus STEM diploma and relevant coursework), Projects (5, filterable to Web, Hardware or
-Science), Lab, Skills, Credentials (7 certifications, leadership, 3 languages) and Contact. The
-filter choice is not stored, and print still lists every project. Keep `src/data.js` and `en.json`
+(BSc plus STEM diploma and relevant coursework), Projects (12, filterable to Web, AI & Data,
+Hardware or Science; every public repository is linked, with live demos where they exist, and the
+seven new GitHub projects carry no dates), Lab, Skills, Credentials (7 certifications, leadership,
+3 languages) and Contact. The filter choice is not stored, and print still lists every project. Keep `src/data.js` and `en.json`
 in sync with `public/George_Ekramy_CV.pdf` when the CV changes.
 
 ## The assistant
@@ -345,7 +346,7 @@ Python 3.12). Both must pass before a merge.
 ## Testing and QA
 
 ```text
-npm test                    268 tests / 14 files   locales, i18n, theme, motion, contact, content,
+npm test                    270 tests / 14 files   locales, i18n, theme, motion, contact, content,
                                                    assistant, assistant panel, assistant coverage, design,
                                                    offline downloads, metadata, lab logic, lab components
 pytest tests/test_api.py     53 tests              CORS, content type, size cap, validation,
@@ -367,7 +368,7 @@ worst-case calculation, lowest 4.66:1) and a print-emulation check. The results 
    `/sitemap.xml`, `/site.webmanifest`, both icons, `/george-ekramy.vcf`, `/og-image.png`; `/sw.js`
    answers 200 with `Cache-Control: public, max-age=0, must-revalidate`.
 2. Theme persists after reload with no flash before paint; CV and vCard download with the right
-   names; both project demos, LinkedIn and GitHub open in a new tab.
+   names; project demos, GitHub repository links, LinkedIn and GitHub open in a new tab.
 3. Mobile menu opens, traps Tab, closes on Escape and returns focus; no horizontal overflow at
    320 px or 390 px; Arabic and Persian mirror correctly.
 4. Assistant: "qestit", "what security issues did you find?", "more detail on your experience",

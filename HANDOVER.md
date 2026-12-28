@@ -1,10 +1,10 @@
 # Handover — George Ekramy Portfolio
 
-**Prepared:** 15 December 2026 · **Updated:** 26 December 2026 (v1.0.1)
+**Prepared:** 15 December 2026 · **Updated:** 28 December 2026 (v1.0.1)
 **Project root:** `D:\CV Website Instinct`
 **Live:** https://george-ekramy-portfolio.vercel.app
 **Entry point:** `src/main.jsx` → `src/Portfolio.jsx`
-**Status:** 268 web tests (14 files) and 53 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
+**Status:** 270 web tests (14 files) and 53 API tests passing, build clean, deployed. The only external gaps are listed in section 11.
 
 This document is for whoever maintains the site next. `README.md` covers setup and usage; this file records the architecture, the decisions that are easy to undo by accident, and the operational details.
 
@@ -40,7 +40,7 @@ src/lab/                   random.js, match.js, classify.js, neural.js, signal.j
 src/assistant/             chat.js (intents + answers), cv.js (CV corpus), entities.js, nlp.js, langid.js, ChatPanel.jsx
 src/data.js                language-independent content
 src/i18n.jsx               t(), detection, switcher state, RTL
-src/locales/*.json         29 files × 228 keys
+src/locales/*.json         29 files × 259 keys
 src/index.css              tokens, themes, layout, motion, print, forced colours
 tests/                     Vitest suites (14 files) + tests/test_api.py
 .github/workflows/ci.yml   web tests + build, API tests, production audit
@@ -53,9 +53,9 @@ tests/                     Vitest suites (14 files) + tests/test_api.py
 - **Sentences** are locale keys, one file per language. Nothing user-visible is built in English inside a component.
 - **Facts** (dates, organisations, project names, stacks, links) live in `src/data.js` and are not translated. Project titles, employer names, certificate names, universities and course titles stay in English on every locale on purpose; English blocks carry `lang="en"` so a screen reader switches voice.
 - **The CV is the source of truth.** `public/George_Ekramy_CV.pdf` and `docs/CV*.docx` must agree with `src/data.js` and `en.json`. The page shows Arabic (native), English (full professional) and German (A1) — the same three the PDF lists.
-- **Adding a locale:** copy `en.json`, translate all 228 keys, add the entry with its `dir` to `LANGUAGES` in `src/i18n.jsx`. `tests/locales.test.js` enforces parity, placeholders, non-empty values and that only `ar`, `ur`, `he` and `fa` are rtl.
+- **Adding a locale:** copy `en.json`, translate all 259 keys, add the entry with its `dir` to `LANGUAGES` in `src/i18n.jsx`. `tests/locales.test.js` enforces parity, placeholders, non-empty values and that only `ar`, `ur`, `he` and `fa` are rtl.
 - **Language switches are truthful.** Locale chunks load through `createLocaleStore()` in `src/i18n.jsx`: successful chunks are cached, concurrent loads share one import, and a failed chunk resolves to `null` without caching so a later visit can retry. `I18nProvider` commits the strings, `<html lang>/<dir>`, `localStorage` and cross-tab sync only for the latest request that actually loaded; a failed stored language falls back to English as the effective language while keeping the stored preference, and a failed manual switch or sync keeps the current language. `tests/i18n.test.jsx` covers it.
-- **Adding a project:** add the object to `PROJECTS` in `src/data.js`, add `proj.<id>.blurb` and numbered bullets to every locale, and add an alias in `src/assistant/entities.js`. The assistant corpus (`cv.js`) only needs a passage if the CV says something the page does not; a topic the page never prints belongs in `CV_TOPICS` in `entities.js`, not in `data.js`.
+- **Adding a project:** add the object to `PROJECTS` in `src/data.js` (including `repo`/`repoLabel`, and `demo`/`demoLabel` when a live site exists; omit `start`/`end` when a card should show no date), add `proj.<id>.blurb` and numbered bullets to every locale, and add aliases in `src/assistant/entities.js`. The assistant corpus (`cv.js`) only needs a passage if the CV says something the page does not; a topic the page never prints belongs in `CV_TOPICS` in `entities.js`, not in `data.js`.
 
 ---
 
@@ -146,11 +146,11 @@ The scroll progress bar's `useScrollProgress()` measures the page maximum at mou
 
 ## 9. Verification
 
-- `npm test` - 268 tests across 14 files: locales/parity, content/CV parity and doc/CI/offline-worker/CSP guards, metadata/sitemap, i18n (15), theme (4, including the pre-paint `theme-color` and manifest parity), motion (quality tiers, cross-tab sync and scroll progress: initial ratio, coalesced scroll frames, layout-height updates through `ResizeObserver` with scroll fixed, resize fallback and unmount cleanup), contact form (59, including the form-copy guard, API validation parity, code-point counting for astral characters, controls checked before trimming on both sides, re-translation on language switch, clearing the summary when fixed, direct-send plus fallback under a StrictMode mount effect re-run, and copy-button success, legacy fallback, failure and reset), assistant (27), assistant panel (3), assistant coverage, design rules and calm counters (13, including the five-accent palette, measured token contrast, decorative `aria-hidden` aurora/confetti/cursor aura, and the lite, calm, reduced-motion, forced-colours and print fallbacks), offline downloads (3), lab logic (25), lab components (29, including a checked result re-scoring on a language switch, the neural playground's measured first paint plus pause and calm-stop flushes, its labelled class toggle and canvas contract, keyboard placement with selected and Shift classes, and pointer placement with selected and Shift classes).
+- `npm test` - 270 tests across 14 files: locales/parity, content/CV parity and doc/CI/offline-worker/CSP guards (including the twelve projects, repo links and no-date rule for the seven new public repositories), metadata/sitemap, i18n (15), theme (4, including the pre-paint `theme-color` and manifest parity), motion (quality tiers, cross-tab sync and scroll progress: initial ratio, coalesced scroll frames, layout-height updates through `ResizeObserver` with scroll fixed, resize fallback and unmount cleanup), contact form (59, including the form-copy guard, API validation parity, code-point counting for astral characters, controls checked before trimming on both sides, re-translation on language switch, clearing the summary when fixed, direct-send plus fallback under a StrictMode mount effect re-run, and copy-button success, legacy fallback, failure and reset), assistant (27), assistant panel (3), assistant coverage, design rules and calm counters (14, including the five-accent palette, measured token contrast, decorative `aria-hidden` aurora/confetti/cursor aura, project cards with repo links and no dates, and the lite, calm, reduced-motion, forced-colours and print fallbacks), offline downloads (3), lab logic (25), lab components (29, including a checked result re-scoring on a language switch, the neural playground's measured first paint plus pause and calm-stop flushes, its labelled class toggle and canvas contract, keyboard placement with selected and Shift classes, and pointer placement with selected and Shift classes).
 - `pytest tests/test_api.py` - 53 endpoint tests (CORS, content type, size cap, validation including CRLF normalisation, code-point counting and controls checked before trimming, default 5-per-10-minute throttle, delivery fallback, and the full hardening header set on every routed response as well as early guard rejections, the error helper and an unhandled 500).
 - `npm run build` — Vite build followed by `scripts/build-sw.mjs` (writes `dist/sw.js`); `dist/` is ignored by git and rebuilt by Vercel. `scripts/preload-fonts.mjs` sorts the two preload links, so two builds produce identical `dist/index.html`, `dist/sw.js` and worker cache name.
 - Offline probe (headless Chrome over CDP with the production CSP): the page registers `/sw.js`, activates a controller and precaches 60 files including the CV PDF and vCard; after going offline and reloading, the hero, 9 sections, five Lab panels and the assistant render from cache with 0 failed requests and 0 console errors; while offline, clicking Download CV saves the 126,610-byte PDF and clicking Save contact saves the 374-byte LF vCard intact, online downloads still use the native path, and back online the reload is clean.
-- Browser harnesses (headless Chrome over CDP, kept outside the repo): `qa-chat` (40 checks), `qa-lab` (24, including 320 px and an Arabic run), `qa-lab2` (30, covering the classifier, the cart-pole, calm mode, Arabic and 390 px), `qa-design` (17), `qa-smoke` (17), `qa-forced` (6), `qa-axe` (axe-core WCAG 2.2 AA over eight views: 0 violations, incomplete contrast resolved analytically), the prism-joy probe (dark/light/OLED screenshots, live aura and pointer movement, scroll-progress parity, calm, reduced-motion, lite, RTL and print states, and axe over dark/light/chat/calm/Arabic-OLED views) and a print-emulation probe. They run against a static server of `dist/` with the production CSP.
+- Browser harnesses (headless Chrome over CDP, kept outside the repo): `qa-chat` (40 checks), `qa-lab` (24, including 320 px and an Arabic run), `qa-lab2` (30, covering the classifier, the cart-pole, calm mode, Arabic and 390 px), `qa-design` (17), `qa-smoke` (17), `qa-forced` (6), `qa-axe` (axe-core WCAG 2.2 AA over eight views: 0 violations, incomplete contrast resolved analytically), the prism-joy probe (dark/light/OLED screenshots, live aura and pointer movement, scroll-progress parity, calm, reduced-motion, lite, RTL and print states, and axe over dark/light/chat/calm/Arabic-OLED views), `qa-projects` (162 checks over the 12 project cards, filters/status, print, axe on English 1440 and Arabic 390, a 29-locale x 320/390 matrix and a 7-language width matrix) and a print-emulation probe. They run against a static server of `dist/` with the production CSP.
 - Manual spot checks that automation does not cover: real screen readers, native review of machine-written locales, and a link card debugger for the share image.
 
 ---
@@ -170,7 +170,7 @@ The scroll progress bar's `useScrollProgress()` measures the page maximum at mou
 
 ## 11. Known gaps
 
-- **STEM project links:** the two capstone cards have no public demo or repository URL; add them to `PROJECTS` when they exist.
+- **STEM project links:** the three Red Sea STEM cards (hearing device, Arduino irrigation, water filtration) have no public demo or repository URL; add them to `PROJECTS` when they exist. The visualiser and platformer now link to their public GitHub repositories, and the seven new public AI/health/web repositories link to both source and live demos where available.
 - **Native review:** 28 of 29 locales are machine-written; no native speaker has reviewed them. Accuracy of those strings is not claimed.
 - **Contact delivery:** without Resend credentials the endpoint returns `503` and the page falls back to a mailto draft. That is the current production state.
 - **Assistant scope:** it answers from this page and the CV only. Questions outside that get an honest "I couldn't match that" rather than a guess.

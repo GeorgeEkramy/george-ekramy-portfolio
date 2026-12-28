@@ -1,5 +1,49 @@
 # Changelog
 
+## New public GitHub projects: twelve cards, repo links and an AI & Data filter (28 Dec 2026)
+
+- **Projects grew from five to twelve.** `PROJECTS` in `src/data.js` now carries seven public
+  repositories — EarlyLight (`cancer-detection-platform`), PlainChart
+  (`medical-paperwork-assistant`), WardWatch (`hospital-early-warning`), Hemoscope
+  (`blood-test-screening`), Foresight (`predictive-maintenance-rul`), Sentinel
+  (`credit-card-fraud-detection`) and Sara7a — each with a full description (one blurb plus three
+  numbered highlights), a `repo`/`repoLabel` GitHub link, a live `demo`/`demoLabel` where one
+  exists, stack chips, `contextKey: 'proj.ctxIndependent'` and no `start`/`end` dates. The 3D Audio
+  Visualiser and Rick & Morty Platformer gained their public repository links as well; the three
+  Red Sea STEM cards remain without links because no public repository exists.
+- **Cards and filters.** `Projects.jsx` hides the date row when a project has no `start`, renders the
+  live link and a GitHub repository link (with a `Github` icon and `dir="ltr"` URL) in a
+  `.project-links` group sized to 44 px targets, and adds a fifth `AI & Data` filter
+  (`kind: 'ai'`, label `proj.filterAi`). Web now shows 3 cards, AI & Data 6, Hardware 2, Science 1
+  and All 12; print still lists every project and ignores the filter.
+- **Translations.** 31 new keys were added to all 29 locale files (259 keys each): `proj.repo`,
+  `proj.filterAi`, `proj.ctxIndependent`, and `proj.<id>.blurb` plus `b1`–`b3` for the seven new
+  projects. Project titles, stack names and product names (EarlyLight, PlainChart, WardWatch,
+  Hemoscope, Foresight, Sentinel, Sara7a) stay in English. No date appears in any description.
+- **Assistant and lab consistency.** `dates()` in `chat.js` now returns an empty string for undated
+  entries; `projectDoc` and the fit-check corpus read `contextKey` so translated context labels are
+  indexed; `entities.js` gains aliases for all seven projects and carries `repo` on project
+  entities. The sample fit check now scores 65% in English and 37% in Arabic because the page cites
+  twelve projects instead of five.
+- **Tests and docs:** `tests/content.test.js` expects 12 projects, allows the `ai` kind and asserts
+  every new project's repo URL, label, independent context, bullet count and absence of dates;
+  `tests/design.test.jsx` renders `Projects` and checks full descriptions, repo links, demo links
+  and missing date rows; `tests/lab.test.js` expects 29 corpus documents and `tests/lab-ui.test.jsx`
+  the new 65%/37% scores; the suite is now 270 web tests across 14 files and 53 API tests. README,
+  HANDOVER, TESTING, ACCESSIBILITY, CONTRIBUTING and the PR template were updated for twelve
+  projects, 259 keys and 270 tests.
+- **Verified:** `npm test` 270/270, `pytest tests/test_api.py` 53/53, `npm run build` clean and
+  byte-identical across two runs (cache `portfolio-293f56f6a38c87eb`, 65 dist files, CSS
+  `index-DyIihWXi.css` 112,740 B, JS `index-URMpsylk.js` 339,302 B, `index.html` 8,550 B, `sw.js`
+  4,102 B), `npm audit --omit=dev --audit-level=high` 0 vulnerabilities. Local headless Chrome
+  against `dist/` with the production CSP and full tier (`fx=3`): 162/162 checks, including all 12
+  cards, both links per project where present, zero date rows on the seven new projects, each
+  filter count and status ("Showing 6 of 12"), print with all 12 cards and the filter hidden,
+  axe-core 0 violations in English 1440 (WCAG A/AA and with best-practice rules) and Arabic 390,
+  a 58-cell locale matrix (29 locales × 320/390 px, AI filter active) with 0 overflowing cards or
+  links, a 28-cell width matrix (en/ar/he/fa/ur/ta/de × 320/390/1440/2560) clean before and after
+  scrolling, 0 external requests, 0 exceptions, 0 console errors and 0 CSP violations.
+
 ## Prism-joy theme: five accents, layered motion and regenerated brand art (26 Dec 2026)
 
 - **The page was monochrome.** One blue accent on grey/black ground read as muted and serious

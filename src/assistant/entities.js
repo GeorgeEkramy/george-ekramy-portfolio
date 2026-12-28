@@ -18,6 +18,13 @@ const ALIASES = {
   concentrix: ['concentrix', 'customer service', 'call center', 'call centre'],
   visualizer: ['visualizer', 'visualiser', 'visualization', 'visualisation', 'audio engine', 'web audio', 'cm1010'],
   platformer: ['platformer', 'rick', 'morty', 'rick and morty', 'cm1005'],
+  cancer: ['cancer', 'earlylight', 'early light', 'cancer detection', 'tumour', 'tumor', 'oncology', 'skin cancer', 'breast cancer', 'brain mri'],
+  paperwork: ['plainchart', 'plain chart', 'medical paperwork', 'paperwork', 'discharge papers', 'deidentification', 'de identification', 'medical text', 'hospital bills', 'hospital bill'],
+  wardwatch: ['wardwatch', 'ward watch', 'sepsis', 'readmission', 'early warning', 'hospital ward'],
+  hemoscope: ['hemoscope', 'blood test', 'blood tests', 'blood count', 'anaemia', 'anemia', 'iron deficiency'],
+  foresight: ['foresight', 'predictive maintenance', 'remaining useful life', 'bearing', 'bearings', 'vibration', 'smart report'],
+  sentinel: ['sentinel', 'fraud', 'card fraud', 'credit card', 'scam', 'bank statement', 'repayment', 'loan risk'],
+  sara7a: ['sara7a', 'youth meeting', 'anonymous q a', 'questions and answers', 'q and a', 'q a'],
   hearing: ['hearing', 'assistive', 'max4466', 'deaf', 'bluetooth', 'microphone'],
   arduino: ['arduino', 'irrigation', 'soil'],
   water: ['filtration', 'charcoal', 'resin'],
@@ -184,6 +191,7 @@ export function buildEntities(t, dates, month) {
       chunks: chunksFor(project.id),
       intent: 'projects',
       demo: project.demo || null,
+      repo: project.repo || null,
     })
   }
 
