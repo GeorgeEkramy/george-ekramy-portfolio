@@ -1,5 +1,33 @@
 # Changelog
 
+## Offline precache trimmed: locale chunks cached on demand (29 Dec 2026)
+
+- **Service worker (issue #114).** `scripts/build-sw.mjs` leaves the 28 non-English locale
+  chunks (759,132 B) out of the install-time `PRECACHE`, trimming it from 60 files
+  (1,983,015 B) to 32 files (1,224,035 B). `sw.js` embeds a deterministic locale-code to
+  asset-path map, and the cache version hash still covers every locale chunk, so a locale
+  change invalidates the cache.
+- **Active language warmed.** `sw.js` handles `{ type: 'cache-locale', code }` by caching
+  that locale chunk once (ignoring malformed or unknown codes and skipping already-cached
+  paths); `src/main.jsx` sends the current non-English `<html lang>` once the registration
+  is ready. Other locales keep caching on demand through the runtime fetch handler, and
+  English stays in the main bundle.
+- **Tests:** `tests/content.test.js` covers the trimmed precache, the locale map, version
+  invalidation on a locale change and the message handler; still 275 tests across 14 files.
+- **Build:** 65 dist files, two builds byte-identical, worker cache
+  `portfolio-7c55db0e70a6d84a`; CSS `index-CrDwFTbJ.css` 113,305 B; JS
+  `index-bEzCmPcF.js` 332,627 B (gzip 106.75 kB); lazy `ChatPanel-qSbbcrSm.js` 73,204 B
+  (gzip 27.53 kB); `index.html` 8,464 B; `sw.js` 4,789 B; precache 32 files
+  (1,224,035 B) plus 28 locale chunks (759,132 B) mapped on demand.
+- **Verified:** `npm test` 275/275 (14 files), `pytest tests/test_api.py` 53/53,
+  `npm audit --omit=dev --audit-level=high` 0 vulnerabilities. Local headless Chrome against
+  `dist/` with the production CSP passed `qa-offline-locale` 48/48 (English first visit and
+  offline reload with cached PDF/vCard downloads; Arabic first visit warms only `ar` and
+  reloads offline in RTL; an online switch to German caches only `de` and reloads offline in
+  German; 0 console errors, exceptions, CSP violations or external requests), `qa-chat` 69/69
+  and `qa-projects` 162/162 (axe 0 violations). Production `/api/health` reports the merge
+  commit once deployed.
+
 ## Dependency upkeep: lucide-react 1.96 with local brand icons (29 Dec 2026)
 
 - **lucide-react 1.x (issue #111, supersedes #99).** `lucide-react` is now 1.96.0.
