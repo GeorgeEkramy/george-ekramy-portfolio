@@ -10,7 +10,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
-![The portfolio hero in dark mode](docs/screenshot.jpg)
+![The portfolio hero in the sunlit light theme](docs/screenshot.jpg)
 
 ## Why this exists
 
@@ -35,9 +35,10 @@ Python function for the only thing a static site cannot do.
   description checked against the page's own evidence, a classifier whose weights you can steer, a
   two-layer network learning a boundary from clicks, a causal drift detector, and a cart-pole agent
   that teaches itself to balance. No upload, no account, no model blob.
-- **Accessible and calm.** Keyboard-complete, axe reports no WCAG A/AA violations across dark,
-  light, OLED and calm mode (with the assistant open in the dark run), a Reduce motion control that
-  removes movement but no content, and a print stylesheet that still carries the contact details.
+- **Accessible and calm.** Keyboard-complete, axe reports no WCAG A/AA violations across the
+  sunlit light default, dark, OLED, lite and calm mode (with the assistant open in the light run),
+  a Reduce motion control that removes movement but no content, and a print stylesheet that still
+  carries the contact details.
 
 ## Quick start
 
@@ -132,7 +133,7 @@ in sync with `public/George_Ekramy_CV.pdf` when the CV changes.
 
 ## The assistant
 
-![The assistant quoting the CV, with a CV · detail badge](docs/assistant.jpg)
+![The on-device assistant answering an experience question in the light theme, with starter chips and a Copy button](docs/assistant.jpg)
 
 The floating panel answers in the visitor's language, on the device, with no network request and no
 model download. Three layers decide an answer, cheapest first:
@@ -247,12 +248,14 @@ cart-pole canvas is `aria-hidden` with a text summary for screen readers; the dr
 ## Accessibility, motion and print
 
 - Semantic landmarks, a skip link, labelled controls, visible focus, interactive targets at least
-  44 px tall, and no colour-only meaning. Axe reports no WCAG A/AA violations across dark, light,
-  OLED and calm mode, with the assistant open in the dark run; every new prism palette pair is
-  measured in `tests/design.test.jsx`, which covers the design rules (ticker,
-  type, RTL, calm counters, the five-accent prism palette with measured token contrast, decorative
-  `aria-hidden`, and the lite, calm, reduced-motion, forced-colours and print fallbacks) and the
-  manual pass is recorded in [ACCESSIBILITY.md](ACCESSIBILITY.md).
+  44 px tall, and no colour-only meaning. Light is the welcoming default for new visitors (even
+  when the OS asks for dark); dark and OLED stay one click away. Axe reports no WCAG A/AA
+  violations across the sunlit light default, dark, OLED, lite and calm mode, with the assistant
+  open in the light run; every sunlit palette pair is measured in `tests/design.test.jsx`, which
+  covers the design rules (ticker, type, RTL, calm counters, the five-accent sunlit palette with
+  measured token contrast, decorative `aria-hidden`, and the lite, calm, reduced-motion,
+  forced-colours and print fallbacks) and the manual pass is recorded in
+  [ACCESSIBILITY.md](ACCESSIBILITY.md).
 - 72-character measure, 1.6 line height, one scannable summary line per entry, numbered bullets
   and labelled chips.
 - Full motion by default; it stops with the footer's **Reduce motion** control (remembered
@@ -359,12 +362,16 @@ npm audit --omit=dev --audit-level=high            0 vulnerabilities
 ```
 
 Browser checks run in headless Chrome over the DevTools protocol against the built site served with
-the production CSP: assistant (40 checks, including the long-edition quotes and a German question),
-design (17), smoke (17), lab v1 (24, including 320 px and an Arabic run), lab v2 (30, covering the
-classifier, the cart-pole, calm mode, Arabic and 390 px) and forced colours (6), plus an axe-core
-audit over eight views (0 violations; where text sits on a gradient or translucent layer axe
-leaves the contrast unresolved, and 1,251 such nodes across seven fully revealed views pass a
-worst-case calculation, lowest 4.66:1) and a print-emulation check. The results and the manual pass are recorded in [TESTING.md](TESTING.md).
+the production CSP. The current-build harnesses are the sunlit-theme pass (95 checks: fresh-visitor
+light default even under OS dark, theme cycle and persistence, measured token contrast in all three
+themes, live motion and pointer aura, calm, reduced motion, lite tier, forced colours, print, no-JS
+fallback and axe over light/dark/OLED/chat/Arabic/calm/lite), projects (162 checks, including the
+29-locale x 320/390 matrix and width matrix) and assistant (69 checks, including repository links,
+copy, follow-ups, RTL and the 58-cell locale matrix). The earlier design, smoke, lab v1/v2 and
+forced-colours harnesses are recorded in [TESTING.md](TESTING.md). Where text sits on a gradient or
+translucent layer axe leaves contrast "incomplete"; those nodes are covered by the measured token
+ratios in `tests/design.test.jsx` and [ACCESSIBILITY.md](ACCESSIBILITY.md). The results and the
+manual pass are recorded in [TESTING.md](TESTING.md).
 
 ## After a deploy
 

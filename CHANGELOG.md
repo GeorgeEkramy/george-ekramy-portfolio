@@ -1,5 +1,52 @@
 # Changelog
 
+## Sunlit theme: warm light default, sunlit dark/OLED, refreshed brand art (29 Dec 2026)
+
+- **A bright, warm palette.** Light is now a sunlit cream (`#fff7e8` on `#ffedd2`) with
+  espresso ink (`#2b180a` / `#45270f` / `#5e3a1e`), replacing the dark-violet prism-joy
+  default. Each theme keeps five accents: light uses orange `#ea580c`, pink `#e11d74`,
+  amber `#d97706`, teal `#0d9488` and lime `#65a30d` with deep text/button gradients
+  (`#a82d06…#4b6a0a` and `#c2410c…#b45309`) and white ink; dark uses warm espresso grounds
+  (`#1b120b` / `#2a1b10`) with sunlit accents `#ff8a3d`, `#ff6b9d`, `#ffc247`, `#2dd4bf`,
+  `#a3e635`, pastel gradient stops and espresso ink; OLED keeps a true black ground
+  (`#000` / `#120b06`) with the same warm accents. Glass, borders, rim light, selection,
+  error text, ambient body glows and focus/link tokens were retuned to match.
+- **Light is the default for new visitors.** `index.html` ships `data-theme="light"`; the
+  pre-paint script defaults to light and no longer reads `prefers-color-scheme`, so a fresh
+  visitor gets the sunlit theme even when the OS asks for dark. Stored `ge-theme` choices still
+  win and the toggle cycles light → dark → OLED. `useTheme.js` defaults to light, and
+  `theme-color` now reads `#FFF7E8` / `#1B120B` / `#000000` across `index.html`,
+  `src/hooks/useTheme.js` and `public/site.webmanifest`. The noscript and pre-mount fallback
+  links/boxes use the sunlit `#a82d06` / `#fff7e8` / `#2b180a` values.
+- **CSP hash.** The inline pre-paint script hash was regenerated in `vercel.json` and
+  `public/_headers` (`sha256-NRdYgApRa/GqfIFRoDMJxpL6+5L6w70pa0zZYuarNuY=`) and
+  `tests/content.test.js` pins both files to `index.html`.
+- **Brand art, share card and docs.** `public/favicon.svg` is a sunlit cream disc with an
+  orange/pink/amber ring and espresso GE monogram; `favicon.ico`, `apple-touch-icon.png`
+  (opaque `#FFF7E8`), `icon-192.png` and `icon-512.png` (transparent corners) were rendered
+  from it. `scripts/make-og.mjs` now defaults to the light theme and `public/og-image.png`
+  was regenerated at 1200 x 630. `docs/screenshot.jpg` and `docs/assistant.jpg` were
+  recaptured in the sunlit light theme.
+- **Tests and docs:** `tests/theme.test.jsx` expects the sunlit light default, light
+  fallback from tampered storage and the new hex parity; `tests/design.test.jsx` keeps the
+  five-accent palette and measured contrast guards under the sunlit naming. README, HANDOVER,
+  TESTING and ACCESSIBILITY describe the palette, light default, images, harnesses and
+  measured ratios.
+- **Verified:** `npm test` 275/275 (14 files), `pytest tests/test_api.py` 53/53, `npm audit
+  --omit=dev --audit-level=high` 0 vulnerabilities, `npm run build` clean and byte-identical
+  across two runs (cache `portfolio-c5427593f6189d29`, 65 dist files, CSS
+  `index-GPfobBWJ.css` 113,275 B, JS `index-BhfQ9vBx.js` 339,393 B, lazy
+  `ChatPanel-_wVFNhLa.js` 72,893 B, `index.html` 8,464 B, `sw.js` 4,102 B). Local headless
+  Chrome against `dist/` with the production CSP and full tier (`fx=3`): `qa-sunlit` 95/95
+  checks (fresh-visitor light default under OS dark, theme cycle/persistence, tampered storage,
+  measured token contrast, live motion and pointer aura, calm, reduced motion, lite, forced
+  colours, print, no-JS fallback, RTL at 390, assets/manifest), `qa-chat` 69/69,
+  `qa-projects` 162/162. axe-core found 0 WCAG 2.0/2.1/2.2 A/AA violations in seven views
+  (light, dark, OLED, light with chat, Arabic light 390, calm, lite) and 0 `color-contrast-enhanced`
+  violations in six; 0 external requests, 0 exceptions, 0 console errors, 0 CSP violations.
+  Icons and OG dimensions confirmed with PIL (32 px ICO, 180 px RGB apple-touch, 192/512 px
+  RGBA, 1200 x 630 OG).
+
 ## Assistant expansion: repository intent, answer links, copy button and contextual follow-ups (29 Dec 2026)
 
 - **Answers now surface their sources.** `chat.js` builds project, recommendation and entity-card
