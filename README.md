@@ -6,7 +6,7 @@ answers from the CV itself, on the device, and a single hardened endpoint for th
 **[george-ekramy-portfolio.vercel.app](https://george-ekramy-portfolio.vercel.app)**
 
 [![CI](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/george-ekramy-portfolio/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-270%20web%20%C2%B7%2053%20API-brightgreen)](#testing-and-qa)
+[![tests](https://img.shields.io/badge/tests-275%20web%20%C2%B7%2053%20API-brightgreen)](#testing-and-qa)
 [![locales](https://img.shields.io/badge/locales-29-blue)](#content-and-translations)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](#licence)
 
@@ -50,7 +50,7 @@ cd george-ekramy-portfolio
 npm ci
 
 npm run dev        # http://localhost:5173
-npm test           # 270 web tests (Vitest + jsdom)
+npm test           # 275 web tests (Vitest + jsdom)
 npm run build      # dist/
 npm run preview    # serve dist/ at http://localhost:4173
 
@@ -66,7 +66,7 @@ python -m pytest tests/test_api.py -q          # 53 API tests
 | `npm run dev` | Vite dev server with HMR on port 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` on port 4173 |
-| `npm test` | Vitest + jsdom, 270 tests across 14 files |
+| `npm test` | Vitest + jsdom, 275 tests across 14 files |
 | `npm run model:ar` | Rebuild `src/assistant/ar-model.json` (the Arabic repair table) |
 | `npm run site:url -- https://example.com` | Rewrite canonical, OG, sitemap and robots from one origin |
 
@@ -99,7 +99,7 @@ src/lib/                     format.js (dates/numbers per locale), storage.js
 src/assistant/               chat.js, cv.js, entities.js, nlp.js, langid.js, ChatPanel.jsx, ar-model.json
 src/data.js                  language-independent content: education, dates, organisations, tools, links
 src/i18n.jsx                 t(), language detection, switcher state, RTL
-src/locales/*.json           one file per language (29 files, 259 keys each)
+src/locales/*.json           one file per language (29 files, 262 keys each)
 src/motion.js                pointer/scroll/tilt motion, quality tiers, cross-tab sync
 src/index.css                tokens, themes, layout, motion, print, forced colours
 tests/                       Vitest suites + the pytest API suite
@@ -118,7 +118,7 @@ the team size localised via `toLocaleString(lang)`.
 The interface ships in 29 languages: `en, zh, hi, es, fr, ar, bn, pt, ru, ur, id, de, el, ja, tr,
 vi, ko, it, ta, te, pl, nl, sv, da, cs, ro, uk, he, fa`. Arabic, Urdu, Hebrew and Persian are RTL;
 the layout uses logical properties, so everything mirrors. To add a language, copy `en.json`,
-translate all 259 keys, and add an entry with its `dir` (`ltr` or `rtl`) to `LANGUAGES` in
+translate all 262 keys, and add an entry with its `dir` (`ltr` or `rtl`) to `LANGUAGES` in
 `src/i18n.jsx`. `tests/locales.test.js` enforces parity, non-empty values, placeholders and that
 only `ar`, `ur`, `he` and `fa` are RTL; `tests/i18n.test.jsx` checks the switcher, storage and
 chunk-failure behaviour.
@@ -149,8 +149,10 @@ each, with an index-only tag list so a topic ("security", "KPI", "perlin") finds
 without changing the quoted words. Eighteen come from the two-page PDF the page links to and are
 labelled `CV · page 1` or `page 2`; the other thirty come from a longer edition of the CV, are
 never rendered on the page, and are labelled `CV · detail` so no answer points at a page that does
-not say it. Answers quote verbatim and offer one scoped follow-up chip. A quoted passage stays in
-the CV's English and carries `lang="en"`; the frame and the badge are translated in all 29 locales.
+not say it. Answers quote verbatim, link the matching live demo and public GitHub repository where
+one exists, offer a scoped "more detail" chip plus related next questions, and carry a Copy button
+that copies the visible answer with its links. A quoted passage stays in the CV's English and
+carries `lang="en"`; the frame and the badge are translated in all 29 locales.
 
 `entities.js` also declares the topics the page never prints — the beam, Make Energy, Giant
 Coralangian, Lion & Lamb, the relativity edit, the olympiads, the summer program, the interests and
@@ -169,7 +171,9 @@ The panel is lazy-loaded (`React.lazy`), keeps the transcript in memory only, ca
 answer when the language changes (the timeout closure holds the old strings), and
 `tests/chat.test.js` fails if any file in `src/assistant/` calls `fetch`, `XMLHttpRequest`,
 `WebSocket`, `EventSource` or `sendBeacon`. `tests/chat-ui.test.jsx` covers the panel itself:
-greeting, delayed answer, Escape restore, Start over, and a language switch mid-question. `tests/coverage.test.js` proves the rest: every passage
+greeting, delayed answer, Escape restore, Start over, a language switch mid-question, plain-text
+copy with live and repository URLs, richer starter chips, the "Public GitHub repositories" answer
+with its repo links and profile link, and contextual follow-up chips. `tests/coverage.test.js` proves the rest: every passage
 is reachable from its own words, every alias resolves, all 29 locales answer, and no private claim
 (address, date of birth, registration numbers, IELTS, French, scholarship) is in the corpus.
 
@@ -346,7 +350,7 @@ Python 3.12). Both must pass before a merge.
 ## Testing and QA
 
 ```text
-npm test                    270 tests / 14 files   locales, i18n, theme, motion, contact, content,
+npm test                    275 tests / 14 files   locales, i18n, theme, motion, contact, content,
                                                    assistant, assistant panel, assistant coverage, design,
                                                    offline downloads, metadata, lab logic, lab components
 pytest tests/test_api.py     53 tests              CORS, content type, size cap, validation,
