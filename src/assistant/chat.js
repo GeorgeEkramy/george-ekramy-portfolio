@@ -39,6 +39,7 @@ import { normalizeText, rankBM25, rankDocuments, stemArabic, tokenize, trigramSc
 const ARABIC = /[\u0600-\u06FF]/
 
 function dates(item, lang, t) {
+  if (!item.start) return ''
   const start = formatMonth(item.start, lang)
   const end = item.end ? formatMonth(item.end, lang) : t('ui.present')
   return start === end ? start : `${start} — ${end}`
@@ -50,7 +51,7 @@ function kindLabel(kind, t) {
 
 function projectDoc(p, t) {
   const bullets = Array.from({ length: p.bullets || 0 }, (_, i) => t(`proj.${p.id}.b${i + 1}`))
-  return [p.title, p.context, p.kind, kindLabel(p.kind, t), ...(p.stack || []), t('proj.title'), t(`proj.${p.id}.blurb`), ...bullets]
+  return [p.title, p.contextKey ? t(p.contextKey) : p.context, p.kind, kindLabel(p.kind, t), ...(p.stack || []), t('proj.title'), t(`proj.${p.id}.blurb`), ...bullets]
     .filter(Boolean)
     .join(' ')
 }

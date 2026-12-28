@@ -57,7 +57,7 @@ export function buildCorpus(t) {
   }
 
   for (const p of PROJECTS) {
-    const parts = [p.title, p.context, ...p.stack]
+    const parts = [p.title, p.contextKey ? t(p.contextKey) : p.context, ...p.stack]
     for (let i = 1; i <= p.bullets; i++) parts.push(t(`proj.${p.id}.b${i}`))
     parts.push(t(`proj.${p.id}.blurb`))
     docs.push(makeDoc(`proj-${p.id}`, 'project', p.title, '#projects', parts))

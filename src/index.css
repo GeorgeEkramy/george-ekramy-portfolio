@@ -924,6 +924,16 @@ html[dir='rtl'] .progress span {
   flex-direction: column;
   flex: 1;
 }
+.project-links {
+  display: grid;
+  margin-block-start: auto;
+  padding-block-start: 16px;
+}
+.project-links .link-arrow {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  min-height: 44px;
+}
 .link-arrow {
   display: inline-flex;
   flex-wrap: wrap;
