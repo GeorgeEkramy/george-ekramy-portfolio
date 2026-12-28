@@ -21,7 +21,8 @@ Python function for the only thing a static site cannot do.
 
 - **Static by default.** Vite 8 + React 19, plain CSS, self-hosted fonts, `lucide-react` icons plus two local brand glyphs.
   The deployed site is `dist/` plus one FastAPI function. A generated service worker precaches
-  the shell and the CV PDF/vCard, so the page and its downloads work offline after a first visit. No database.
+  the shell, CV PDF and vCard (and warms the visitor's active language), so the page, its downloads
+  and the chosen locale work offline after a first visit. No database.
 - **Three spoken languages, 29 interface languages.** The CV itself is Arabic (native), English
   (full professional) and German (A1), matching the PDF, the page and the JSON-LD. The interface
   adds 26 more locales, including four right-to-left ones.
@@ -87,7 +88,7 @@ scripts/set-url.mjs          rewrites canonical/OG/sitemap/robots from site.conf
 scripts/build-ar-model.mjs   regenerates the Arabic one-edit repair table
 scripts/make-og.mjs          captures public/og-image.png from the built page (2x, downsampled to 1200 x 630)
 scripts/preload-fonts.mjs    Vite plugin: sorted font preload links, so index.html and the worker hash are deterministic
-scripts/build-sw.mjs         writes dist/sw.js: a content-hashed precache of the shell, CV PDF and vCard for offline use
+scripts/build-sw.mjs         writes dist/sw.js: a content-hashed precache of the shell, CV PDF and vCard; locale chunks cached on demand
 public/                      public CV pdf, vCard, sitemap, robots, web manifest, icons, og-image, _headers
 src/main.jsx                 fonts + providers; registers the worker and offline download fallback in production
 src/offline-downloads.js      saves CV/vCard clicks from the worker cache as a blob when the browser is offline
@@ -234,8 +235,8 @@ episode with learning switched off leaves the table byte-for-byte untouched.
 **What is deliberately not here.** The usual AI-portfolio demos — an in-browser LLM, a
 Transformers.js or ONNX model, a speech-to-text widget — need a weight blob of 25 MB to 1 GB.
 Shipping one would break every promise this site makes: the CSP allows no third-party connection,
-the page, its assistant and its CV/vCard downloads work offline after the first visit (a service worker precaches the
-same-origin shell and never caches `/api/`), mobile visits are common, and no visitor should
+the page, its assistant, its active language and its CV/vCard downloads work offline after the first visit (a service worker
+precaches the same-origin shell and warms the chosen locale chunk, and never caches `/api/`), mobile visits are common, and no visitor should
 download a model they did not ask for. Faking it with a canned transcript would be worse. So the lab
 does its arithmetic in front of you, with a few hundred weights and a seeded generator.
 
