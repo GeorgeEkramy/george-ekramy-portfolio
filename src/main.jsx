@@ -24,6 +24,15 @@ createRoot(document.getElementById('root')).render(
 if (import.meta.env.PROD) installOfflineDownloads()
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {})
+    navigator.serviceWorker
+      .register('/sw.js')
+      .then(() => navigator.serviceWorker.ready)
+      .then((registration) => {
+        // English is bundled; any other active locale is a lazy chunk that may have loaded
+        // before the worker took control, so warm it into the offline cache explicitly.
+        const code = document.documentElement.lang
+        if (code && code !== 'en') registration.active?.postMessage({ type: 'cache-locale', code })
+      })
+      .catch(() => {})
   })
 }

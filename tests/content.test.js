@@ -362,6 +362,7 @@ describe('CV content coverage', () => {
       fs.mkdirSync(path.join(tmp, 'assets'))
       fs.writeFileSync(path.join(tmp, 'index.html'), '<!doctype html><title>v1</title>')
       fs.writeFileSync(path.join(tmp, 'assets', 'app-abc123.js'), 'console.log(1)')
+      fs.writeFileSync(path.join(tmp, 'assets', 'ar-abc123.js'), 'console.log("ar")')
       fs.writeFileSync(path.join(tmp, 'favicon.svg'), '<svg/>')
       fs.writeFileSync(path.join(tmp, 'George_Ekramy_CV.pdf'), '%PDF-1.4')
       fs.writeFileSync(path.join(tmp, 'george-ekramy.vcf'), 'BEGIN:VCARD')
@@ -378,15 +379,25 @@ describe('CV content coverage', () => {
           '/george-ekramy.vcf',
         ]),
       )
+      // Non-English locale chunks are warmed on demand, not installed with the shell.
+      expect(first.entries).not.toContain('/assets/ar-abc123.js')
+      expect(first.locales).toEqual({ ar: '/assets/ar-abc123.js' })
+      expect(sw).toContain('const LOCALE_ASSETS = {"ar":"/assets/ar-abc123.js"}')
+      expect(sw).toContain("data.type !== 'cache-locale'")
       expect(sw).toContain(`portfolio-${first.version}`)
       expect(sw).toContain("url.pathname.startsWith('/api/')")
       expect(sw).toContain("request.mode === 'navigate'")
       expect(sw).not.toContain('skipWaiting')
       const pkg = JSON.parse(fs.readFileSync(root('package.json'), 'utf8'))
       expect(pkg.scripts.build).toContain('scripts/build-sw.mjs')
+      // A locale chunk change still invalidates the whole cache, even though it is not in PRECACHE.
+      fs.writeFileSync(path.join(tmp, 'assets', 'ar-abc123.js'), 'console.log("ar v2")')
+      const localeChanged = buildServiceWorker(tmp)
+      expect(localeChanged.version).not.toBe(first.version)
       fs.writeFileSync(path.join(tmp, 'index.html'), '<!doctype html><title>v2</title>')
       const second = buildServiceWorker(tmp)
       expect(second.version).not.toBe(first.version)
+      expect(second.version).not.toBe(localeChanged.version)
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true })
     }
@@ -414,15 +425,27 @@ describe('CV content coverage', () => {
       '/George_Ekramy_CV.pdf': ['%PDF-cached', 'application/pdf'],
       '/george-ekramy.vcf': ['BEGIN:VCARD', 'text/vcard'],
       '/assets/app.js': ['console.log(1)', 'text/javascript'],
+      '/assets/ar-abc123.js': ['console.log("ar")', 'text/javascript'],
     }
     let online = true
+    let localeFetches = 0
     const fetchImpl = async (input) => {
       if (!online) throw new TypeError('offline')
       const pathName = new URL(toKey(input)).pathname
+      if (pathName === '/assets/ar-abc123.js') localeFetches++
       if (pathName === '/') return makeResponse('<!doctype html><title>fresh</title>', 'text/html')
       const hit = bodies[pathName]
       if (!hit) return makeResponse('not found', 'text/plain', 404)
       return makeResponse(hit[0], hit[1])
+    }
+    const matchCache = (input, options = {}) => {
+      let key = toKey(input)
+      if (options.ignoreSearch) {
+        const url = new URL(key)
+        url.search = ''
+        key = url.href
+      }
+      return Promise.resolve(store.get(key))
     }
     const cache = {
       async addAll(list) {
@@ -431,20 +454,13 @@ describe('CV content coverage', () => {
       async put(key, response) {
         store.set(toKey(key), response)
       },
+      match: matchCache,
     }
     const caches = {
       async open() {
         return cache
       },
-      async match(input, options = {}) {
-        let key = toKey(input)
-        if (options.ignoreSearch) {
-          const url = new URL(key)
-          url.search = ''
-          key = url.href
-        }
-        return store.get(key)
-      },
+      match: matchCache,
     }
     const listeners = {}
     const self = {
@@ -454,7 +470,7 @@ describe('CV content coverage', () => {
         listeners[type] = fn
       },
     }
-    new Function('self', 'caches', 'fetch', 'URL', serviceWorkerSource(entries, 'test'))(
+    new Function('self', 'caches', 'fetch', 'URL', serviceWorkerSource(entries, 'test', { ar: '/assets/ar-abc123.js' }))(
       self,
       caches,
       fetchImpl,
@@ -478,6 +494,26 @@ describe('CV content coverage', () => {
       })
       return responded === undefined ? undefined : await responded
     }
+    const dispatchMessage = async (data) => {
+      let waited
+      listeners.message({
+        data,
+        waitUntil: (promise) => {
+          waited = promise
+        },
+      })
+      if (waited) await waited
+      return waited !== undefined
+    }
+
+    // Messages: malformed and unknown locales are ignored; the active locale is cached once.
+    expect(await dispatchMessage(null)).toBe(false)
+    expect(await dispatchMessage({ type: 'cache-locale', code: 'zz' })).toBe(false)
+    expect(await dispatchMessage({ type: 'cache-locale', code: 'ar' })).toBe(true)
+    expect(await store.get(`${ORIGIN}/assets/ar-abc123.js`).text()).toBe('console.log("ar")')
+    expect(localeFetches).toBe(1)
+    expect(await dispatchMessage({ type: 'cache-locale', code: 'ar' })).toBe(true)
+    expect(localeFetches).toBe(1)
 
     // Online: a download click is a navigation too, but its PDF must not replace the cached page.
     online = true
@@ -501,6 +537,9 @@ describe('CV content coverage', () => {
     expect(await offlineVcf.text()).toBe('BEGIN:VCARD')
     const offlineFetch = await dispatch('/George_Ekramy_CV.pdf')
     expect(await offlineFetch.text()).toBe('%PDF-cached')
+    const offlineLocale = await dispatch('/assets/ar-abc123.js')
+    expect(await offlineLocale.text()).toBe('console.log("ar")')
+    expect(localeFetches).toBe(1)
 
     // The API is never intercepted.
     expect(await dispatch('/api/health')).toBeUndefined()
