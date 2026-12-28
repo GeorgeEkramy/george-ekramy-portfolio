@@ -90,6 +90,10 @@ describe('project cards', () => {
       expect(card.querySelectorAll('.bullets li')).toHaveLength(project.bullets)
       expect(link.textContent).toContain(en['proj.repo'])
       expect(link.textContent).toContain(project.repoLabel)
+      const icon = link.querySelector('svg.lucide-github')
+      expect(icon, project.id).toBeTruthy()
+      expect(icon.getAttribute('aria-hidden')).toBe('true')
+      expect(icon.getAttribute('width')).toBe('17')
       if (project.demo) {
         const demo = card.querySelector(`.project-links a[href="${project.demo}"]`)
         expect(demo, project.id).toBeTruthy()

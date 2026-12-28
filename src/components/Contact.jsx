@@ -1,4 +1,5 @@
-import { Download, Github, Linkedin, Mail, MapPin, Phone, UserPlus } from 'lucide-react'
+import { Download, Mail, MapPin, Phone, UserPlus } from 'lucide-react'
+import { GithubIcon, LinkedinIcon } from './ui/BrandIcons.jsx'
 import { useI18n } from '../i18n.jsx'
 import { PROFILE, SECTIONS } from '../data.js'
 import { ContactForm } from './ContactForm.jsx'
@@ -48,14 +49,14 @@ export function Contact() {
                 <CopyButton value={PROFILE.phone} />
               </li>
               <li>
-                <Linkedin size={18} aria-hidden="true" />
+                <LinkedinIcon size={18} aria-hidden="true" />
                 <span className="contact-label">{t('contact.linkedin')}</span>
                 <a href={PROFILE.linkedin} target="_blank" rel="me noopener noreferrer" dir="ltr">
                   {PROFILE.linkedinLabel}
                 </a>
               </li>
               <li>
-                <Github size={18} aria-hidden="true" />
+                <GithubIcon size={18} aria-hidden="true" />
                 <span className="contact-label">{t('contact.github')}</span>
                 <a href={PROFILE.github} target="_blank" rel="me noopener noreferrer" dir="ltr">
                   {PROFILE.githubLabel}

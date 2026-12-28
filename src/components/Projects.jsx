@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, Github } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
+import { GithubIcon } from './ui/BrandIcons.jsx'
 import { useI18n } from '../i18n.jsx'
 import { PROJECTS } from '../data.js'
 import { useReveal, useSpotlight } from '../hooks/useMotion.js'
@@ -96,7 +97,7 @@ export function Projects() {
                     ) : null}
                     {p.repo ? (
                       <a className="link-arrow" href={p.repo} target="_blank" rel="noopener noreferrer">
-                        <Github size={17} aria-hidden="true" />
+                        <GithubIcon size={17} aria-hidden="true" />
                         {t('proj.repo')}
                         <span className="mono muted link-url" dir="ltr">
                           {p.repoLabel}
