@@ -119,7 +119,7 @@ describe('type refresh', () => {
   })
 })
 
-describe('prism joy palette', () => {
+describe('sunlit palette', () => {
   const themeBlock = (name) => {
     const match = css.match(new RegExp(`html\\[data-theme='${name}'\\][^{]*\\{([\\s\\S]*?)\\}`))
     expect(match, name).toBeTruthy()
@@ -191,7 +191,7 @@ describe('prism joy palette', () => {
     expect(portfolio).toMatch(/className="cursor-aura"\s+aria-hidden="true"/)
   })
 
-  it('stops every prism animation and hides the pointer aura in calm mode', () => {
+  it('stops every sunlit animation and hides the pointer aura in calm mode', () => {
     const reducedBlock = () => css.slice(css.indexOf('@media (prefers-reduced-motion: reduce) {\n  .cursor-aura'))
     const calm = css.slice(css.lastIndexOf("/* calm mode:"), css.indexOf('@media (prefers-reduced-motion: reduce) {\n  .cursor-aura'))
     for (const selector of [".cursor-aura", ".joy-bit", ".aurora::before", ".section::before", ".contact-panel::before", ".footer::before", ".art::before", ".btn-primary", ".btn-primary::after", ".cred-go", ".hero-accent .word-in", ".timeline::before"]) {

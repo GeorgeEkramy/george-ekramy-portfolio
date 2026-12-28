@@ -3,13 +3,13 @@ import { syncSend } from '../motion.js'
 import { readStored, writeStored } from '../lib/storage.js'
 
 export const THEME_ORDER = ['light', 'dark', 'oled']
-const THEME_COLOR = { light: '#FBF6FF', dark: '#120A2E', oled: '#000000' }
+const THEME_COLOR = { light: '#FFF7E8', dark: '#1B120B', oled: '#000000' }
 
 export function useTheme() {
   const [theme, setTheme] = useState(() => {
     const stored = readStored('ge-theme')
     if (THEME_ORDER.includes(stored)) return stored
-    return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+    return 'light'
   })
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
